@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:TwitterComShorturls",
+  "class": "jd.plugins.decrypter.TwitterComShorturls",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?t\\.co/[a-zA-Z0-9]+",
+      "valid": [
+        "http://t.co/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

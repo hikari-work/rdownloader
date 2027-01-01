@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:VideofloppyCom",
+  "class": "jd.plugins.decrypter.VideofloppyCom",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:videofloppy\\.com)/Video/([a-f0-9\\-]+)",
+      "valid": [
+        "http://videofloppy.com/Video/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

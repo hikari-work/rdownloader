@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:GenericM3u8Decrypter",
+  "class": "jd.plugins.decrypter.GenericM3u8Decrypter",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "(https?://.+\\.m3u8|m3u8://https?://.*)($|(?:\\?|%3F)[^\\s<>\"']*|#.*)",
+      "valid": [
+        "http://a.m3u8"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

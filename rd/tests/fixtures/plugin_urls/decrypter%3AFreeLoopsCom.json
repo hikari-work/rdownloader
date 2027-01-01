@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:FreeLoopsCom",
+  "class": "jd.plugins.decrypter.FreeLoopsCom",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(www\\.)?free\\-loops\\.com/\\d+[a-z0-9\\-]+\\.html",
+      "valid": [
+        "http://free-loops.com/1a.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

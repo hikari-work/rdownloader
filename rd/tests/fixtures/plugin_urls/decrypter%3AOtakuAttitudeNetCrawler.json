@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:OtakuAttitudeNetCrawler",
+  "class": "jd.plugins.decrypter.OtakuAttitudeNetCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:otaku\\-attitude\\.net)/([a-z0-9\\-]+)\\.html",
+      "valid": [
+        "http://otaku-attitude.net/a.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

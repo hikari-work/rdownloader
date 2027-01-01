@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:BunkrAlbum",
+  "class": "jd.plugins.decrypter.BunkrAlbum",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:bunkr\\.si|bunkrr\\.su|bunkr\\.su|bunkr\\.si|bunkr\\.ru|bunkr\\.is|bunkr\\.la|bunkrr\\.ru|bunkr\\.sk|bunkr\\.black|bunkr\\.cat|bunkr\\.media|bunkr\\.ac|bunkr\\.ws|bunkr\\.red|bunkr\\.site|bunkr\\.black|bunkrrr\\.org|bunkr\\.fi|bunkr\\.ci|bunkr\\.ax|bunkr\\.ac|bunkr\\.se|bunkr\\.es|bunkr\\.ps|bunkr\\.pk|bunkr\\.ph|bunkr\\.cr|bunkr\\.cx)/a/[A-Za-z0-9]+|https?://(\\w+\\.)?(?:bunkr\\.si|bunkrr\\.su|bunkr\\.su|bunkr\\.si|bunkr\\.ru|bunkr\\.is|bunkr\\.la|bunkrr\\.ru|bunkr\\.sk|bunkr\\.black|bunkr\\.cat|bunkr\\.media|bunkr\\.ac|bunkr\\.ws|bunkr\\.red|bunkr\\.site|bunkr\\.black|bunkrrr\\.org|bunkr\\.fi|bunkr\\.ci|bunkr\\.ax|bunkr\\.ac|bunkr\\.se|bunkr\\.es|bunkr\\.ps|bunkr\\.pk|bunkr\\.ph|bunkr\\.cr|bunkr\\.cx)/(?:d|i|v|f)/[^/#\\?\"\\']+\\.(?i)(?:mp4|m4v|mp3|mov|jpe?g|zip|rar|png|gif|ts|webm|[a-z0-9]{3,4})|https?://(\\w+\\.)?(?:bunkr\\.si|bunkrr\\.su|bunkr\\.su|bunkr\\.si|bunkr\\.ru|bunkr\\.is|bunkr\\.la|bunkrr\\.ru|bunkr\\.sk|bunkr\\.black|bunkr\\.cat|bunkr\\.media|bunkr\\.ac|bunkr\\.ws|bunkr\\.red|bunkr\\.site|bunkr\\.black|bunkrrr\\.org|bunkr\\.fi|bunkr\\.ci|bunkr\\.ax|bunkr\\.ac|bunkr\\.se|bunkr\\.es|bunkr\\.ps|bunkr\\.pk|bunkr\\.ph|bunkr\\.cr|bunkr\\.cx)/(?:d|i|v|f)/[^/#\\?\"\\']+|https?://c(?:dn)?(\\d+)?\\.(?:bunkr\\.si|bunkrr\\.su|bunkr\\.su|bunkr\\.si|bunkr\\.ru|bunkr\\.is|bunkr\\.la|bunkrr\\.ru|bunkr\\.sk|bunkr\\.black|bunkr\\.cat|bunkr\\.media|bunkr\\.ac|bunkr\\.ws|bunkr\\.red|bunkr\\.site|bunkr\\.black|bunkrrr\\.org|bunkr\\.fi|bunkr\\.ci|bunkr\\.ax|bunkr\\.ac|bunkr\\.se|bunkr\\.es|bunkr\\.ps|bunkr\\.pk|bunkr\\.ph|bunkr\\.cr|bunkr\\.cx)/[^/#\\?\"\\']+|https?://media-files\\d*\\.(?:bunkr\\.si|bunkrr\\.su|bunkr\\.su|bunkr\\.si|bunkr\\.ru|bunkr\\.is|bunkr\\.la|bunkrr\\.ru|bunkr\\.sk|bunkr\\.black|bunkr\\.cat|bunkr\\.media|bunkr\\.ac|bunkr\\.ws|bunkr\\.red|bunkr\\.site|bunkr\\.black|bunkrrr\\.org|bunkr\\.fi|bunkr\\.ci|bunkr\\.ax|bunkr\\.ac|bunkr\\.se|bunkr\\.es|bunkr\\.ps|bunkr\\.pk|bunkr\\.ph|bunkr\\.cr|bunkr\\.cx)/[^/#\\?\"\\']+",
+      "valid": [
+        "http://bunkr.si/a/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

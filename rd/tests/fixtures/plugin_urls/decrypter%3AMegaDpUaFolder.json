@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:MegaDpUaFolder",
+  "class": "jd.plugins.decrypter.MegaDpUaFolder",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:mega\\.dp\\.ua|mega2\\.dp\\.ua|mega2\\.cc)/(?:[a-z]{2}/)?([A-Za-z0-9]{3,})|https?://video\\.(?:mega\\.dp\\.ua|mega2\\.dp\\.ua|mega2\\.cc)/\\?video=[A-Za-z0-9\\-_]+",
+      "valid": [
+        "http://mega.dp.ua/aaa"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

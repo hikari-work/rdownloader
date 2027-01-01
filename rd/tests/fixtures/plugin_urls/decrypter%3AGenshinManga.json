@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:GenshinManga",
+  "class": "jd.plugins.decrypter.GenshinManga",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://genshin\\.hoyoverse\\.com/(?:[a-z]{2}/)?manga/detail/(\\d+)",
+      "valid": [
+        "http://genshin.hoyoverse.com/manga/detail/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:AvxHmeWCrawler",
+  "class": "jd.plugins.decrypter.AvxHmeWCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:avxhome\\.st|xsava\\.xyz|avxhm\\.in|zavat\\.pw|avh\\.world|avaxhome\\.ws|avaxhome\\.bz|avaxhome\\.cc|avaxhome\\.in|avaxhome\\.pro|avaxho\\.me|avaxhm\\.com|avxhm\\.is|avxhm\\.se|avxhome\\.se|avxhome\\.in|avxde\\.org|avxlive\\.icu)/(go/([a-f0-9]{32}/\\d+/?|[A-Za-z0-9\\-_:%]+/?|\\d+/[^\"]+)|(ebooks|music|software|video|magazines|newspapers|games|graphics|misc|hraphile|comics|audiobooks|girls|tvseries|anime|sheet_music|musik|fernsehserie|zeitschriften|zeitungen|grafik|madchen|horbucher)/.+|m/(\\d+)/.*)",
+      "valid": [
+        "http://avxhome.st/go/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:SimpleHtmlBasedGalleryPlugin",
+  "class": "jd.plugins.decrypter.SimpleHtmlBasedGalleryPlugin",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?erocurves\\.com/.+",
+      "valid": [
+        "http://erocurves.com/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 1,
+      "pattern": "https?://(?:www\\.)?xxxporn\\.pics/sex/.+",
+      "valid": [
+        "http://xxxporn.pics/sex/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 2,
+      "pattern": "https?://(?:www\\.)?fapcat\\.com/albums/\\d+/.+",
+      "valid": [
+        "http://fapcat.com/albums/1/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 3,
+      "pattern": "https?://(?:www\\.)?babesource\\.com(/galleries/[^/]+-\\d+\\.html|/pornstars/.+)",
+      "valid": [
+        "http://babesource.com/galleries/a-1.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 4,
+      "pattern": "https?://(?:www\\.)?sexygirlspics\\.com(/pics/.+|/\\?q=[^&]+&log-model=1)",
+      "valid": [
+        "http://sexygirlspics.com/pics/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 5,
+      "pattern": "https?://(?:www\\.)?pichunter\\.com(/gallery/.+|/models/.+)",
+      "valid": [
+        "http://pichunter.com/gallery/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 6,
+      "pattern": "https?://(?:www\\.)?nastypornpics\\.com(/pics/.+|/\\?q=[^&]+&log-model=1)",
+      "valid": [
+        "http://nastypornpics.com/pics/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 7,
+      "pattern": "https?://(?:www\\.)?viewgals\\.com(/pics/.+|/\\?q=[^&]+&log-model=1)",
+      "valid": [
+        "http://viewgals.com/pics/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:GigapetaComFolder",
+  "class": "jd.plugins.decrypter.GigapetaComFolder",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:gigapeta\\.com)/folder/([a-f0-9]{10,})",
+      "valid": [
+        "http://gigapeta.com/folder/aaaaaaaaaa"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

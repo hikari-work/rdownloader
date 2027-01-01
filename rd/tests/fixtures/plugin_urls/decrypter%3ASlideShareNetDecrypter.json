@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:SlideShareNetDecrypter",
+  "class": "jd.plugins.decrypter.SlideShareNetDecrypter",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:(?:\\w+)\\.)?(?:slideshare\\.net)/(slideshow/[a-z0-9\\-]+/\\d+|[a-z0-9\\-_]+/[a-z0-9\\-_]+)",
+      "valid": [
+        "http://slideshare.net/slideshow/a/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

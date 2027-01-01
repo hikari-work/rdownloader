@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:ClictuneCom",
+  "class": "jd.plugins.decrypter.ClictuneCom",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:clictune\\.com|mylinks\\.xyz|dlink4\\.com|dlink8\\.com)/([A-Za-z0-9]+)",
+      "valid": [
+        "http://clictune.com/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,178 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:VivaTvDecrypt",
+  "class": "jd.plugins.decrypter.VivaTvDecrypt",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?mtv\\.de/.+",
+      "valid": [
+        "http://mtv.de/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 1,
+      "pattern": "https?://(?:www\\.)?(?:mtviggy|mtvdesi|mtvk)\\.com/.+",
+      "valid": [
+        "http://mtviggy.com/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 2,
+      "pattern": "https?://(?:www\\.)?southpark\\.de/.+",
+      "valid": [
+        "http://southpark.de/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 3,
+      "pattern": "https?://southpark\\.cc\\.com/.+",
+      "valid": [
+        "http://southpark.cc.com/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 4,
+      "pattern": "https?://(?:www\\.)?southparkstudios\\.com/.+",
+      "valid": [
+        "http://southparkstudios.com/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 5,
+      "pattern": "https?://(?:www\\.)?mtv\\.com\\.au/.+",
+      "valid": [
+        "http://mtv.com.au/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 6,
+      "pattern": "https?://(?:www\\.)?mtv\\.co\\.uk/.+",
+      "valid": [
+        "http://mtv.co.uk/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 7,
+      "pattern": "https?://(?:www\\.)?mtv\\.com/.+",
+      "valid": [
+        "http://mtv.com/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 8,
+      "pattern": "https?://(?:www\\.)?cc\\.com/.+",
+      "valid": [
+        "http://cc.com/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 9,
+      "pattern": "https?://de\\.funnyclips\\.cc/.+",
+      "valid": [
+        "http://de.funnyclips.cc/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 10,
+      "pattern": "https?://(?:www\\.)?comedycentral\\.tv/.+",
+      "valid": [
+        "http://comedycentral.tv/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 11,
+      "pattern": "https?://(?:www\\.)?nick\\.de/.+",
+      "valid": [
+        "http://nick.de/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 12,
+      "pattern": "https?://(?:www\\.)?tvland\\.com/.+",
+      "valid": [
+        "http://tvland.com/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 13,
+      "pattern": "https?://(?:www\\.)?spike\\.com/.+",
+      "valid": [
+        "http://spike.com/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 14,
+      "pattern": "https?://thedailyshow\\.cc\\.com/.+",
+      "valid": [
+        "http://thedailyshow.cc.com/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 15,
+      "pattern": "https?://tosh\\.cc\\.com/.+",
+      "valid": [
+        "http://tosh.cc.com/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 16,
+      "pattern": "https?://(?:www\\.)?mtvu\\.com/.+",
+      "valid": [
+        "http://mtvu.com/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

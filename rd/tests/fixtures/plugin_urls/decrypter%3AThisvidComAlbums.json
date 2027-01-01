@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:ThisvidComAlbums",
+  "class": "jd.plugins.decrypter.ThisvidComAlbums",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:thisvid\\.com)(/albums/([a-z0-9\\-]+)/|/playlist/\\d+/videos?/[^/\\?#]+/?)",
+      "valid": [
+        "http://thisvid.com/albums/a/"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

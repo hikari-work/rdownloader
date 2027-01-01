@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:ImageVenueComGallery",
+  "class": "jd.plugins.decrypter.ImageVenueComGallery",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:imagevenue\\.com)/(GA[A-Za-z0-9]+)",
+      "valid": [
+        "http://imagevenue.com/GAa"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

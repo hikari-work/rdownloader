@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:StackstorageComCrawler",
+  "class": "jd.plugins.decrypter.StackstorageComCrawler",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://([\\w\\-_]+)\\.stackstorage\\.com/s/([A-Za-z0-9\\-_]+)(\\?dir=([^\\&]+)\\&node\\-id=(\\d+))?",
+      "valid": [
+        "http://a.stackstorage.com/s/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

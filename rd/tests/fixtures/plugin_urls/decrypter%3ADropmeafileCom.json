@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:DropmeafileCom",
+  "class": "jd.plugins.decrypter.DropmeafileCom",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:dropmeafile\\.com)/#([a-z0-9]+)",
+      "valid": [
+        "http://dropmeafile.com/#a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

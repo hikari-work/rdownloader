@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:PornComixInfoPornIlikecomixCom",
+  "class": "jd.plugins.decrypter.PornComixInfoPornIlikecomixCom",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:ilikecomix\\.com)/(allporn/comics/([\\w-]+)/([\\w-]+)/?|manga/c/([\\w-]+)((/([\\w-]+)/?|/))?|([\\w-]+)/([\\w-]+)/?|([\\w-]+)/([\\w-]+)/?(page/\\d+/?)?)",
+      "valid": [
+        "http://ilikecomix.com/allporn/comics/a/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:Open3dlabComCrawler",
+  "class": "jd.plugins.decrypter.Open3dlabComCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:open3dlab\\.com)/(project/([a-f0-9\\-]+)/?|user/(\\d+)/?)",
+      "valid": [
+        "http://open3dlab.com/project/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 1,
+      "pattern": "https?://(?:www\\.)?(?:smutba\\.se)/(project/([a-f0-9\\-]+)/?|user/(\\d+)/?)",
+      "valid": [
+        "http://smutba.se/project/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 2,
+      "pattern": "https?://(?:www\\.)?(?:sfmlab\\.com)/(project/([a-f0-9\\-]+)/?|user/(\\d+)/?)",
+      "valid": [
+        "http://sfmlab.com/project/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

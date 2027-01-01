@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:TinyCc",
+  "class": "jd.plugins.decrypter.TinyCc",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(www\\.)?tiny\\.cc/[0-9a-zA-Z]+",
+      "valid": [
+        "http://tiny.cc/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

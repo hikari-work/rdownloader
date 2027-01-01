@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:FShareVnFolder",
+  "class": "jd.plugins.decrypter.FShareVnFolder",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?fshare\\.vn/folder/([A-Z0-9]+)",
+      "valid": [
+        "http://fshare.vn/folder/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

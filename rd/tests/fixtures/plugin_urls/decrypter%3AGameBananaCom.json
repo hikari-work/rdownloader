@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:GameBananaCom",
+  "class": "jd.plugins.decrypter.GameBananaCom",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://gamebanana\\.com/(mods/(download/)?\\d+(#.*)?|linkfilter\\?url=https?%3A%2F%2F.+)",
+      "valid": [
+        "http://gamebanana.com/mods/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

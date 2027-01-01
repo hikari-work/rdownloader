@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:PrtctdScdvntCm",
+  "class": "jd.plugins.decrypter.PrtctdScdvntCm",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?protected\\.socadvnet\\.com/\\?[a-z0-9\\-]+",
+      "valid": [
+        "http://protected.socadvnet.com/?a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

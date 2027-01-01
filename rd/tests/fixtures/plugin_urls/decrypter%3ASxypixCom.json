@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:SxypixCom",
+  "class": "jd.plugins.decrypter.SxypixCom",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:sxypix\\.com)/(?:watch\\?g=|w/)([a-f0-9]{32})",
+      "valid": [
+        "http://sxypix.com/watch?g=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

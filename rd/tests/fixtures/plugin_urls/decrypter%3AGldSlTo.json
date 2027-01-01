@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:GldSlTo",
+  "class": "jd.plugins.decrypter.GldSlTo",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:goldesel\\.bz|goldesel\\.sx|goldesel\\.to|saugen\\.to|laden\\.to|blockbuster\\.to)/[a-z0-9]+(/[a-z0-9\\-]+)?/\\d+-.{4,}",
+      "valid": [
+        "http://goldesel.bz/a/1-aaaa"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

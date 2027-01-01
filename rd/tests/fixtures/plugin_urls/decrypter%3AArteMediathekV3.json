@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:ArteMediathekV3",
+  "class": "jd.plugins.decrypter.ArteMediathekV3",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:arte\\.tv|arte\\.fr)(?:/([a-z]{2}/videos/\\d+-\\d+-[A-Z]+(/([a-z0-9\\-]+)/?)?|embeds/[a-z]{2}/\\d+-\\d+-[A-Z]+)|/[a-z]{2}/videos/RC-\\d+(?:/[a-z0-9\\-]+/?)?)",
+      "valid": [
+        "http://arte.tv/aa/videos/1-1-A"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

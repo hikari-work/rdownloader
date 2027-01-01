@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:WesenditComCrawler",
+  "class": "jd.plugins.decrypter.WesenditComCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:wesendit\\.com|w\\-si\\.link)/(dl/)?([A-Za-z0-9]+)(/([A-Za-z0-9]+))?",
+      "valid": [
+        "http://wesendit.com/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

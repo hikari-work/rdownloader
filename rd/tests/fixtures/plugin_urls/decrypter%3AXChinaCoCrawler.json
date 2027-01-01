@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:XChinaCoCrawler",
+  "class": "jd.plugins.decrypter.XChinaCoCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:\\w+\\.)?(?:xchina\\.co)/(photo|video)/id-([a-f0-9]+)\\.html",
+      "valid": [
+        "http://xchina.co/photo/id-a.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

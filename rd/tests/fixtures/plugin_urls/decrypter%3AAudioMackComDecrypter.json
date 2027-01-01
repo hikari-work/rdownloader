@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:AudioMackComDecrypter",
+  "class": "jd.plugins.decrypter.AudioMackComDecrypter",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:audiomack\\.com)/(((?:embed\\d-)?album|(?:embed/)?(?:album|playlist))/[A-Za-z0-9\\-_]+/[A-Za-z0-9\\-_]+|[a-z0-9\\-_]+/album/[A-Za-z0-9\\-_]+|[a-z0-9\\-_]+/playlist/[A-Za-z0-9\\-_]+)",
+      "valid": [
+        "http://audiomack.com/album/a/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

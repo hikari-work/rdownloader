@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:LiteapksComCrawler",
+  "class": "jd.plugins.decrypter.LiteapksComCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:liteapks\\.com)/([\\w\\-]+\\.html|download/[\\w\\-]+-\\d+)",
+      "valid": [
+        "http://liteapks.com/a.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:DailyMotionComDecrypter",
+  "class": "jd.plugins.decrypter.DailyMotionComDecrypter",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.|geo\\.)?(dailymotion\\.com|dai\\.ly)/.+",
+      "valid": [
+        "http://dailymotion.com/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

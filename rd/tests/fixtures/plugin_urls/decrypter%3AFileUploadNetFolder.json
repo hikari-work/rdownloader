@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:FileUploadNetFolder",
+  "class": "jd.plugins.decrypter.FileUploadNetFolder",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:file\\-upload\\.net)/(gal-\\d+)/([a-z0-9]+)/(\\d+)\\.html",
+      "valid": [
+        "http://file-upload.net/gal-1/a/1.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

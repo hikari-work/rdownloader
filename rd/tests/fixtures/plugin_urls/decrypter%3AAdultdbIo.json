@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:AdultdbIo",
+  "class": "jd.plugins.decrypter.AdultdbIo",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:adultdb\\.io)/([a-z0-9\\-]+)/",
+      "valid": [
+        "http://adultdb.io/a/"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

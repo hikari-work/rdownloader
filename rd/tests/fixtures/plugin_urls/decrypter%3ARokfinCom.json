@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:RokfinCom",
+  "class": "jd.plugins.decrypter.RokfinCom",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:rokfin\\.com)/(post/(\\d+)|stream/(\\d+))",
+      "valid": [
+        "http://rokfin.com/post/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

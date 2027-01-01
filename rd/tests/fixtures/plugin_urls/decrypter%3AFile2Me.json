@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:File2Me",
+  "class": "jd.plugins.decrypter.File2Me",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:[a-z0-9]+\\.)?(?:file2\\.me)/d/([a-z0-9]+)",
+      "valid": [
+        "http://file2.me/d/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

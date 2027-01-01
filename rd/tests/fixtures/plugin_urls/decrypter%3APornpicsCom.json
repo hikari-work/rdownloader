@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:PornpicsCom",
+  "class": "jd.plugins.decrypter.PornpicsCom",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:pornpics\\.com|pornpics\\.de)/galleries/([a-z0-9\\-]+)-(\\d+)/?",
+      "valid": [
+        "http://pornpics.com/galleries/a-1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:SoundSnapComCrawler",
+  "class": "jd.plugins.decrypter.SoundSnapComCrawler",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?soundsnap\\.com/node/(\\d+)",
+      "valid": [
+        "http://soundsnap.com/node/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

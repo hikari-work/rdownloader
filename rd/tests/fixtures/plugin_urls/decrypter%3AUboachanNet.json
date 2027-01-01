@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:UboachanNet",
+  "class": "jd.plugins.decrypter.UboachanNet",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(www\\.)?uboachan\\.net/.+(/res/\\d+\\.html|/\\d+\\.html|/index\\.html)",
+      "valid": [
+        "http://uboachan.net/a/res/1.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

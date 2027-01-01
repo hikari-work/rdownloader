@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:FfetishPhotos",
+  "class": "jd.plugins.decrypter.FfetishPhotos",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:[a-z0-9\\-]+\\.)?ffetish\\.photos/\\d+[a-z0-9\\-]+\\.html",
+      "valid": [
+        "http://ffetish.photos/1a.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 1,
+      "pattern": "https?://(?:[a-z0-9\\-]+\\.)?ffetish\\.video/\\d+[a-z0-9\\-]+\\.html",
+      "valid": [
+        "http://ffetish.video/1a.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

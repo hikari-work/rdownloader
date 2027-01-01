@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:VideoFc2ComProfileCrawler",
+  "class": "jd.plugins.decrypter.VideoFc2ComProfileCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:video\\.fc2\\.com)/(?:a/)?account/(\\d+)",
+      "valid": [
+        "http://video.fc2.com/account/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 1,
+      "pattern": "https?://(?:www\\.)?(?:video\\.laxd\\.com)/(?:a/)?account/(\\d+)",
+      "valid": [
+        "http://video.laxd.com/account/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

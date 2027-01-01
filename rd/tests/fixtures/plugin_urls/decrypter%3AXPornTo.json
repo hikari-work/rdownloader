@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:XPornTo",
+  "class": "jd.plugins.decrypter.XPornTo",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:xporn\\.to)/video/([\\w\\-]+)/?",
+      "valid": [
+        "http://xporn.to/video/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

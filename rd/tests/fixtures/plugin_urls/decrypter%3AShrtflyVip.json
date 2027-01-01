@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:ShrtflyVip",
+  "class": "jd.plugins.decrypter.ShrtflyVip",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:shrtfly\\.com|shrtfly\\.vip|shrtvip\\.com|stfly\\.io|stfly\\.me|stfly\\.cc|stfly\\.xyz|smwebs\\.xyz|stly\\.link)/([A-Za-z0-9]+)",
+      "valid": [
+        "http://shrtfly.com/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

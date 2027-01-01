@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:SendgbComFolder",
+  "class": "jd.plugins.decrypter.SendgbComFolder",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:sendgb\\.com)/((?:[a-z]{2}/)?download/([A-Za-z0-9]+)|(?:upload/\\?utm_source=)?([A-Za-z0-9]+))",
+      "valid": [
+        "http://sendgb.com/download/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

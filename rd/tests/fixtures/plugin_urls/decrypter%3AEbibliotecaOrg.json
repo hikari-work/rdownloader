@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:EbibliotecaOrg",
+  "class": "jd.plugins.decrypter.EbibliotecaOrg",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:ebiblioteca\\.org)/(lecturas/\\?/v/(\\d+)|descargar\\.php\\?.+)",
+      "valid": [
+        "http://ebiblioteca.org/lecturas/?/v/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

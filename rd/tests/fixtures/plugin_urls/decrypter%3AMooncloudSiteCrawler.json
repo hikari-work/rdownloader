@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:MooncloudSiteCrawler",
+  "class": "jd.plugins.decrypter.MooncloudSiteCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:mooncloud\\.site)/download\\?id=[A-Za-z0-9]+\\&site=.+",
+      "valid": [
+        "http://mooncloud.site/download?id=a&site=a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

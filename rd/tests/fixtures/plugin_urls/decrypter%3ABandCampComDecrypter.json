@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:BandCampComDecrypter",
+  "class": "jd.plugins.decrypter.BandCampComDecrypter",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(([a-z0-9\\-]+\\.)?(?:bandcamp\\.com)/(?:(?:album|track)/[a-z0-9\\-_]+|\\?show=\\d+)|[a-z0-9\\-]+\\.(?:bandcamp\\.com)/?$)|https?://(?:www\\.)?(?:bandcamp\\.com)/EmbeddedPlayer(?:\\.html)?[^\\?#]*/(?:album|track)=\\d+.*|https?://[\\w\\-]+\\.(?:bandcamp\\.com)(/music)?$",
+      "valid": [
+        "http://bandcamp.com/album/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

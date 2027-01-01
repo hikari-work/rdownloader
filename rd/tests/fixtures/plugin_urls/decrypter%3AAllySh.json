@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:AllySh",
+  "class": "jd.plugins.decrypter.AllySh",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:al\\.ly|ally\\.sh|dausel\\.co)/[A-Za-z0-9]+",
+      "valid": [
+        "http://al.ly/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

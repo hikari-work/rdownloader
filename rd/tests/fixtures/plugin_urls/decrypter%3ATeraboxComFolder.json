@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:TeraboxComFolder",
+  "class": "jd.plugins.decrypter.TeraboxComFolder",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:\\w+\\.)?(?:terabox\\.com|teraearn\\.com|1024tera\\.com|teraboxapp\\.com|dubox\\.com|4funbox\\.com|mirrobox\\.com|1024tera\\.com|1024terabox\\.com|terabox\\.app|gibibox\\.com|goaibox\\.com)/(.+(?:init|link|filelist)\\?surl=[A-Za-z0-9\\-_]+.*|web/share/videoPlay\\?surl=[A-Za-z0-9\\-_]+\\&dir=[^\\&]+|s/[A-Za-z0-9\\-_]+|(?:[a-z0-9]+/)?sharing/.*)",
+      "valid": [
+        "http://terabox.com/ainit?surl=a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

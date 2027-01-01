@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:KinosTo",
+  "class": "jd.plugins.decrypter.KinosTo",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:[w0-9]*\\.)?(?:kinos\\.to|kinox\\.to|kinoz\\.to|kinox\\.ae|kinox\\.li)/Stream/([\\w-]+)\\.html",
+      "valid": [
+        "http://kinos.to/Stream/a.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

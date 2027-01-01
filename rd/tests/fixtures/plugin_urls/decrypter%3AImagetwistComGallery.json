@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:ImagetwistComGallery",
+  "class": "jd.plugins.decrypter.ImagetwistComGallery",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:imagetwist\\.com)/(p/(\\w+)/(\\d+)(/([^/]+))?|\\?.+)",
+      "valid": [
+        "http://imagetwist.com/p/a/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

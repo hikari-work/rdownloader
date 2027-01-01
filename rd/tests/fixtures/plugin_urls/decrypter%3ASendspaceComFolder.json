@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:SendspaceComFolder",
+  "class": "jd.plugins.decrypter.SendspaceComFolder",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:sendspace\\.com)/(?:folder/([0-9a-zA-Z]+)|filegroup/([0-9a-zA-Z%]+))",
+      "valid": [
+        "http://sendspace.com/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

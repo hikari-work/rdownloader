@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:KhinsiderComCrawler",
+  "class": "jd.plugins.decrypter.KhinsiderComCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "(?i)https?://downloads\\.(?:khinsider\\.com)/cp/add_album_TODO_FIXME_/(\\d+)$|(?i)https?://downloads\\.(?:khinsider\\.com)/([^/]+)/album/([^/#\\?]+)$|(?i)https?://downloads\\.(?:khinsider\\.com)/([^/]+)/album/([^/#\\?]+)/([^/#\\?]+)",
+      "valid": [
+        "http://downloads.khinsider.com/cp/add_album_TODO_FIXME_/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

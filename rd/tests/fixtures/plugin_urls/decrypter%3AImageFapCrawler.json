@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:ImageFapCrawler",
+  "class": "jd.plugins.decrypter.ImageFapCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:imagefap\\.com)(?:/gallery\\.php\\?p?gid=.+)",
+      "valid": [
+        "http://imagefap.com/gallery.php?gid=a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

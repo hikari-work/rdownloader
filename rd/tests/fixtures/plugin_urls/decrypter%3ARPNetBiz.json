@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:RPNetBiz",
+  "class": "jd.plugins.decrypter.RPNetBiz",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://tor-.*?rpnet\\.biz/files/.*?/.+",
+      "valid": [
+        "http://tor-rpnet.biz/files//a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

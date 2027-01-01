@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:WunschgutscheinCouponCrawler",
+  "class": "jd.plugins.decrypter.WunschgutscheinCouponCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://app\\.(?:wunschgutschein\\.de)/merchantcode/([a-f0-9]{32})",
+      "valid": [
+        "http://app.wunschgutschein.de/merchantcode/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 1,
+      "pattern": "https?://app\\.(?:wunschgutschein\\.at)/merchantcode/([a-f0-9]{32})",
+      "valid": [
+        "http://app.wunschgutschein.at/merchantcode/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

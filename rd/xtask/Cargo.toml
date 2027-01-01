@@ -14,7 +14,7 @@ serde_json = { workspace = true }
 regex = { workspace = true }
 clap = { workspace = true }
 thiserror = { workspace = true }
-chrono = { workspace = true }
+rd-plugins = { workspace = true }
 
 [dev-dependencies]
 tempfile = { workspace = true }

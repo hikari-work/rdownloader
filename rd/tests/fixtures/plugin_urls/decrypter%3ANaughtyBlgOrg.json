@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:NaughtyBlgOrg",
+  "class": "jd.plugins.decrypter.NaughtyBlgOrg",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:naughtyblog\\.my|naughtyblog\\.org|naughtyblog\\.co|naughtyblog\\.me|nablog\\.org|naughtyblog\\.st)/[a-z0-9\\-]+/?(?:#nocaptcha)?",
+      "valid": [
+        "http://naughtyblog.my/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:Sketchfab",
+  "class": "jd.plugins.decrypter.Sketchfab",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?sketchfab\\.com/(3d-models/[a-z0-9\\-]+\\-[a-f0-9]{32}|models/[a-f0-9]{32}/embed)",
+      "valid": [
+        "http://sketchfab.com/3d-models/a-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

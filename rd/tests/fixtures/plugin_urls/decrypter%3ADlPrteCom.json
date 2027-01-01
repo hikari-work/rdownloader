@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:DlPrteCom",
+  "class": "jd.plugins.decrypter.DlPrteCom",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:dl\\-protect\\.cc|dl\\-protect\\.net|dl\\-protect\\.info|dl\\-protect\\.link)/[a-z0-9]+(\\?.*)",
+      "valid": [
+        "http://dl-protect.cc/a?"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

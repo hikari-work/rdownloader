@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:UbUniKoelnDe",
+  "class": "jd.plugins.decrypter.UbUniKoelnDe",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(www.)?ub\\.uni-koeln\\.de/cdm/[a-zA-Z0-9]+/collection/[a-zA-Z0-9\\-_]+/id/\\d+",
+      "valid": [
+        "http://ub.uni-koeln.de/cdm/a/collection/a/id/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

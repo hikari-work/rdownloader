@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:MegaEncDecrypter",
+  "class": "jd.plugins.decrypter.MegaEncDecrypter",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "mega://f?enc\\d*\\?[a-zA-Z0-9-_]+",
+      "valid": [],
+      "invalid": [],
+      "note": "no valid URL sample could be generated from pattern"
+    }
+  ]
+}

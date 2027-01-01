@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:GenericNZBDecrypter",
+  "class": "jd.plugins.decrypter.GenericNZBDecrypter",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://.+/.*\\.nzb($|(\\?|&)[^\\s<>\"']*)",
+      "valid": [
+        "http://a/.nzb"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

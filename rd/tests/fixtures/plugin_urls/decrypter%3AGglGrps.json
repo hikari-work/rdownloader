@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:GglGrps",
+  "class": "jd.plugins.decrypter.GglGrps",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "http://groups.google.com/group/[^/]+/files/?",
+      "valid": [
+        "http://groupsagoogleacom/group/a/files"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

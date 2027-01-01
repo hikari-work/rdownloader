@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:PinterestComShorturl",
+  "class": "jd.plugins.decrypter.PinterestComShorturl",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(pin\\.it/[a-z0-9]+|api\\.pinterest\\.com/url_shortener/[a-z0-9]+/redirect/)",
+      "valid": [
+        "http://pin.it/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

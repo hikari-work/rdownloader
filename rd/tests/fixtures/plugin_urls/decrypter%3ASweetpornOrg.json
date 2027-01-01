@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:SweetpornOrg",
+  "class": "jd.plugins.decrypter.SweetpornOrg",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:sweetporn\\.org)/([a-z0-9\\-]+)(/.*)?",
+      "valid": [
+        "http://sweetporn.org/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 1,
+      "pattern": "https?://(?:www\\.)?(?:sitesrip\\.org)/([a-z0-9\\-]+)(/.*)?",
+      "valid": [
+        "http://sitesrip.org/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 2,
+      "pattern": "https?://(?:www\\.)?(?:pornrips\\.org)/([a-z0-9\\-]+)(/.*)?",
+      "valid": [
+        "http://pornrips.org/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 3,
+      "pattern": "https?://(?:www\\.)?(?:hdpornclub\\.biz)/([a-z0-9\\-]+)(/.*)?",
+      "valid": [
+        "http://hdpornclub.biz/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

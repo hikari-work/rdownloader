@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:AlfafileNetFolder",
+  "class": "jd.plugins.decrypter.AlfafileNetFolder",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:alfafile\\.net)/folder/([A-Za-z0-9]+)",
+      "valid": [
+        "http://alfafile.net/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

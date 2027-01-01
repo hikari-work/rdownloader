@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:LnkAcbIm",
+  "class": "jd.plugins.decrypter.LnkAcbIm",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:lnk\\.acb\\.im)/([A-Za-z0-9]+)",
+      "valid": [
+        "http://lnk.acb.im/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

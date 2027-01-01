@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:AlldebridComFolder",
+  "class": "jd.plugins.decrypter.AlldebridComFolder",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:alldebrid\\.com|alldebrid\\.fr|alldebrid\\.org|alldebrid\\.it|alldebrid\\.de|alldebrid\\.es)/getMagnet/(\\d+)",
+      "valid": [
+        "http://alldebrid.com/getMagnet/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

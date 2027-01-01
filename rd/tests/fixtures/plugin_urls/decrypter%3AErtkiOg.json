@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:ErtkiOg",
+  "class": "jd.plugins.decrypter.ErtkiOg",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:erotelki\\.org)/(((photos|videos)/)?([\\w\\-]+)/(\\d+)\\-([\\w+\\-]+)\\.html|engine/go\\.php\\?url=([^<>\"']+))",
+      "valid": [
+        "http://erotelki.org/a/1-a.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

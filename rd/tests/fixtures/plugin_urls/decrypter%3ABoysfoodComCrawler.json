@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:BoysfoodComCrawler",
+  "class": "jd.plugins.decrypter.BoysfoodComCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:boysfood\\.com)/(?:free-porn-videos|videos)/\\d+/[a-z0-9\\-]+",
+      "valid": [
+        "http://boysfood.com/free-porn-videos/1/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

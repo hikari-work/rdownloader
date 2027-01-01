@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:SendNowFolder",
+  "class": "jd.plugins.decrypter.SendNowFolder",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:send\\.now|send\\.cm|sendit\\.cloud|usersfiles\\.com|tusfiles\\.com|tusfiles\\.net|userscloud\\.com|usercdn\\.com)/(e|s)/(.+)",
+      "valid": [
+        "http://send.now/e/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

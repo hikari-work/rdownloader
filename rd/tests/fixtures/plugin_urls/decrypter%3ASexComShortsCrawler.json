@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:SexComShortsCrawler",
+  "class": "jd.plugins.decrypter.SexComShortsCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:shorts\\.sex\\.com)(?i)/(([\\w\\-]+)/video/([\\w\\-]+))",
+      "valid": [
+        "http://shorts.sex.com/a/video/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

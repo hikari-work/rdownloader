@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:DLdr",
+  "class": "jd.plugins.decrypter.DLdr",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "(jdlist://.+)|((dlc|rsdf|ccf)://.*/.+)",
+      "valid": [],
+      "invalid": [],
+      "note": "no valid URL sample could be generated from pattern"
+    }
+  ]
+}

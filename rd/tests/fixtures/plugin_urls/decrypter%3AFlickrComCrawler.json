@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:FlickrComCrawler",
+  "class": "jd.plugins.decrypter.FlickrComCrawler",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:secure\\.|www\\.)?flickr\\.com/(?:photos|groups|gp)/.+",
+      "valid": [
+        "http://flickr.com/photos/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

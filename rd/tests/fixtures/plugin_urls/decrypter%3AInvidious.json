@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:Invidious",
+  "class": "jd.plugins.decrypter.Invidious",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:[a-z0-9\\-\\.]+\\.)?(?:invidious\\.snopyta\\.org|invidious\\.kavin\\.rocks|invidious\\.zapashcanon\\.fr|invidious\\.fdn\\.fr|yewtu\\.be|invidious\\.tube|invidious\\.xyz|invidiou\\.site|invidious\\.site|invidious\\.mservice\\.ru\\.com|tube\\.connect\\.cafe|vid\\.mint\\.lgbt)/watch\\?v=[A-Za-z0-9\\-_]+",
+      "valid": [
+        "http://invidious.snopyta.org/watch?v=a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

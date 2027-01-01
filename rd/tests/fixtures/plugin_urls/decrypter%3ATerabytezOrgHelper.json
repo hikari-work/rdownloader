@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:TerabytezOrgHelper",
+  "class": "jd.plugins.decrypter.TerabytezOrgHelper",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:terabytez\\.org)/[a-f0-9]{16}(/([^/]+))?",
+      "valid": [
+        "http://terabytez.org/aaaaaaaaaaaaaaaa"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

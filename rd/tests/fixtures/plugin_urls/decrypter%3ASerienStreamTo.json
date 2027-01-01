@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:SerienStreamTo",
+  "class": "jd.plugins.decrypter.SerienStreamTo",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:serienstream\\.to|serienstream\\.sx|s\\.to|serienstream\\.ch|serienstream\\.stream|serienstream\\.cloud|serien\\.sx|serien\\.domains|186\\.2\\.175\\.5)(/serie/([\\w-]+)(/staffel-(\\d+)(/episode-(\\d+))?)?|/r\\?t=(ey[a-zA-Z0-9_/\\+\\=\\-%]+))",
+      "valid": [
+        "http://serienstream.to/serie/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 1,
+      "pattern": "https?://(?:www\\.)?(?:aniworld\\.to|aniworld\\.info)(/anime/(?:stream/)?([\\w-]+)/filme(/film-(\\d+))?|/anime/(?:stream/)?([\\w-]+)(/staffel-(\\d+)(/episode-(\\d+))?)?|/redirect/(\\d+))",
+      "valid": [
+        "http://aniworld.to/anime/a/filme"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

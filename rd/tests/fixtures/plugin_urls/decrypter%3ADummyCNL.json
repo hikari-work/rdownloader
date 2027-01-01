@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:DummyCNL",
+  "class": "jd.plugins.decrypter.DummyCNL",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://dummycnl\\.jdownloader\\.org/#?[a-f0-9A-F]+",
+      "valid": [
+        "http://dummycnl.jdownloader.org/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

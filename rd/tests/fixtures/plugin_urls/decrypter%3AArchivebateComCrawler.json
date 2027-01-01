@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:ArchivebateComCrawler",
+  "class": "jd.plugins.decrypter.ArchivebateComCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:archivebate\\.com|archivebate\\.cc)/(?:embed|watch)/(\\d+)",
+      "valid": [
+        "http://archivebate.com/embed/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

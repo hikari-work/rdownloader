@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:NovelcoolComCrawler",
+  "class": "jd.plugins.decrypter.NovelcoolComCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:\\w+\\.)?(?:novelcool\\.com)((?i)/chapter/([A-Za-z0-9\\-]+)/(\\d+)/?|(?i)/novel/([\\w\\-]+)\\.html)",
+      "valid": [
+        "http://novelcool.com/chapter/a/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

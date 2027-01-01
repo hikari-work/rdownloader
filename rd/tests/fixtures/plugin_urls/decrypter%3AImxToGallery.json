@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:ImxToGallery",
+  "class": "jd.plugins.decrypter.ImxToGallery",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?imx\\.to/g/([a-z0-9]+)",
+      "valid": [
+        "http://imx.to/g/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

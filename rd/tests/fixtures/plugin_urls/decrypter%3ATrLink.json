@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:TrLink",
+  "class": "jd.plugins.decrypter.TrLink",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?tr\\.link/([A-Za-z0-9]+)",
+      "valid": [
+        "http://tr.link/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 1,
+      "pattern": "https?://(?:www\\.)?(?:ay\\.link|aylink\\.co)/([A-Za-z0-9]+)",
+      "valid": [
+        "http://ay.link/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

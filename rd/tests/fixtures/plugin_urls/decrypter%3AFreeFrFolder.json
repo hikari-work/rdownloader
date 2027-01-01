@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:FreeFrFolder",
+  "class": "jd.plugins.decrypter.FreeFrFolder",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:transfert\\.free\\.fr)/([A-Za-z0-9]{2,})",
+      "valid": [
+        "http://transfert.free.fr/aa"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

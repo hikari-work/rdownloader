@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:RmzCr",
+  "class": "jd.plugins.decrypter.RmzCr",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:(?:www|v2)\\.)?(?:rapidmoviez\\.me|rapidmoviez\\.com|rapidmoviez\\.cr|rapidmoviez\\.lat|rmz\\.watch|rmz\\.cr|rapidmoviez\\.click|rapidmoviez\\.website|rapidmoviez\\.online|rmz\\.lat)/release/[\\w\\-]+",
+      "valid": [
+        "http://rapidmoviez.me/release/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

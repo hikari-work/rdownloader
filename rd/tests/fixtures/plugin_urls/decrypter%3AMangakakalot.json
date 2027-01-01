@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:Mangakakalot",
+  "class": "jd.plugins.decrypter.Mangakakalot",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:mangakakalot\\.gg|mangakakalot\\.com)(/manga[-/]([a-z0-9-]+)/?$|/(?:manga-|chapter/)([a-z0-9-_]+)/chapter[-_](\\d+(\\.\\d+)?)$|/manga/([\\w-]+)/chapter[-_](\\d+([.-]\\d+)?)$)",
+      "valid": [
+        "http://mangakakalot.gg/manga-a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

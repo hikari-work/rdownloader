@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:TorboxAppCrawler",
+  "class": "jd.plugins.decrypter.TorboxAppCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:torbox\\.app)/download\\?id=\\d+&type=(torrents|web_downloads|usenet_downloads).+",
+      "valid": [
+        "http://torbox.app/download?id=1&type=torrentsa"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

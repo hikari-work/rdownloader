@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:EPornerComGallery",
+  "class": "jd.plugins.decrypter.EPornerComGallery",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:\\w+\\.)?(?:eporner\\.com)/gallery/([A-Za-z0-9]+)/([\\w\\-]+)/?",
+      "valid": [
+        "http://eporner.com/gallery/a/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

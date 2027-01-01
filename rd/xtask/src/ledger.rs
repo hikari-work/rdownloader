@@ -1,0 +1,426 @@
+//! Decrypter migration ledger: one entry per scanned `@DecrypterPlugin` class.
+//!
+//! Honesty rules: `native`/`declarative`/`wasm` only for plugins actually registered in this
+//! tree; every other class is `unsupported` with either a `pending:` reason naming its planned
+//! slice, or a permanent evidenced unsupported reason (helper classes, non-URL-addressable).
+
+use std::collections::BTreeMap;
+use std::fs;
+use std::path::Path;
+
+use serde::{Deserialize, Serialize};
+use thiserror::Error;
+
+use crate::inventory::{Inventory, PluginRecord};
+
+/// Schema version of `crawler-ledger.json`.
+pub const LEDGER_SCHEMA: u32 = 1;
+
+/// Top-level decrypter migration ledger.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Ledger {
+    /// Schema version.
+    pub schema: u32,
+    /// Totals by state, tier and pending count.
+    pub totals: LedgerTotals,
+    /// One entry per scanned decrypter class.
+    pub entries: Vec<LedgerEntry>,
+}
+
+/// Aggregate ledger counts.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LedgerTotals {
+    /// Total scanned decrypter classes.
+    pub classes: usize,
+    /// Native implemented/registered decrypters.
+    pub native: usize,
+    /// Declarative implemented/registered decrypters.
+    pub declarative: usize,
+    /// WASM implemented/registered decrypters.
+    pub wasm: usize,
+    /// Unsupported (pending or permanent) decrypters.
+    pub unsupported: usize,
+    /// Entries whose reason starts with `pending:`.
+    pub pending: usize,
+    /// Count per tier (`"0"`..`"4"`).
+    pub by_tier: BTreeMap<String, usize>,
+}
+
+/// One decrypter ledger entry.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LedgerEntry {
+    /// Fully qualified legacy class name.
+    pub class: String,
+    /// `decrypter:<ClassName>`.
+    pub plugin_id: String,
+    /// Migration tier 0..=4.
+    pub tier: u8,
+    /// `native`, `declarative`, `wasm`, or `unsupported`.
+    pub state: String,
+    /// Concrete reason; `pending:` prefix for not-yet-implemented work.
+    pub reason: String,
+    /// Legacy source evidence path and line.
+    pub evidence: String,
+    /// Inventory `url_source` (`annotation`, `generated`, `unresolved`).
+    pub url_source: String,
+    /// Planned slice for pending entries.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub planned_slice: Option<String>,
+}
+
+/// Errors writing the ledger.
+#[derive(Debug, Error)]
+pub enum LedgerError {
+    /// Failed writing ledger JSON.
+    #[error("failed writing ledger to {path}: {source}")]
+    Write {
+        /// Destination path.
+        path: std::path::PathBuf,
+        /// Underlying I/O error.
+        #[source]
+        source: std::io::Error,
+    },
+    /// Failed serializing the ledger.
+    #[error("failed serializing ledger: {0}")]
+    Json(#[from] serde_json::Error),
+}
+
+/// Decrypters implemented and registered as native built-ins in this tree.
+const NATIVE_DECRYPTERS: &[(&str, &str)] = &[
+    (
+        "jd.plugins.decrypter.GenericRedirectors",
+        "native built-in registered as decrypter:GenericRedirectors; partial URL coverage: 4 redirect host patterns plus meta-refresh/JS parser vs 90 legacy names",
+    ),
+    (
+        "jd.plugins.decrypter.GenericXFileShareProFolder",
+        "native built-in registered as decrypter:GenericXFileShareProFolder; partial URL coverage: 3 configured XFS hosts vs 39 legacy domains",
+    ),
+];
+
+/// Tier 0 generic/core decrypters.
+const TIER0: &[&str] = &[
+    "GenericRedirectors",
+    "GenericBase64Decrypter",
+    "GenericNZBDecrypter",
+    "GenericHTTPDirectoryIndexCrawler",
+    "GenericAutoContainer",
+    "GenericXFileShareProFolder",
+    "GenericYetiShareFolder",
+    "PornEmbedParser",
+    "GenericM3u8Decrypter",
+];
+
+/// Tier 1 family bases and their direct subclasses.
+const TIER1_FAMILY_BASES: &[&str] = &[
+    "PornEmbedParser",
+    "MightyScriptAdLinkFly",
+    "AbstractPastebinCrawler",
+    "AbstractChan",
+    "abstractSafeLinking",
+    "abstractGenericHTTPDirectoryIndexCrawler",
+];
+
+/// Tier 2 first-wave hand-port backlog decrypters (docs/rust-gpui/09-plugin-migration.md §6.2).
+const TIER2: &[&str] = &[
+    "MegaNzFolder",
+    "MegaEncDecrypter",
+    "GoogleDriveCrawler",
+    "GoogleDriveDirectoryIndexCrawler",
+    "OneFichierComFolder",
+    "MediafireComFolder",
+    "TwitterComCrawler",
+    "TwitterComShorturls",
+    "InstaGramComDecrypter",
+    "TiktokComCrawler",
+    "VKontakteRu",
+    "VKontakteRuShorturls",
+    "BilibiliComDecrypter",
+    "SoundCloudComDecrypter",
+    "SoundCloudComDecrypterShorturls",
+    "ArchiveOrgCrawler",
+    "WebArchiveOrg",
+    "Keep2ShareCcDecrypter",
+    "HighWayMeFolder",
+];
+
+/// Builds the ledger from a scanned inventory and optional fixture notes keyed by class.
+pub fn build_ledger(inventory: &Inventory, fixture_notes: &BTreeMap<String, String>) -> Ledger {
+    let mut entries = Vec::with_capacity(inventory.decrypters.len());
+    for record in &inventory.decrypters {
+        entries.push(classify(record, fixture_notes));
+    }
+    let mut by_tier = BTreeMap::new();
+    for tier in 0..=4 {
+        by_tier.insert(tier.to_string(), 0usize);
+    }
+    let mut native = 0usize;
+    let mut declarative = 0usize;
+    let mut wasm = 0usize;
+    let mut unsupported = 0usize;
+    let mut pending = 0usize;
+    for entry in &entries {
+        *by_tier.entry(entry.tier.to_string()).or_insert(0) += 1;
+        match entry.state.as_str() {
+            "native" => native += 1,
+            "declarative" => declarative += 1,
+            "wasm" => wasm += 1,
+            _ => unsupported += 1,
+        }
+        if entry.reason.starts_with("pending:") {
+            pending += 1;
+        }
+    }
+    Ledger {
+        schema: LEDGER_SCHEMA,
+        totals: LedgerTotals {
+            classes: entries.len(),
+            native,
+            declarative,
+            wasm,
+            unsupported,
+            pending,
+            by_tier,
+        },
+        entries,
+    }
+}
+
+fn classify(record: &PluginRecord, fixture_notes: &BTreeMap<String, String>) -> LedgerEntry {
+    let simple = record
+        .class
+        .rsplit('.')
+        .next()
+        .unwrap_or(&record.class)
+        .to_string();
+    let plugin_id = format!("decrypter:{simple}");
+    let extends = record.extends.as_deref().unwrap_or("");
+    let mut evidence = format!("jd/plugins/{}:{}", record.file, record.annotation_line);
+    if !extends.is_empty() {
+        evidence.push_str(&format!("; extends {extends}"));
+    }
+    if !record.dependencies.is_empty() {
+        evidence.push_str(&format!("; dependencies={:?}", record.dependencies));
+    }
+    if record.uses_br_get_page {
+        evidence.push_str("; br.getPage=true");
+    }
+    if !record.script_indicators.is_empty() {
+        evidence.push_str(&format!("; script={:?}", record.script_indicators));
+    }
+
+    let mut tier = 3u8;
+    let mut state = "unsupported".to_string();
+    let mut reason;
+    let planned_slice: Option<String>;
+
+    if let Some((_, native_reason)) = NATIVE_DECRYPTERS
+        .iter()
+        .find(|(class, _)| *class == record.class)
+    {
+        tier = 0;
+        state = "native".to_string();
+        reason = (*native_reason).to_string();
+        planned_slice = None;
+    } else if record.class == "jd.plugins.decrypter.BrightcoveDecrypter" {
+        tier = 4;
+        reason = "unsupported: empty annotation URL pattern (urls = { \"\" }); class is a static Brightcove helper invoked by other plugins, not URL-addressable".to_string();
+        planned_slice = None;
+    } else if record.class == "jd.plugins.decrypter.LinkCrawlerDeepHelper" {
+        tier = 4;
+        reason = "unsupported: internal deep-decrypt helper fetched by fixed lazy name linkcrawlerdeephelper; decryptIt always throws ERROR_PLUGIN_DEFECT; empty annotation URL pattern".to_string();
+        planned_slice = None;
+    } else if record.abstract_class && record.urls.is_empty() {
+        if simple == "PornEmbedParser" {
+            tier = 0;
+            reason = "pending: slice-b generic engine (abstract family base; no names/urls or getAnnotationUrls(); legacy emits zero LazyCrawlerPlugin instances)".to_string();
+            planned_slice = Some("slice-b".to_string());
+        } else {
+            tier = 1;
+            reason = "pending: tier-1 family overlay (abstract family base; no names/urls or getAnnotationUrls(); legacy emits zero LazyCrawlerPlugin instances)".to_string();
+            planned_slice = Some("tier-1-family-overlay".to_string());
+        }
+    } else if TIER1_FAMILY_BASES.contains(&simple.as_str())
+        || TIER1_FAMILY_BASES
+            .iter()
+            .any(|base| extends == *base || extends.ends_with(&format!(".{base}")))
+    {
+        tier = 1;
+        reason = format!("pending: tier-1 family overlay ({simple} extends family base {extends})");
+        planned_slice = Some("tier-1-family-overlay".to_string());
+    } else if TIER0.contains(&simple.as_str()) {
+        tier = 0;
+        reason = "pending: slice-b generic engine".to_string();
+        planned_slice = Some("slice-b".to_string());
+    } else if TIER2.contains(&simple.as_str()) {
+        tier = 2;
+        reason = "pending: slice-d hand port".to_string();
+        planned_slice = Some("slice-d".to_string());
+    } else {
+        reason = "pending: slice-c long-tail declarative/wasm".to_string();
+        planned_slice = Some("slice-c".to_string());
+    }
+
+    if let Some(note) = record
+        .fixture_note
+        .as_deref()
+        .or_else(|| fixture_notes.get(&record.class).map(String::as_str))
+    {
+        if !reason.contains(note) {
+            reason.push_str(&format!("; fixture: {note}"));
+        }
+    }
+    LedgerEntry {
+        class: record.class.clone(),
+        plugin_id,
+        tier,
+        state,
+        reason,
+        evidence,
+        url_source: record.url_source.clone(),
+        planned_slice,
+    }
+}
+
+/// Serializes and writes the ledger, creating parent directories.
+pub fn write_ledger(ledger: &Ledger, path: &Path) -> Result<(), LedgerError> {
+    if let Some(parent) = path.parent() {
+        if !parent.as_os_str().is_empty() {
+            fs::create_dir_all(parent).map_err(|source| LedgerError::Write {
+                path: parent.to_path_buf(),
+                source,
+            })?;
+        }
+    }
+    let mut json = serde_json::to_string_pretty(ledger)?;
+    json.push('\n');
+    fs::write(path, json).map_err(|source| LedgerError::Write {
+        path: path.to_path_buf(),
+        source,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::inventory::{Inventory, InventoryCounts, PluginRecord, SourceInfo};
+
+    fn record(class: &str, abstract_class: bool, urls: Vec<String>, extends: &str) -> PluginRecord {
+        PluginRecord {
+            class: class.to_string(),
+            file: format!("decrypter/{}.java", class.rsplit('.').next().unwrap()),
+            names: vec!["example.com".to_string()],
+            domains: vec!["example.com".to_string()],
+            interface_version: Some(3),
+            revision: Some(1),
+            extends: Some(extends.to_string()),
+            annotation_line: 10,
+            abstract_class,
+            urls,
+            url_source: "generated".to_string(),
+            url_builder: Some("getAnnotationUrls".to_string()),
+            dependencies: Vec::new(),
+            script_indicators: Vec::new(),
+            uses_br_get_page: false,
+            instance_count: 1,
+            fixture_note: None,
+            family: None,
+            url_rewrites: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn classifies_only_registered_plugins_as_native() {
+        let inventory = Inventory {
+            schema: crate::inventory::CATALOG_SCHEMA,
+            source: SourceInfo {
+                root: "fixture".to_string(),
+                file_count: 4,
+                plugin_file_count: 4,
+                revision_min: Some(1),
+                revision_max: Some(1),
+            },
+            counts: InventoryCounts {
+                hosters: 0,
+                decrypters: 4,
+                decrypter_instances: 4,
+            },
+            hosters: Vec::new(),
+            decrypters: vec![
+                record(
+                    "jd.plugins.decrypter.GenericRedirectors",
+                    false,
+                    vec!["https?://example\\.com/.+".to_string()],
+                    "PluginForDecrypt",
+                ),
+                record(
+                    "jd.plugins.decrypter.BrightcoveDecrypter",
+                    false,
+                    vec![String::new()],
+                    "PluginForDecrypt",
+                ),
+                record(
+                    "jd.plugins.decrypter.SampleEmbed",
+                    false,
+                    vec!["https?://example\\.com/.+".to_string()],
+                    "PornEmbedParser",
+                ),
+                record(
+                    "jd.plugins.decrypter.Unported",
+                    false,
+                    vec!["https?://example\\.com/.+".to_string()],
+                    "PluginForDecrypt",
+                ),
+            ],
+            decrypter_instances: Vec::new(),
+        };
+        let mut notes = BTreeMap::new();
+        notes.insert(
+            "jd.plugins.decrypter.BrightcoveDecrypter".to_string(),
+            "empty pattern".to_string(),
+        );
+        let ledger = build_ledger(&inventory, &notes);
+        assert_eq!(ledger.totals.classes, 4);
+        assert_eq!(ledger.totals.native, 1);
+        assert_eq!(ledger.totals.unsupported, 3);
+        let native = ledger
+            .entries
+            .iter()
+            .find(|entry| entry.class.ends_with("GenericRedirectors"))
+            .unwrap();
+        assert_eq!(native.state, "native");
+        assert!(native.planned_slice.is_none());
+        let permanent = ledger
+            .entries
+            .iter()
+            .find(|entry| entry.class.ends_with("BrightcoveDecrypter"))
+            .unwrap();
+        assert_eq!(permanent.tier, 4);
+        assert_eq!(permanent.state, "unsupported");
+        assert!(permanent.reason.starts_with("unsupported:"));
+        assert!(
+            permanent.reason.contains("fixture: empty pattern"),
+            "{}",
+            permanent.reason
+        );
+        let family = ledger
+            .entries
+            .iter()
+            .find(|entry| entry.class.ends_with("SampleEmbed"))
+            .unwrap();
+        assert_eq!(family.tier, 1);
+        assert!(family.reason.starts_with("pending: tier-1 family overlay"));
+        assert_eq!(
+            family.planned_slice.as_deref(),
+            Some("tier-1-family-overlay")
+        );
+        let long_tail = ledger
+            .entries
+            .iter()
+            .find(|entry| entry.class.ends_with("Unported"))
+            .unwrap();
+        assert_eq!(long_tail.tier, 3);
+        assert_eq!(long_tail.state, "unsupported");
+        assert!(long_tail.reason.starts_with("pending:"));
+        assert_eq!(long_tail.planned_slice.as_deref(), Some("slice-c"));
+    }
+}

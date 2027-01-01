@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:GenericRAMDecrypter",
+  "class": "jd.plugins.decrypter.GenericRAMDecrypter",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://.+/.*\\.ram($|\\?[^\\s<>\"']*)",
+      "valid": [
+        "http://a/.ram"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

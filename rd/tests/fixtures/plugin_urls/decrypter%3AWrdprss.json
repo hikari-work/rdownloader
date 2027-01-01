@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:Wrdprss",
+  "class": "jd.plugins.decrypter.Wrdprss",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(www\\.)?hoerbuch\\.in/blog\\.php\\?id=[\\d]+",
+      "valid": [
+        "http://hoerbuch.in/blog.php?id=1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 1,
+      "pattern": "https?://(www\\.)?hi10anime\\.com/\\?page_id=.+",
+      "valid": [
+        "http://hi10anime.com/?page_id=a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 2,
+      "pattern": "https?://((www|nfo)\\.)?scene-rls\\.(com|net)/[\\w\\-/]+/?$",
+      "valid": [
+        "http://scene-rls.com/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 3,
+      "pattern": "https?://(?:www\\.)?cgpersia\\.com/\\d+/\\d+/[^/$]+\\.html?",
+      "valid": [
+        "http://cgpersia.com/1/1/a.htm"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

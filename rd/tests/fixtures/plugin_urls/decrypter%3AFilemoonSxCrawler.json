@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:FilemoonSxCrawler",
+  "class": "jd.plugins.decrypter.FilemoonSxCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:filemoon\\.sx|bysejikuar\\.com|bysedikamoum\\.com|byse\\.sx|byseraguci\\.com|bysezejataos\\.com|filemoon\\.to|filemoon\\.eu|filemooon\\.link|morgan0928\\-6v7c14vs\\.fun|bf0skv\\.org|ghajini\\-emtftw1o\\.lol|f51rm\\.com|filemooon\\.link|bysekoze\\.com|bysesayeveum\\.com|bysesukior\\.com|bysefujedu\\.com)/(d|e|[a-z]{4})/([a-z0-9]+(/[^/]+)?)",
+      "valid": [
+        "http://filemoon.sx/d/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

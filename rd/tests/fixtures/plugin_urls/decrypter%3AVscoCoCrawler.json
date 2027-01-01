@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:VscoCoCrawler",
+  "class": "jd.plugins.decrypter.VscoCoCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:[^/]+\\.(?:vsco\\.co)/grid/\\d+|(?:www\\.)?(?:vsco\\.co)/[\\w-]+/grid/\\d+|(?:www\\.)?(?:vsco\\.co)/([\\w-]+)(/(media|video)/([a-f0-9-]{24,}))?)",
+      "valid": [
+        "http://a.vsco.co/grid/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

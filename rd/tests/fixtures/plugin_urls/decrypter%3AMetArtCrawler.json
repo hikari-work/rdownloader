@@ -1,0 +1,168 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:MetArtCrawler",
+  "class": "jd.plugins.decrypter.MetArtCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:metartnetwork\\.com)/model/[^/]+/(gallery|movie)/\\d+/[A-Za-z0-9\\-_]+",
+      "valid": [
+        "http://metartnetwork.com/model/a/gallery/1/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 1,
+      "pattern": "https?://(?:www\\.)?(?:metart\\.com)/model/[^/]+/(gallery|movie)/\\d+/[A-Za-z0-9\\-_]+",
+      "valid": [
+        "http://metart.com/model/a/gallery/1/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 2,
+      "pattern": "https?://(?:www\\.)?(?:sexart\\.com)/model/[^/]+/(gallery|movie)/\\d+/[A-Za-z0-9\\-_]+",
+      "valid": [
+        "http://sexart.com/model/a/gallery/1/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 3,
+      "pattern": "https?://(?:www\\.)?(?:alsscan\\.com)/model/[^/]+/(gallery|movie)/\\d+/[A-Za-z0-9\\-_]+",
+      "valid": [
+        "http://alsscan.com/model/a/gallery/1/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 4,
+      "pattern": "https?://(?:www\\.)?(?:domai\\.com)/model/[^/]+/(gallery|movie)/\\d+/[A-Za-z0-9\\-_]+",
+      "valid": [
+        "http://domai.com/model/a/gallery/1/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 5,
+      "pattern": "https?://(?:www\\.)?(?:eroticbeauty\\.com)/model/[^/]+/(gallery|movie)/\\d+/[A-Za-z0-9\\-_]+",
+      "valid": [
+        "http://eroticbeauty.com/model/a/gallery/1/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 6,
+      "pattern": "https?://(?:www\\.)?(?:errotica\\-archives\\.com)/model/[^/]+/(gallery|movie)/\\d+/[A-Za-z0-9\\-_]+",
+      "valid": [
+        "http://errotica-archives.com/model/a/gallery/1/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 7,
+      "pattern": "https?://(?:www\\.)?(?:eternaldesire\\.com)/model/[^/]+/(gallery|movie)/\\d+/[A-Za-z0-9\\-_]+",
+      "valid": [
+        "http://eternaldesire.com/model/a/gallery/1/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 8,
+      "pattern": "https?://(?:www\\.)?(?:goddessnudes\\.com)/model/[^/]+/(gallery|movie)/\\d+/[A-Za-z0-9\\-_]+",
+      "valid": [
+        "http://goddessnudes.com/model/a/gallery/1/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 9,
+      "pattern": "https?://(?:www\\.)?(?:lovehairy\\.com)/model/[^/]+/(gallery|movie)/\\d+/[A-Za-z0-9\\-_]+",
+      "valid": [
+        "http://lovehairy.com/model/a/gallery/1/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 10,
+      "pattern": "https?://(?:www\\.)?(?:metartx\\.com)/model/[^/]+/(gallery|movie)/\\d+/[A-Za-z0-9\\-_]+",
+      "valid": [
+        "http://metartx.com/model/a/gallery/1/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 11,
+      "pattern": "https?://(?:www\\.)?(?:rylskyart\\.com)/model/[^/]+/(gallery|movie)/\\d+/[A-Za-z0-9\\-_]+",
+      "valid": [
+        "http://rylskyart.com/model/a/gallery/1/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 12,
+      "pattern": "https?://(?:www\\.)?(?:stunning18\\.com)/model/[^/]+/(gallery|movie)/\\d+/[A-Za-z0-9\\-_]+",
+      "valid": [
+        "http://stunning18.com/model/a/gallery/1/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 13,
+      "pattern": "https?://(?:www\\.)?(?:thelifeerotic\\.com)/model/[^/]+/(gallery|movie)/\\d+/[A-Za-z0-9\\-_]+",
+      "valid": [
+        "http://thelifeerotic.com/model/a/gallery/1/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 14,
+      "pattern": "https?://(?:www\\.)?(?:vivthomas\\.com)/model/[^/]+/(gallery|movie)/\\d+/[A-Za-z0-9\\-_]+",
+      "valid": [
+        "http://vivthomas.com/model/a/gallery/1/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 15,
+      "pattern": "https?://(?:www\\.)?(?:straplez\\.com)/model/[^/]+/(gallery|movie)/\\d+/[A-Za-z0-9\\-_]+",
+      "valid": [
+        "http://straplez.com/model/a/gallery/1/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

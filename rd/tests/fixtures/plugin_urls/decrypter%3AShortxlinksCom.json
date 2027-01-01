@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:ShortxlinksCom",
+  "class": "jd.plugins.decrypter.ShortxlinksCom",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:(?:www|go)\\.)?(?:shortxlinks\\.com|shortxlinks\\.in)/([a-zA-Z0-9]+)",
+      "valid": [
+        "http://shortxlinks.com/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 1,
+      "pattern": "https?://(?:(?:www|go)\\.)?(?:arlinks\\.in)/([a-zA-Z0-9]+)",
+      "valid": [
+        "http://arlinks.in/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

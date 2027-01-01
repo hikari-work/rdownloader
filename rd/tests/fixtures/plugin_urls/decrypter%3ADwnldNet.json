@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:DwnldNet",
+  "class": "jd.plugins.decrypter.DwnldNet",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:\\w+\\.)?(?:d\\-ld\\.net|dwnld\\.net)/[a-f0-9]+",
+      "valid": [
+        "http://d-ld.net/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

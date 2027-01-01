@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:VimeoComDecrypterPlay",
+  "class": "jd.plugins.decrypter.VimeoComDecrypterPlay",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://player\\.vimeo.com/play/\\d+\\?s=\\d+(_\\d+_[a-f0-9]+)?",
+      "valid": [
+        "http://player.vimeoacom/play/1?s=1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

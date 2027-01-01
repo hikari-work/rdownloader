@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:TwntnMmbrsCm",
+  "class": "jd.plugins.decrypter.TwntnMmbrsCm",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https://members.21members.com/[a-z]{2}/video/.+\\d+$",
+      "valid": [
+        "https://membersa21membersacom/aa/video/a1"
+      ],
+      "invalid": [
+        "https://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

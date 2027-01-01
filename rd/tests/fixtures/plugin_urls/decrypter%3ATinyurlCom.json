@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:TinyurlCom",
+  "class": "jd.plugins.decrypter.TinyurlCom",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?tinyurl\\.com/[a-z0-9]+(?:/[^/]+){0,}",
+      "valid": [
+        "http://tinyurl.com/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

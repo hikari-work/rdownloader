@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:ParteeeyDeGallery",
+  "class": "jd.plugins.decrypter.ParteeeyDeGallery",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?parteeey\\.de/galerie/(?:uploads/)?([A-Za-z0-9\\-_]+)\\-(\\d+)",
+      "valid": [
+        "http://parteeey.de/galerie/a-1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

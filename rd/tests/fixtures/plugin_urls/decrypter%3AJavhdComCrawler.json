@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:JavhdComCrawler",
+  "class": "jd.plugins.decrypter.JavhdComCrawler",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?javhd\\.com/[a-z]{2}/(id/\\d+(/[a-z0-9\\-]+)?|studio/room/[^/]+/video/[\\w\\-]+)",
+      "valid": [
+        "http://javhd.com/aa/id/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

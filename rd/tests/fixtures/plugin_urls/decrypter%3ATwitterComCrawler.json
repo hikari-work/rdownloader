@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:TwitterComCrawler",
+  "class": "jd.plugins.decrypter.TwitterComCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:(?:www|mobile)\\.)?(?:x\\.com|twitter\\.com)(/(?:i/)?cards/tfw/v1/(\\d+)|/(?:i/)?history/likes|/i/history/?(\\?.*)?|/(?:i/)?user/(\\d+)|/(?:i/)?videos/tweet/(\\d+)|/(?:i/)?([A-Za-z0-9_-]+)/status/(\\d+).*?|/(?:i/)?([A-Za-z0-9_-]+)(?:/(?:media|likes))?(\\?.*)?)",
+      "valid": [
+        "http://x.com/cards/tfw/v1/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

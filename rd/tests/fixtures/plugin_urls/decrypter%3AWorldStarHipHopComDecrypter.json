@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:WorldStarHipHopComDecrypter",
+  "class": "jd.plugins.decrypter.WorldStarHipHopComDecrypter",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:worldstarhiphop\\.com|worldstar\\.com)/(video(\\d+)?\\.php\\?v=[a-zA-Z0-9]+|videos/[A-Za-z0-9]+/[a-z0-9\\-]+|embed/\\d+|featured/\\d+)",
+      "valid": [
+        "http://worldstarhiphop.com/video.php?v=a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:MovingImageFansOrg",
+  "class": "jd.plugins.decrypter.MovingImageFansOrg",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:filmfans\\.org|serienfans\\.org|serienfreaks\\.org)/external/(?:\\d+/)?[A-Za-z0-9]{32}",
+      "valid": [
+        "http://filmfans.org/external/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

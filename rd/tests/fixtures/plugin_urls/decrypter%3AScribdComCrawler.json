@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:ScribdComCrawler",
+  "class": "jd.plugins.decrypter.ScribdComCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:[a-z0-9]+\\.)?(?:scribd\\.com)(?:/collections/(\\d+)/([A-Za-z0-9\\-_%]+)|/user/(\\d+)/[^/]+)",
+      "valid": [
+        "http://scribd.com/collections/1/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

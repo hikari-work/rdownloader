@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:BteTo",
+  "class": "jd.plugins.decrypter.BteTo",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?byte\\.to/(?:category/[A-Za-z0-9\\-/]+-\\d+\\.html|\\?id=\\d+)|https?://byte\\.to/go\\.php\\?hash=.+",
+      "valid": [
+        "http://byte.to/category/a-1.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:DefinebabeComDecrypter",
+  "class": "jd.plugins.decrypter.DefinebabeComDecrypter",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:definebabe\\.com|definebabes\\.com)/video/([a-z0-9]+)/([a-z0-9\\-]+)/",
+      "valid": [
+        "http://definebabe.com/video/a/a/"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

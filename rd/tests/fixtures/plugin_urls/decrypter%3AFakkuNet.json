@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:FakkuNet",
+  "class": "jd.plugins.decrypter.FakkuNet",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?fakku\\.net/[a-z0-9\\-_]+/[a-z0-9\\-_]+/read",
+      "valid": [
+        "http://fakku.net/a/a/read"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

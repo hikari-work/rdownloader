@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:AudionowDe",
+  "class": "jd.plugins.decrypter.AudionowDe",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:(?:www\\.)?audionow\\.de|plus\\.rtl\\.de)/podcast/([a-z0-9\\-]+)",
+      "valid": [
+        "http://audionow.de/podcast/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

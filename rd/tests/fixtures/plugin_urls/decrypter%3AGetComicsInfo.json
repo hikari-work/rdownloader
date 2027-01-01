@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:GetComicsInfo",
+  "class": "jd.plugins.decrypter.GetComicsInfo",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:getcomics\\.org|getcomics\\.info)/(share/uploads/\\d+/\\d+/[a-zA-Z0-9\\_\\-]+\\.txt|[^/]+/.+)",
+      "valid": [
+        "http://getcomics.org/share/uploads/1/1/a.txt"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

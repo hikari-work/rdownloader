@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:IcloudCom",
+  "class": "jd.plugins.decrypter.IcloudCom",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?icloud\\.com/sharedalbum/(?:[A-Za-z\\-]+/)?#[A-Za-z0-9_\\-]+",
+      "valid": [
+        "http://icloud.com/sharedalbum/#a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

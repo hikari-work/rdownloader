@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:TeraboxUrlShortener",
+  "class": "jd.plugins.decrypter.TeraboxUrlShortener",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:terabox\\.fun|terastream\\.fun)/sl/([a-zA-Z0-9]{8,})",
+      "valid": [
+        "http://terabox.fun/sl/aaaaaaaa"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

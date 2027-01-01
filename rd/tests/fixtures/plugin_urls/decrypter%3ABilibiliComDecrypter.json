@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:BilibiliComDecrypter",
+  "class": "jd.plugins.decrypter.BilibiliComDecrypter",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?bilibili\\.com/(?:video/av\\d+(?:/\\?p=\\d+)?|bangumi/(?:play|media)/.+)",
+      "valid": [
+        "http://bilibili.com/video/av1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

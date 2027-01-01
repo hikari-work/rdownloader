@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:PornHubComVideoCrawler",
+  "class": "jd.plugins.decrypter.PornHubComVideoCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.|[a-z]{2}\\.)?(?:pornhub\\.com|pornhub\\.org|pornhubpremium\\.com|pornhubpremium\\.org)/(.*\\?viewkey=((ph)?[a-f0-9]+)|embed/((ph)?[a-f0-9]+)|embed_player\\.php\\?id=(\\d+)|shorties/([a-f0-9]+)|(pornstar)/([^/]+)/videos/upload|(pornstar)/([^/]+)/videos/?$|(pornstar)/([^/]+)/gifs(?:/video|/public)?|(pornstar)/([^/]+)/photos|(pornstar)/([^/]+)|(model)/([^/]+)/videos/?$|(model)/([^/]+)/gifs(?:/video|/public)?|(model)/([^/]+)/photos|(model)/([^/]+)|users/([^/]+)/videos/?$|users/([^/]+)/videos/public$|users/([^/]+)/gifs(?:/video|/public|/from_videos)?|users/([^/]+)/videos(?:/favorites)?/?$|channels/([A-Za-z0-9\\-_]+)(?:/videos)?/?$|playlist/(\\d+))",
+      "valid": [
+        "http://pornhub.com/?viewkey=a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:PrimewireTf",
+  "class": "jd.plugins.decrypter.PrimewireTf",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:primewire\\.tf|primewire\\.zip|primewire\\.si|primewire\\.mov|primewire\\.nexus)/links/gos/([a-zA-Z0-9-]+)",
+      "valid": [
+        "http://primewire.tf/links/gos/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:CompuPasteCom",
+  "class": "jd.plugins.decrypter.CompuPasteCom",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:compupaste\\.com)/(?:index\\.php)?\\?v=([A-Za-z0-9\\-]+)",
+      "valid": [
+        "http://compupaste.com/?v=a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 1,
+      "pattern": "https?://(?:lupaste\\.com)/(?:index\\.php)?\\?v=([A-Za-z0-9\\-]+)",
+      "valid": [
+        "http://lupaste.com/?v=a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 2,
+      "pattern": "https?://(?:pfree\\.gatonplayseries\\.com)/(?:index\\.php)?\\?v=([A-Za-z0-9\\-]+)",
+      "valid": [
+        "http://pfree.gatonplayseries.com/?v=a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 3,
+      "pattern": "https?://(?:avohdlinks\\.latinomegahd\\.net)/(?:index\\.php)?\\?v=([A-Za-z0-9\\-]+)",
+      "valid": [
+        "http://avohdlinks.latinomegahd.net/?v=a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 4,
+      "pattern": "https?://(?:hopepaste\\.download)/(?:index\\.php)?\\?v=([A-Za-z0-9\\-]+)",
+      "valid": [
+        "http://hopepaste.download/?v=a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 5,
+      "pattern": "https?://(?:fullpaste\\.todofullxd\\.com)/(?:index\\.php)?\\?v=([A-Za-z0-9\\-]+)",
+      "valid": [
+        "http://fullpaste.todofullxd.com/?v=a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 6,
+      "pattern": "https?://(?:box\\.sphinxanime\\.net)/(?:index\\.php)?\\?v=([A-Za-z0-9\\-]+)",
+      "valid": [
+        "http://box.sphinxanime.net/?v=a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 7,
+      "pattern": "https?://(?:multipaste\\.org)/(?:index\\.php)?\\?v=([A-Za-z0-9\\-]+)",
+      "valid": [
+        "http://multipaste.org/?v=a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

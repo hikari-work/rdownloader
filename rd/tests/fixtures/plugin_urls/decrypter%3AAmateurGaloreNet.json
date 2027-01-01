@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:AmateurGaloreNet",
+  "class": "jd.plugins.decrypter.AmateurGaloreNet",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(www\\.)?amateurgalore\\.net/(index/video/[a-z0-9_\\-]+|[a-z]+/\\d+/[A-Za-z0-9\\-]+\\.html)",
+      "valid": [
+        "http://amateurgalore.net/index/video/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

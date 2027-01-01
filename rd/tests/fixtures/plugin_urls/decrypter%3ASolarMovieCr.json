@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:SolarMovieCr",
+  "class": "jd.plugins.decrypter.SolarMovieCr",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:\\w+\\.)?(?:solarmovie\\.cx|solarmovie\\.cr|solarmovie\\.one)/movie/[\\w-]+-\\d+",
+      "valid": [
+        "http://solarmovie.cx/movie/a-1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

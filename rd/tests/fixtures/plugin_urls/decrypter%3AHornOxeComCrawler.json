@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:HornOxeComCrawler",
+  "class": "jd.plugins.decrypter.HornOxeComCrawler",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(www\\.)?hornoxe\\.com/[a-z0-9\\-]+/",
+      "valid": [
+        "http://hornoxe.com/a/"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

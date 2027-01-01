@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:HighWayMeFolder2",
+  "class": "jd.plugins.decrypter.HighWayMeFolder2",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:high\\-way\\.me)/(pages/(?:center|torrent|usenet)/?|download\\.php#(torrent|usenet))",
+      "valid": [
+        "http://high-way.me/pages/center"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

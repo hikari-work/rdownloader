@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:ArtStationComProjects",
+  "class": "jd.plugins.decrypter.ArtStationComProjects",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://[a-z0-9\\-]+\\.artstation\\.com/(projects/[A-Z0-9]+|$)",
+      "valid": [
+        "http://a.artstation.com/projects/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

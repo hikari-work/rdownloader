@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:ExposureCo",
+  "class": "jd.plugins.decrypter.ExposureCo",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://[a-z0-9]+\\.exposure.co/[a-z0-9\\-_]+",
+      "valid": [
+        "http://a.exposureaco/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

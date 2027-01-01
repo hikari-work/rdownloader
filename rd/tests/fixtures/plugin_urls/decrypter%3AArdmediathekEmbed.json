@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:ArdmediathekEmbed",
+  "class": "jd.plugins.decrypter.ArdmediathekEmbed",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:swrfernsehen\\.de|swr\\.de)/.+",
+      "valid": [
+        "http://swrfernsehen.de/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

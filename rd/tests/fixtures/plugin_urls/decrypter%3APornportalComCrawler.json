@@ -1,0 +1,298 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:PornportalComCrawler",
+  "class": "jd.plugins.decrypter.PornportalComCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://site-ma\\.(?:pornportal\\.com)/(?:gallery|trailer|scene|series)/(\\d+)(/[a-z0-9\\-]+)?|https?://(?:www\\.)?(?:pornportal\\.com)/(?:scene|series|video)/(\\d+)(/[a-z0-9\\-]+)?",
+      "valid": [
+        "http://site-ma.pornportal.com/gallery/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 1,
+      "pattern": "https?://site-ma\\.(?:spicevids\\.com|babes\\.com|blackisbetter\\.com)/(?:gallery|trailer|scene|series)/(\\d+)(/[a-z0-9\\-]+)?|https?://(?:www\\.)?(?:spicevids\\.com|babes\\.com|blackisbetter\\.com)/(?:scene|series|video)/(\\d+)(/[a-z0-9\\-]+)?",
+      "valid": [
+        "http://site-ma.spicevids.com/gallery/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 2,
+      "pattern": "https?://site-ma\\.(?:biempire\\.com)/(?:gallery|trailer|scene|series)/(\\d+)(/[a-z0-9\\-]+)?|https?://(?:www\\.)?(?:biempire\\.com)/(?:scene|series|video)/(\\d+)(/[a-z0-9\\-]+)?",
+      "valid": [
+        "http://site-ma.biempire.com/gallery/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 3,
+      "pattern": "https?://site-ma\\.(?:brazzers\\.com|brazzer\\.com)/(?:gallery|trailer|scene|series)/(\\d+)(/[a-z0-9\\-]+)?|https?://(?:www\\.)?(?:brazzers\\.com|brazzer\\.com)/(?:scene|series|video)/(\\d+)(/[a-z0-9\\-]+)?",
+      "valid": [
+        "http://site-ma.brazzers.com/gallery/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 4,
+      "pattern": "https?://site-ma\\.(?:digitalplayground\\.com)/(?:gallery|trailer|scene|series)/(\\d+)(/[a-z0-9\\-]+)?|https?://(?:www\\.)?(?:digitalplayground\\.com)/(?:scene|series|video)/(\\d+)(/[a-z0-9\\-]+)?",
+      "valid": [
+        "http://site-ma.digitalplayground.com/gallery/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 5,
+      "pattern": "https?://site-ma\\.(?:erito\\.com|eritos\\.com)/(?:gallery|trailer|scene|series)/(\\d+)(/[a-z0-9\\-]+)?|https?://(?:www\\.)?(?:erito\\.com|eritos\\.com)/(?:scene|series|video)/(\\d+)(/[a-z0-9\\-]+)?",
+      "valid": [
+        "http://site-ma.erito.com/gallery/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 6,
+      "pattern": "https?://site-ma\\.(?:fakehub\\.com|femalefaketaxi\\.com|fakedrivingschool\\.com|fakehostel\\.com)/(?:gallery|trailer|scene|series)/(\\d+)(/[a-z0-9\\-]+)?|https?://(?:www\\.)?(?:fakehub\\.com|femalefaketaxi\\.com|fakedrivingschool\\.com|fakehostel\\.com)/(?:scene|series|video)/(\\d+)(/[a-z0-9\\-]+)?",
+      "valid": [
+        "http://site-ma.fakehub.com/gallery/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 7,
+      "pattern": "https?://site-ma\\.(?:hentaipros\\.com)/(?:gallery|trailer|scene|series)/(\\d+)(/[a-z0-9\\-]+)?|https?://(?:www\\.)?(?:hentaipros\\.com)/(?:scene|series|video)/(\\d+)(/[a-z0-9\\-]+)?",
+      "valid": [
+        "http://site-ma.hentaipros.com/gallery/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 8,
+      "pattern": "https?://site-ma\\.(?:lilhumpers\\.com)/(?:gallery|trailer|scene|series)/(\\d+)(/[a-z0-9\\-]+)?|https?://(?:www\\.)?(?:lilhumpers\\.com)/(?:scene|series|video)/(\\d+)(/[a-z0-9\\-]+)?",
+      "valid": [
+        "http://site-ma.lilhumpers.com/gallery/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 9,
+      "pattern": "https?://site-ma\\.(?:milehighmedia\\.com|sweetheartvideo\\.com|realityjunkies\\.com)/(?:gallery|trailer|scene|series)/(\\d+)(/[a-z0-9\\-]+)?|https?://(?:www\\.)?(?:milehighmedia\\.com|sweetheartvideo\\.com|realityjunkies\\.com)/(?:scene|series|video)/(\\d+)(/[a-z0-9\\-]+)?",
+      "valid": [
+        "http://site-ma.milehighmedia.com/gallery/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 10,
+      "pattern": "https?://site-ma\\.(?:metrohd\\.com|familyhookups\\.com|kinkyspa\\.com)/(?:gallery|trailer|scene|series)/(\\d+)(/[a-z0-9\\-]+)?|https?://(?:www\\.)?(?:metrohd\\.com|familyhookups\\.com|kinkyspa\\.com)/(?:scene|series|video)/(\\d+)(/[a-z0-9\\-]+)?",
+      "valid": [
+        "http://site-ma.metrohd.com/gallery/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 11,
+      "pattern": "https?://site-ma\\.(?:mofos\\.com|publicpickups\\.com|iknowthatgirl\\.com|dontbreakme\\.com)/(?:gallery|trailer|scene|series)/(\\d+)(/[a-z0-9\\-]+)?|https?://(?:www\\.)?(?:mofos\\.com|publicpickups\\.com|iknowthatgirl\\.com|dontbreakme\\.com)/(?:scene|series|video)/(\\d+)(/[a-z0-9\\-]+)?",
+      "valid": [
+        "http://site-ma.mofos.com/gallery/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 12,
+      "pattern": "https?://site-ma\\.(?:propertysex\\.com)/(?:gallery|trailer|scene|series)/(\\d+)(/[a-z0-9\\-]+)?|https?://(?:www\\.)?(?:propertysex\\.com)/(?:scene|series|video)/(\\d+)(/[a-z0-9\\-]+)?",
+      "valid": [
+        "http://site-ma.propertysex.com/gallery/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 13,
+      "pattern": "https?://site-ma\\.(?:realitykings\\.com|gfleaks\\.com|inthevip\\.com|mikesapartment\\.com|8thstreetlatinas\\.com|bignaturals\\.com|cumfiesta\\.com|happytugs\\.com|milfhunter\\.com|momsbangteens\\.com|momslickteens\\.com|moneytalks\\.com|roundandbrown\\.com|sneakysex\\.com|teenslovehugecocks\\.com|welivetogether\\.com|blackgfs\\.com|daredorm\\.com)/(?:gallery|trailer|scene|series)/(\\d+)(/[a-z0-9\\-]+)?|https?://(?:www\\.)?(?:realitykings\\.com|gfleaks\\.com|inthevip\\.com|mikesapartment\\.com|8thstreetlatinas\\.com|bignaturals\\.com|cumfiesta\\.com|happytugs\\.com|milfhunter\\.com|momsbangteens\\.com|momslickteens\\.com|moneytalks\\.com|roundandbrown\\.com|sneakysex\\.com|teenslovehugecocks\\.com|welivetogether\\.com|blackgfs\\.com|daredorm\\.com)/(?:scene|series|video)/(\\d+)(/[a-z0-9\\-]+)?",
+      "valid": [
+        "http://site-ma.realitykings.com/gallery/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 14,
+      "pattern": "https?://site-ma\\.(?:sexyhub\\.com|fitnessrooms\\.com)/(?:gallery|trailer|scene|series)/(\\d+)(/[a-z0-9\\-]+)?|https?://(?:www\\.)?(?:sexyhub\\.com|fitnessrooms\\.com)/(?:scene|series|video)/(\\d+)(/[a-z0-9\\-]+)?",
+      "valid": [
+        "http://site-ma.sexyhub.com/gallery/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 15,
+      "pattern": "https?://site-ma\\.(?:spankwirepremium\\.com)/(?:gallery|trailer|scene|series)/(\\d+)(/[a-z0-9\\-]+)?|https?://(?:www\\.)?(?:spankwirepremium\\.com)/(?:scene|series|video)/(\\d+)(/[a-z0-9\\-]+)?",
+      "valid": [
+        "http://site-ma.spankwirepremium.com/gallery/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 16,
+      "pattern": "https?://site-ma\\.(?:squirted\\.com)/(?:gallery|trailer|scene|series)/(\\d+)(/[a-z0-9\\-]+)?|https?://(?:www\\.)?(?:squirted\\.com)/(?:scene|series|video)/(\\d+)(/[a-z0-9\\-]+)?",
+      "valid": [
+        "http://site-ma.squirted.com/gallery/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 17,
+      "pattern": "https?://site-ma\\.(?:transangels\\.com)/(?:gallery|trailer|scene|series)/(\\d+)(/[a-z0-9\\-]+)?|https?://(?:www\\.)?(?:transangels\\.com)/(?:scene|series|video)/(\\d+)(/[a-z0-9\\-]+)?",
+      "valid": [
+        "http://site-ma.transangels.com/gallery/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 18,
+      "pattern": "https?://site-ma\\.(?:transsensual\\.com)/(?:gallery|trailer|scene|series)/(\\d+)(/[a-z0-9\\-]+)?|https?://(?:www\\.)?(?:transsensual\\.com)/(?:scene|series|video)/(\\d+)(/[a-z0-9\\-]+)?",
+      "valid": [
+        "http://site-ma.transsensual.com/gallery/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 19,
+      "pattern": "https?://site-ma\\.(?:trueamateurs\\.com)/(?:gallery|trailer|scene|series)/(\\d+)(/[a-z0-9\\-]+)?|https?://(?:www\\.)?(?:trueamateurs\\.com)/(?:scene|series|video)/(\\d+)(/[a-z0-9\\-]+)?",
+      "valid": [
+        "http://site-ma.trueamateurs.com/gallery/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 20,
+      "pattern": "https?://site-ma\\.(?:twistys\\.com|teenpinkvideos\\.com)/(?:gallery|trailer|scene|series)/(\\d+)(/[a-z0-9\\-]+)?|https?://(?:www\\.)?(?:twistys\\.com|teenpinkvideos\\.com)/(?:scene|series|video)/(\\d+)(/[a-z0-9\\-]+)?",
+      "valid": [
+        "http://site-ma.twistys.com/gallery/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 21,
+      "pattern": "https?://site-ma\\.(?:whynotbi\\.com)/(?:gallery|trailer|scene|series)/(\\d+)(/[a-z0-9\\-]+)?|https?://(?:www\\.)?(?:whynotbi\\.com)/(?:scene|series|video)/(\\d+)(/[a-z0-9\\-]+)?",
+      "valid": [
+        "http://site-ma.whynotbi.com/gallery/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 22,
+      "pattern": "https?://site-ma\\.(?:bangbros\\.com|bangbrothers\\.com|bangbrothers\\.net)/(?:gallery|trailer|scene|series)/(\\d+)(/[a-z0-9\\-]+)?|https?://(?:www\\.)?(?:bangbros\\.com|bangbrothers\\.com|bangbrothers\\.net)/(?:scene|series|video)/(\\d+)(/[a-z0-9\\-]+)?",
+      "valid": [
+        "http://site-ma.bangbros.com/gallery/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 23,
+      "pattern": "https?://site-ma\\.(?:seancody\\.com)/(?:gallery|trailer|scene|series)/(\\d+)(/[a-z0-9\\-]+)?|https?://(?:www\\.)?(?:seancody\\.com)/(?:scene|series|video)/(\\d+)(/[a-z0-9\\-]+)?",
+      "valid": [
+        "http://site-ma.seancody.com/gallery/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 24,
+      "pattern": "https?://site-ma\\.(?:dancingbear\\.com)/(?:gallery|trailer|scene|series)/(\\d+)(/[a-z0-9\\-]+)?|https?://(?:www\\.)?(?:dancingbear\\.com)/(?:scene|series|video)/(\\d+)(/[a-z0-9\\-]+)?",
+      "valid": [
+        "http://site-ma.dancingbear.com/gallery/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 25,
+      "pattern": "https?://site-ma\\.(?:adultmobile\\.com)/(?:gallery|trailer|scene|series)/(\\d+)(/[a-z0-9\\-]+)?|https?://(?:www\\.)?(?:adultmobile\\.com)/(?:scene|series|video)/(\\d+)(/[a-z0-9\\-]+)?",
+      "valid": [
+        "http://site-ma.adultmobile.com/gallery/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 26,
+      "pattern": "https?://site-ma\\.(?:mygf\\.com)/(?:gallery|trailer|scene|series)/(\\d+)(/[a-z0-9\\-]+)?|https?://(?:www\\.)?(?:mygf\\.com)/(?:scene|series|video)/(\\d+)(/[a-z0-9\\-]+)?",
+      "valid": [
+        "http://site-ma.mygf.com/gallery/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 27,
+      "pattern": "https?://site-ma\\.(?:letsdoeit\\.com)/(?:gallery|trailer|scene|series)/(\\d+)(/[a-z0-9\\-]+)?|https?://(?:www\\.)?(?:letsdoeit\\.com)/(?:scene|series|video)/(\\d+)(/[a-z0-9\\-]+)?",
+      "valid": [
+        "http://site-ma.letsdoeit.com/gallery/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 28,
+      "pattern": "https?://site-ma\\.(?:touchmywife\\.com)/(?:gallery|trailer|scene|series)/(\\d+)(/[a-z0-9\\-]+)?|https?://(?:www\\.)?(?:touchmywife\\.com)/(?:scene|series|video)/(\\d+)(/[a-z0-9\\-]+)?",
+      "valid": [
+        "http://site-ma.touchmywife.com/gallery/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

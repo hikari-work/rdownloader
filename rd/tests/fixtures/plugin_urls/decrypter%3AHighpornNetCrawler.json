@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:HighpornNetCrawler",
+  "class": "jd.plugins.decrypter.HighpornNetCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:highporn\\.net)/video/(\\d+)(?:/[a-z0-9\\-]+)?",
+      "valid": [
+        "http://highporn.net/video/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 1,
+      "pattern": "https?://(?:www\\.)?(?:tanix\\.net)/video/(\\d+)(?:/[a-z0-9\\-]+)?",
+      "valid": [
+        "http://tanix.net/video/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 2,
+      "pattern": "https?://(?:www\\.)?(?:japanhub\\.net)/video/(\\d+)(?:/[a-z0-9\\-]+)?",
+      "valid": [
+        "http://japanhub.net/video/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 3,
+      "pattern": "https?://(?:www\\.)?(?:thatav\\.net)/video/(\\d+)(?:/[a-z0-9\\-]+)?",
+      "valid": [
+        "http://thatav.net/video/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 4,
+      "pattern": "https?://(?:www\\.)?(?:javhub\\.net)/play/([A-Za-z0-9_\\-]+)(?:/[a-z0-9\\-]+)?",
+      "valid": [
+        "http://javhub.net/play/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

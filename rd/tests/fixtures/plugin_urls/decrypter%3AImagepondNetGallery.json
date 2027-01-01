@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:ImagepondNetGallery",
+  "class": "jd.plugins.decrypter.ImagepondNetGallery",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:imagepond\\.net)/(?:album|a)/([\\w\\-\\.]+)",
+      "valid": [
+        "http://imagepond.net/album/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

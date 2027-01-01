@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:TurboimagehostCom",
+  "class": "jd.plugins.decrypter.TurboimagehostCom",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:turboimagehost\\.com|turboimagehost\\.net|turboimg\\.net)/(p/(\\d+)/([^/]+)(\\.html)|album/(\\d+)/([^/]+)/?)|https?://([a-z0-9\\-]+\\.turboimg\\.net)/t1/(\\d+)_([^/]+(\\.jpe?g|png|gif))",
+      "valid": [
+        "http://turboimagehost.com/p/1/a.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:PornComixInfo",
+  "class": "jd.plugins.decrypter.PornComixInfo",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:bestporncomix\\.com|porncomix\\.online|porncomix\\.info)/gallery/([a-z0-9\\-]+)/?",
+      "valid": [
+        "http://bestporncomix.com/gallery/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

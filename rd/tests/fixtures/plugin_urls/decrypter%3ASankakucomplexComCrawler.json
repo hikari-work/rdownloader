@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:SankakucomplexComCrawler",
+  "class": "jd.plugins.decrypter.SankakucomplexComCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:(beta|www|chan)\\.)?(?:sankakucomplex\\.com)(/(([a-z]{2,3})/?)?books/([A-Za-z0-9]+)|/(([a-z]{2,3})/?)?books\\?tags=([^&]+)|/(([a-z]{2,3})/?)?(?:posts)?\\?.+)",
+      "valid": [
+        "http://sankakucomplex.com/books/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

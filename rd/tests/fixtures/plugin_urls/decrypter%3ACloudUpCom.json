@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:CloudUpCom",
+  "class": "jd.plugins.decrypter.CloudUpCom",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https://(www\\.)?cloudup\\.com/c[a-zA-Z0-9_\\-]{10}",
+      "valid": [
+        "https://cloudup.com/caaaaaaaaaa"
+      ],
+      "invalid": [
+        "https://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:CnnT",
+  "class": "jd.plugins.decrypter.CnnT",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.|[a-z]{2}\\.)?(?:canna\\-power\\.to|canna\\.to)/(?:cpuser/)?links\\.php\\?action=[^<>\"/\\&]+\\&kat_id=\\d+\\&fileid=\\d+",
+      "valid": [
+        "http://canna-power.to/links.php?action=a&kat_id=1&fileid=1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

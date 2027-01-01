@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:ShrinkServiceIt",
+  "class": "jd.plugins.decrypter.ShrinkServiceIt",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:\\w+\\.)?(?:shrink\\-service\\.it|adshnk\\.com|dshnk\\.com|ashnk\\.com)/(?:(?:btn|s)/)?([A-Za-z0-9]{2,})",
+      "valid": [
+        "http://shrink-service.it/aa"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

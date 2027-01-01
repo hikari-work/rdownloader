@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:MegaNzFolder",
+  "class": "jd.plugins.decrypter.MegaNzFolder",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "(https?://(?:www\\.)?(?:mega\\.nz|mega\\.co\\.nz)/|chrome://mega/content/secure\\.html|mega:/*)((?:#|%23)F!([a-zA-Z0-9]+)(!([a-zA-Z0-9_-]+))?(!([a-zA-Z0-9]+))?|folder/([a-zA-Z0-9]+)((?:#|%23)([a-zA-Z0-9_-]+))?(/(file|folder)/([a-zA-Z0-9]+))?)",
+      "valid": [
+        "http://mega.nz/#F!a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

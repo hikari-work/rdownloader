@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:FireloadComFolder",
+  "class": "jd.plugins.decrypter.FireloadComFolder",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:fireload\\.com)/folder/([a-zA-Z0-9]{32,})/([^/]+)?",
+      "valid": [
+        "http://fireload.com/folder/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

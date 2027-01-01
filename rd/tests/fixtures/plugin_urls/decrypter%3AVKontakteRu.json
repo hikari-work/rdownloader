@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:VKontakteRu",
+  "class": "jd.plugins.decrypter.VKontakteRu",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:[\\w-]+\\.)?(?:vk\\.ru|vk\\.com|vkontakte\\.com|vkontakte\\.ru|vkvideo\\.ru)/[a-z0-9_/=\\.\\-\\?&%@:\\!]+",
+      "valid": [
+        "http://vk.ru/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

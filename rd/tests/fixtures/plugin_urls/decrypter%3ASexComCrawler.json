@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:SexComCrawler",
+  "class": "jd.plugins.decrypter.SexComCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:sex\\.com)((?i)/(?:[a-z]{2}/)?shorts/(?:creator/)?(([\\w\\-]+)/video/([\\w\\-]+))|(?i)/user/([a-z0-9\\-]+)/([a-z0-9\\-]+)/|(?i)/pin/\\d+(-[a-z0-9\\-]+)?/|(?i)/[a-z]{2}/pics/\\d+|(?i)/picture/\\d+/?|(?i)/(?:[a-z]{2}/)?gifs/\\d+/?|(?i)/link/out\\?id=\\d+)",
+      "valid": [
+        "http://sex.com/shorts/a/video/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

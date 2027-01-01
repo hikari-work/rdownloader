@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:YandeRe",
+  "class": "jd.plugins.decrypter.YandeRe",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?yande\\.re/post\\?tags=[^<>\"/]+",
+      "valid": [
+        "http://yande.re/post?tags=a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:RecordbateComProfile",
+  "class": "jd.plugins.decrypter.RecordbateComProfile",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:recordbate\\.com)/performer/(\\w+)(/\\d+/?)?",
+      "valid": [
+        "http://recordbate.com/performer/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

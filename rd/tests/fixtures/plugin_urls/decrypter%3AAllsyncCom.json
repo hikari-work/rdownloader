@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:AllsyncCom",
+  "class": "jd.plugins.decrypter.AllsyncCom",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:\\w+\\.)?(?:allsync\\.com)/s/[A-Za-z0-9]+(\\?path=[^/]+)",
+      "valid": [
+        "http://allsync.com/s/a?path=a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

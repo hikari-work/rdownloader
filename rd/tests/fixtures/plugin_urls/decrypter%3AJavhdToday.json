@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:JavhdToday",
+  "class": "jd.plugins.decrypter.JavhdToday",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:javhd\\.today|javhdz\\.today)/\\d+/[\\w-]+/",
+      "valid": [
+        "http://javhd.today/1/a/"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

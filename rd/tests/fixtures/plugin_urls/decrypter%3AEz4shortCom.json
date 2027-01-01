@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:Ez4shortCom",
+  "class": "jd.plugins.decrypter.Ez4shortCom",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:ez4short\\.com)/([A-Za-z0-9]+)",
+      "valid": [
+        "http://ez4short.com/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

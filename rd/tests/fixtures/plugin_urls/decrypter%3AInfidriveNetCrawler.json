@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:InfidriveNetCrawler",
+  "class": "jd.plugins.decrypter.InfidriveNetCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:infidrive\\.net)/file/(\\d+)",
+      "valid": [
+        "http://infidrive.net/file/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

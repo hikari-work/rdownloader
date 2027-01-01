@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:Ti1caComDecrypter",
+  "class": "jd.plugins.decrypter.Ti1caComDecrypter",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://ti1ca\\.com/Album\\-.+$",
+      "valid": [
+        "http://ti1ca.com/Album-a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

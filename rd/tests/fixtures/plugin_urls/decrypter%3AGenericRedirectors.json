@@ -1,0 +1,908 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:GenericRedirectors",
+  "class": "jd.plugins.decrypter.GenericRedirectors",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?tma\\.cx/[A-Za-z0-9]+",
+      "valid": [
+        "http://tma.cx/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 1,
+      "pattern": "https?://crop.dog/[a-zA-Z0-9_]+",
+      "valid": [
+        "http://cropadog/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 2,
+      "pattern": "https?://sendurl\\.me/[a-zA-Z0-9]+",
+      "valid": [
+        "http://sendurl.me/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 3,
+      "pattern": "https?://xfile\\.link/links/download/[0-9a-fA-F]+",
+      "valid": [
+        "http://xfile.link/links/download/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 4,
+      "pattern": "https?://(?:www\\.)?lc\\.cx/[A-Za-z0-9]+",
+      "valid": [
+        "http://lc.cx/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 5,
+      "pattern": "https?://(?:www\\.)?a\\-s\\.re/[A-Za-z0-9]+",
+      "valid": [
+        "http://a-s.re/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 6,
+      "pattern": "https?://(?:www\\.)?mydealz\\.de/visit/threaddesc/\\d+/\\d+",
+      "valid": [
+        "http://mydealz.de/visit/threaddesc/1/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 7,
+      "pattern": "https?://(?:www\\.)?lan\\.wtf/[A-Za-z0-9]+",
+      "valid": [
+        "http://lan.wtf/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 8,
+      "pattern": "https?://(?:www\\.)?cutl\\.in/[A-Za-z0-9]+",
+      "valid": [
+        "http://cutl.in/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 9,
+      "pattern": "https?://(\\w+\\.)?yourserie\\.com/l/\\w+",
+      "valid": [
+        "http://yourserie.com/l/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 10,
+      "pattern": "https?://(\\w+\\.)?linx\\.cloud/download/[a-z0-9]+",
+      "valid": [
+        "http://linx.cloud/download/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 11,
+      "pattern": "https?://(www\\.)?ixxx\\.com/out/\\?l=[A-Za-z0-9&=%/]+",
+      "valid": [
+        "http://ixxx.com/out/?l=a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 12,
+      "pattern": "https?://(www\\.)?hbaz\\.co/[A-Za-z0-9]+",
+      "valid": [
+        "http://hbaz.co/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 13,
+      "pattern": "https?://(www\\.)?8trx\\.com/[A-Za-z0-9]+",
+      "valid": [
+        "http://8trx.com/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 14,
+      "pattern": "https?://(?:www\\.)?eepurl\\.com/[A-Za-z0-9]+",
+      "valid": [
+        "http://eepurl.com/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 15,
+      "pattern": "https://(?:www\\.)?4shared.com/s/f[a-zA-Z0-9]+",
+      "valid": [
+        "https://4sharedacom/s/fa"
+      ],
+      "invalid": [
+        "https://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 16,
+      "pattern": "https?://(?:www\\.)?youtubz\\.link/[A-Za-z0-9]+",
+      "valid": [
+        "http://youtubz.link/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 17,
+      "pattern": "https?://(?:www\\.)?securely\\.link/[A-Za-z0-9]+",
+      "valid": [
+        "http://securely.link/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 18,
+      "pattern": "https?://(?:www\\.)?upx\\.nz/[a-zA-Z0-9]+",
+      "valid": [
+        "http://upx.nz/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 19,
+      "pattern": "https?://(?:www\\.)?engt\\.co/[a-zA-Z0-9]+",
+      "valid": [
+        "http://engt.co/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 20,
+      "pattern": "https?://(?:www\\.)?hungryleech\\.com/redir/[a-zA-Z0-9]+(?:/[\\w\\-]+)?",
+      "valid": [
+        "http://hungryleech.com/redir/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 21,
+      "pattern": "https?://soo\\.gd/.+",
+      "valid": [
+        "http://soo.gd/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 22,
+      "pattern": "https?://(?:\\w+\\.)?afl\\.to/[a-z0-9A-Z]{7}",
+      "valid": [
+        "http://afl.to/aaaaaaa"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 23,
+      "pattern": "https?://noref\\.co/\\?id=\\d+",
+      "valid": [
+        "http://noref.co/?id=1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 24,
+      "pattern": "https?://(?:www\\.)?somosmovies\\.com/link/[A-Za-z0-9=]+/?",
+      "valid": [
+        "http://somosmovies.com/link/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 25,
+      "pattern": "https?://(?:www\\.)?smv\\.tv/link/[A-Za-z0-9=]+/?",
+      "valid": [
+        "http://smv.tv/link/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 26,
+      "pattern": "http://(?:www\\.)?ligman\\.me/[A-Za-z0-9]+",
+      "valid": [
+        "http://ligman.me/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 27,
+      "pattern": "https?://feedproxy\\.google\\.com/~r/.+",
+      "valid": [
+        "http://feedproxy.google.com/~r/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 28,
+      "pattern": "http://cur\\.bz/[A-Za-z0-9]+",
+      "valid": [
+        "http://cur.bz/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 29,
+      "pattern": "https?://(www\\.)?pip\\.bz/[A-Za-z0-9\\-]+",
+      "valid": [
+        "http://pip.bz/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 30,
+      "pattern": "http://(www\\.)?ovh\\.to/[A-Za-z0-9]+",
+      "valid": [
+        "http://ovh.to/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 31,
+      "pattern": "http://(www\\.)?po\\.st/[A-Za-z0-9]+",
+      "valid": [
+        "http://po.st/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 32,
+      "pattern": "http://(www\\.)?share-films\\.net/redirect\\.php\\?url=[a-z0-9]+",
+      "valid": [
+        "http://share-films.net/redirect.php?url=a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 33,
+      "pattern": "http://(www\\.)?fburls\\.com/\\d+\\-[A-Za-z0-9]+",
+      "valid": [
+        "http://fburls.com/1-a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 34,
+      "pattern": "https?://go\\.madmimi\\.com/redirects/[a-zA-Z0-9]+\\?pa=\\d+",
+      "valid": [
+        "http://go.madmimi.com/redirects/a?pa=1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 35,
+      "pattern": "http://[\\w\\.]*?alturl\\.com/[a-z0-9]+",
+      "valid": [
+        "http://alturl.com/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 36,
+      "pattern": "http://(www\\.)?rapidsky\\.net/[A-Za-z0-9]+",
+      "valid": [
+        "http://rapidsky.net/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 37,
+      "pattern": "https?://(www\\.)?yhoo\\.it/[\\w]+",
+      "valid": [
+        "http://yhoo.it/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 38,
+      "pattern": "http://[\\w\\.]*smarturl\\.it/[A-Za-z0-9]+",
+      "valid": [
+        "http://smarturl.it/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 39,
+      "pattern": "http://[\\w\\.]*sharingdb\\.com/[a-z0-9]+",
+      "valid": [
+        "http://sharingdb.com/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 40,
+      "pattern": "http://(www\\.)?ift\\.tt/[a-zA-Z0-9]+",
+      "valid": [
+        "http://ift.tt/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 41,
+      "pattern": "https?://(www\\.)?urlm\\.in/[a-zA-Z0-9]+",
+      "valid": [
+        "http://urlm.in/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 42,
+      "pattern": "http://(www\\.)?cutmy\\.name/(u/[a-f0-9]{6,8}|[a-z0-9]+)",
+      "valid": [
+        "http://cutmy.name/u/aaaaaa"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 43,
+      "pattern": "https?://(www\\.)?tinyw\\.in/[a-zA-Z0-9]+",
+      "valid": [
+        "http://tinyw.in/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 44,
+      "pattern": "http://(www\\.)?baidu\\.com/link\\?url=[A-Za-z0-9\\-_]+",
+      "valid": [
+        "http://baidu.com/link?url=a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 45,
+      "pattern": "http://(www\\.)?clck\\.ru/(d/[A-Za-z0-9\\-_]+|[A-Za-z0-9\\-_]+)",
+      "valid": [
+        "http://clck.ru/d/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 46,
+      "pattern": "https?://[\\w\\.]*youtu\\.be/[a-z_A-Z0-9\\-]+(?:\\?\\S+)?",
+      "valid": [
+        "http://youtu.be/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 47,
+      "pattern": "http://[\\w\\.]*redirects\\.ca(/[a-zA-Z0-9]+)?",
+      "valid": [
+        "http://redirects.ca"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 48,
+      "pattern": "http://[\\w\\.]*clickthru\\.ca(/[a-zA-Z0-9]+)?",
+      "valid": [
+        "http://clickthru.ca"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 49,
+      "pattern": "http://[\\w\\.]*atu\\.ca(/[a-zA-Z0-9]+)?",
+      "valid": [
+        "http://atu.ca"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 50,
+      "pattern": "http://[\\w\\.]*easyurl\\.net(/[a-zA-Z0-9]+)?",
+      "valid": [
+        "http://easyurl.net"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 51,
+      "pattern": "http://[\\w\\.]*smarturl\\.eu/\\?[a-zA-Z0-9]+",
+      "valid": [
+        "http://smarturl.eu/?a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 52,
+      "pattern": "http://[\\w\\.]*ow\\.ly/[\\w]+",
+      "valid": [
+        "http://ow.ly/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 53,
+      "pattern": "http://(www\\.)?maticulo\\.us/[\\w]+",
+      "valid": [
+        "http://maticulo.us/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 54,
+      "pattern": "https?://(www\\.)?trib\\.al/[\\w]+",
+      "valid": [
+        "http://trib.al/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 55,
+      "pattern": "http://(www\\.)?ab\\.co/[\\w]+",
+      "valid": [
+        "http://ab.co/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 56,
+      "pattern": "http://[\\w\\.]*budurl\\.com/[a-zA-Z0-9]+",
+      "valid": [
+        "http://budurl.com/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 57,
+      "pattern": "http://[\\w\\.]*tiny\\.pl/[\\w]+",
+      "valid": [
+        "http://tiny.pl/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 58,
+      "pattern": "http://[\\w\\.]*linkth\\.at/[a-z]+",
+      "valid": [
+        "http://linkth.at/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 59,
+      "pattern": "http://[\\w\\.]*moourl\\.com/[a-zA-Z0-9]+",
+      "valid": [
+        "http://moourl.com/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 60,
+      "pattern": "http://[\\w\\.]*ri\\.ms/[a-z0-9]+",
+      "valid": [
+        "http://ri.ms/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 61,
+      "pattern": "http://[\\w\\.]*gelen\\.org/[0-9]+",
+      "valid": [
+        "http://gelen.org/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 62,
+      "pattern": "http://[\\w\\.]*pettyurl\\.com/[0-9a-z]+",
+      "valid": [
+        "http://pettyurl.com/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 63,
+      "pattern": "http://[\\w\\.]*\\.decenturl\\.com/[a-z0-9.-]+",
+      "valid": [
+        "http://.decenturl.com/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 64,
+      "pattern": "http://[\\w\\.]*f5y\\.info/[a-zA-Z-]+",
+      "valid": [
+        "http://f5y.info/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 65,
+      "pattern": "http://[\\w\\.]*starturl\\.com/[a-z_]+",
+      "valid": [
+        "http://starturl.com/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 66,
+      "pattern": "http://[\\w\\.]*wapurl\\.co\\.uk/\\?[0-9A-Z]+",
+      "valid": [
+        "http://wapurl.co.uk/?1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 67,
+      "pattern": "http://short\\.redirect\\.am/\\?[\\w]+",
+      "valid": [
+        "http://short.redirect.am/?a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 68,
+      "pattern": "http://[\\w\\.]*2li\\.ru//[a-z0-9]+",
+      "valid": [
+        "http://2li.ru//a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 69,
+      "pattern": "http://(www\\.)?u\\.to/[A-Za-z0-9\\-]+",
+      "valid": [
+        "http://u.to/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 70,
+      "pattern": "http://(www\\.)?up\\.ht/[A-Za-z0-9]+",
+      "valid": [
+        "http://up.ht/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 71,
+      "pattern": "http://(www\\.)?t\\.ymlp\\d+\\.com/[a-z0-9]+/click\\.php",
+      "valid": [
+        "http://t.ymlp1.com/a/click.php"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 72,
+      "pattern": "http://(www\\.)?lowlifeinc\\.us2\\.list-manage\\.com/track/click\\?u=[a-z0-9]+\\&id=[a-z0-9]+\\&e=[a-z0-9]+",
+      "valid": [
+        "http://lowlifeinc.us2.list-manage.com/track/click?u=a&id=a&e=a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 73,
+      "pattern": "https?://chilp\\.it/\\??\\w{6}",
+      "valid": [
+        "http://chilp.it/aaaaaa"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 74,
+      "pattern": "http://(www\\.)?dai\\.ly/[A-Za-z0-9]+",
+      "valid": [
+        "http://dai.ly/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 75,
+      "pattern": "http://(www\\.)?db\\.tt/[A-Za-z0-9]+",
+      "valid": [
+        "http://db.tt/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 76,
+      "pattern": "http://(www\\.)?artofx\\.org/[a-z0-9]+",
+      "valid": [
+        "http://artofx.org/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 77,
+      "pattern": "https?://(?:www\\.)?bit\\.ly/[\\w\\-_]+",
+      "valid": [
+        "http://bit.ly/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 78,
+      "pattern": "https?://sth.gdn/[\\w]+",
+      "valid": [
+        "http://sthagdn/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 79,
+      "pattern": "https?://cutt\\.ly/[\\w]+",
+      "valid": [
+        "http://cutt.ly/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 80,
+      "pattern": "https?://(?:www\\.)?gg\\.gg/[A-Za-z0-9]+",
+      "valid": [
+        "http://gg.gg/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 81,
+      "pattern": "https?://(?:www\\.)?prfrtv\\.co/links/[A-Za-z0-9]+/?",
+      "valid": [
+        "http://prfrtv.co/links/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 82,
+      "pattern": "https?://(www\\.)?fvs\\.io/redirector?.+",
+      "valid": [
+        "http://fvs.io/redirectoa"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 83,
+      "pattern": "https?://video\\.nudevista\\.com/video/.+",
+      "valid": [
+        "http://video.nudevista.com/video/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 84,
+      "pattern": "https?://tbnvid\\.com/v/[A-Za-z0-9]+",
+      "valid": [
+        "http://tbnvid.com/v/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 85,
+      "pattern": "https?://(?:www\\.)?cutt\\.us/[A-Za-z0-9]+",
+      "valid": [
+        "http://cutt.us/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 86,
+      "pattern": "https?://(?:www\\.)?link-hs\\.com/[A-Za-z0-9]+",
+      "valid": [
+        "http://link-hs.com/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 87,
+      "pattern": "https?://(?:www\\.)?rb\\.gy/[A-Za-z0-9]+",
+      "valid": [
+        "http://rb.gy/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 88,
+      "pattern": "https://baffleswerv\\.cc/\\?bs=.*",
+      "valid": [
+        "https://baffleswerv.cc/?bs="
+      ],
+      "invalid": [
+        "https://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 89,
+      "pattern": "https?://(?:www\\.)?bneo\\.info/file-id=\\d+/?",
+      "valid": [
+        "http://bneo.info/file-id=1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

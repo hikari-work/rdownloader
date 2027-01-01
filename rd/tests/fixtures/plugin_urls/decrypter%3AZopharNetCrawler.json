@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:ZopharNetCrawler",
+  "class": "jd.plugins.decrypter.ZopharNetCrawler",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?zophar\\.net/[^<>\"/]*?/[^<>\"/]*?(/[^<>\"/]+)?\\.html",
+      "valid": [
+        "http://zophar.net//.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

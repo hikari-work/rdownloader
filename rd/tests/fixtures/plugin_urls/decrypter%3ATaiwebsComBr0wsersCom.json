@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:TaiwebsComBr0wsersCom",
+  "class": "jd.plugins.decrypter.TaiwebsComBr0wsersCom",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:br0wsers\\.com)/blog/detail/([\\w-]+)-(\\d+)-(\\d+)\\.html",
+      "valid": [
+        "http://br0wsers.com/blog/detail/a-1-1.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

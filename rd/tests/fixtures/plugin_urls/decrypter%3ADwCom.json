@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:DwCom",
+  "class": "jd.plugins.decrypter.DwCom",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?dw\\.com/[a-z]{2}/([^/]+)/(av|video)-(\\d+)",
+      "valid": [
+        "http://dw.com/aa/a/av-1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

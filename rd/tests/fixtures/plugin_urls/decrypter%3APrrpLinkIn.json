@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:PrrpLinkIn",
+  "class": "jd.plugins.decrypter.PrrpLinkIn",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?peeplink\\.in/([a-f0-9]+)",
+      "valid": [
+        "http://peeplink.in/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 1,
+      "pattern": "https?://(?:www\\.)?alfalink\\.(?:info|to)/([a-f0-9]+)",
+      "valid": [
+        "http://alfalink.info/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

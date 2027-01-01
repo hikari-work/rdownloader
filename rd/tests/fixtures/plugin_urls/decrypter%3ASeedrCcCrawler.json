@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:SeedrCcCrawler",
+  "class": "jd.plugins.decrypter.SeedrCcCrawler",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?seedr\\.cc/files(/\\d+)?",
+      "valid": [
+        "http://seedr.cc/files"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

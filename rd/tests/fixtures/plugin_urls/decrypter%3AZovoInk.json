@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:ZovoInk",
+  "class": "jd.plugins.decrypter.ZovoInk",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:go\\.zovo\\.ink|zovo2\\.top)/[a-zA-Z0-9]{5,}",
+      "valid": [
+        "http://go.zovo.ink/aaaaa"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

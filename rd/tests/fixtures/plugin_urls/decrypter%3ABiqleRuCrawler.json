@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:BiqleRuCrawler",
+  "class": "jd.plugins.decrypter.BiqleRuCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:ukdevilz\\.com)/(?:watch|video)/-?\\d+_\\d+",
+      "valid": [
+        "http://ukdevilz.com/watch/1_1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 1,
+      "pattern": "https?://(?:www\\.)?(?:novids\\.com)/(?:watch|video)/-?\\d+_\\d+",
+      "valid": [
+        "http://novids.com/watch/1_1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 2,
+      "pattern": "https?://(?:www\\.)?(?:mat6tube\\.com)/(?:watch|video)/-?\\d+_\\d+",
+      "valid": [
+        "http://mat6tube.com/watch/1_1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 3,
+      "pattern": "https?://(?:www\\.)?(?:noodlemagazine\\.com)/(?:watch|video)/-?\\d+_\\d+",
+      "valid": [
+        "http://noodlemagazine.com/watch/1_1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 4,
+      "pattern": "https?://(?:www\\.)?(?:exporntoons\\.net)/(?:watch|video)/-?\\d+_\\d+",
+      "valid": [
+        "http://exporntoons.net/watch/1_1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

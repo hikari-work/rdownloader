@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:KemonoPartyCrawler",
+  "class": "jd.plugins.decrypter.KemonoPartyCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:coomer\\.st|coomer\\.su|coomer\\.party)/(([^/]+)/user/([\\w\\-\\.]+)(\\?.+)?$|([^/]+)/user/([\\w\\-\\.]+)/post/((p\\-)?[a-z0-9]+)(/revision/(\\d+))?$)",
+      "valid": [
+        "http://coomer.st/a/user/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 1,
+      "pattern": "https?://(?:www\\.)?(?:kemono\\.cr|kemono\\.su|kemono\\.party)/(([^/]+)/user/([\\w\\-\\.]+)(\\?.+)?$|([^/]+)/user/([\\w\\-\\.]+)/post/((p\\-)?[a-z0-9]+)(/revision/(\\d+))?$)",
+      "valid": [
+        "http://kemono.cr/a/user/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 2,
+      "pattern": "https?://(?:www\\.)?(?:pawchive\\.pw|pawchive\\.st)/(([^/]+)/user/([\\w\\-\\.]+)(\\?.+)?$|([^/]+)/user/([\\w\\-\\.]+)/post/((p\\-)?[a-z0-9]+)(/revision/(\\d+))?$)",
+      "valid": [
+        "http://pawchive.pw/a/user/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

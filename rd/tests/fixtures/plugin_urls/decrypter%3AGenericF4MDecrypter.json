@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:GenericF4MDecrypter",
+  "class": "jd.plugins.decrypter.GenericF4MDecrypter",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://.+\\.f4m($|\\?[^\\s<>\"']*|#.*)",
+      "valid": [
+        "http://a.f4m"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

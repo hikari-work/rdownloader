@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:CrackedCom",
+  "class": "jd.plugins.decrypter.CrackedCom",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?cracked\\.com/video_\\d+_[a-z0-9\\-]+\\.html",
+      "valid": [
+        "http://cracked.com/video_1_a.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

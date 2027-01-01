@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:LinkboxToCrawler",
+  "class": "jd.plugins.decrypter.LinkboxToCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:(?:www|[a-z]{2})\\.)?(?:linkbox\\.to|linkbox\\.zone|sharezweb\\.com|linkbox\\.cloud|linkbox\\.fun|lbx\\.mobi)(/a/(d|f|i|s)/([A-Za-z0-9]+)(\\?pid=(\\d+))?|/f/([A-Za-z0-9]+))",
+      "valid": [
+        "http://linkbox.to/a/d/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

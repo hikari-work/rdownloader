@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:Ebay",
+  "class": "jd.plugins.decrypter.Ebay",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?ebay[\\.\\w]+/itm/(\\d+).*",
+      "valid": [
+        "http://ebaya/itm/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

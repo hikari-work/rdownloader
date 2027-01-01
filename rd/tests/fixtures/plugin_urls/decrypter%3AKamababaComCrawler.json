@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:KamababaComCrawler",
+  "class": "jd.plugins.decrypter.KamababaComCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:kamababax\\.com|kamababa\\.desi|kamababa\\.com|kamababa2\\.com)/([a-z0-9\\-]+)/?",
+      "valid": [
+        "http://kamababax.com/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

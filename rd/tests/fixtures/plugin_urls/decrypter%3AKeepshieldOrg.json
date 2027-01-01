@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:KeepshieldOrg",
+  "class": "jd.plugins.decrypter.KeepshieldOrg",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:keepshield\\.org)/(safe/([a-f0-9]{8,})|katf/([a-f0-9]{8,}))",
+      "valid": [
+        "http://keepshield.org/safe/aaaaaaaa"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

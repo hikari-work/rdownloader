@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:XHamsterGallery",
+  "class": "jd.plugins.decrypter.XHamsterGallery",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:[a-z0-9\\-]+\\.)?(?:xhamster\\.com|xhamster\\.xxx|xhamster\\.desi|xhamster\\.one|xhamster1\\.desi|xhamster2\\.desi|xhamster3\\.desi|xhamster46\\.desi|openxh\\.com|openxh1\\.com|openxh2\\.com|megaxh\\.com|xhvid\\.com|xhbranch5\\.com|xhamster\\.tv|airportxh\\.life|xhsay\\.life|xhaccess\\.com|xhopen\\.com|zbnu\\.live|faphouse\\.com|faphouse2\\.com|ter\\.onl)/(photos/gallery/([0-9A-Za-z_\\-/]+)-(\\d+)|my/favorites/videos(/([a-f0-9]{24})-([\\w\\-]+))?|playlists/([\\w-]+)-([a-f0-9]{24})|(creators|users|pornstars)/([^/]+)/(shorts|moments)|users/(?:profiles/)?([^/]+)(/videos)?|users/(?:profiles/)?([^/]+)/favorites/videos|(creators|users|pornstars)/([^/]+)/photos|channels/([^/]+)|(?:[^/]+/)?pornstars/([^/]+)|(?:[^/]+/)?creators/([^/]+)|(?:[^/]+/)?celebrities/([^/]+))",
+      "valid": [
+        "http://xhamster.com/photos/gallery/a-1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

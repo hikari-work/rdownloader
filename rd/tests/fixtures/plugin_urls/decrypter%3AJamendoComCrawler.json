@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:JamendoComCrawler",
+  "class": "jd.plugins.decrypter.JamendoComCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:jamendo\\.com|jamen\\.do)/(?:[a-z]{2}/)?(album/\\d+(?:/[a-z0-9\\-]+)?|artist/\\d+(?:/[a-z0-9\\-]+)?|list/a\\d+|playlist/\\d+(?:/[a-z0-9\\-]+)?|user/\\d+(?:/[a-z0-9\\-]+(?:/favorites)?)?)",
+      "valid": [
+        "http://jamendo.com/album/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

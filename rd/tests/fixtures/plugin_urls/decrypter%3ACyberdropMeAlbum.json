@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:CyberdropMeAlbum",
+  "class": "jd.plugins.decrypter.CyberdropMeAlbum",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:cyberdrop\\.cr|cyberdrop\\.me|cyberdrop\\.to|cyberdrop\\.cc|cyberdrop\\.ch)(/a/([A-Za-z0-9]+)|/(?:e|f)/([A-Za-z0-9]+)|/([^/]+)$)|https?://fs-\\d+\\.(?:cyberdrop\\.cr|cyberdrop\\.me|cyberdrop\\.to|cyberdrop\\.cc|cyberdrop\\.ch)/.*?\\.(?i)(?:mp4|m4v|mp3|mov|jpe?g|zip|rar|png|gif|ts|webp|bmp|tiff?|[a-z0-9]{3})",
+      "valid": [
+        "http://cyberdrop.cr/a/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

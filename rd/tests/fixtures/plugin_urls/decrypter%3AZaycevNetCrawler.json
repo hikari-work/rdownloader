@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:ZaycevNetCrawler",
+  "class": "jd.plugins.decrypter.ZaycevNetCrawler",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?zaycev\\.net/artist/\\d+(\\?page=\\d+)?",
+      "valid": [
+        "http://zaycev.net/artist/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

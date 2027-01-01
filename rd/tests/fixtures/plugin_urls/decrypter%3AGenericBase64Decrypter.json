@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:GenericBase64Decrypter",
+  "class": "jd.plugins.decrypter.GenericBase64Decrypter",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "(^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$)",
+      "valid": [],
+      "invalid": [],
+      "note": "no valid URL sample could be generated from pattern"
+    },
+    {
+      "index": 1,
+      "pattern": "https?://(?:www\\.)?noriskdomain\\.com/[a-f0-9]{32}/analyze\\?u=([a-zA-Z0-9_/\\+\\=\\-%]+)",
+      "valid": [
+        "http://noriskdomain.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/analyze?u=a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 2,
+      "pattern": "https?://(?:\\w+\\.)?hbrowse\\.com/redirect/([a-zA-Z0-9_/\\+\\=\\-%]+)",
+      "valid": [
+        "http://hbrowse.com/redirect/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 3,
+      "pattern": "https?://(?:www\\.)?bookgn\\.com/engine/go\\.php\\?url=([a-zA-Z0-9_/\\+\\=\\-%]+)",
+      "valid": [
+        "http://bookgn.com/engine/go.php?url=a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 4,
+      "pattern": "http://(?:www\\.)?vip-files\\.net/download\\.php\\?e=([a-zA-Z0-9_/\\+\\=\\-%]+)",
+      "valid": [
+        "http://vip-files.net/download.php?e=a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 5,
+      "pattern": "https?://(?:www\\.)?psdkeys\\.com/engine/go\\.php\\?url=([a-zA-Z0-9_/\\+\\=\\-%]+)",
+      "valid": [
+        "http://psdkeys.com/engine/go.php?url=a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 6,
+      "pattern": "https?://(?:www\\.)?hovatek\\.com/redirectcode\\.php\\?link=([a-zA-Z0-9_/\\+\\=\\-%]+)",
+      "valid": [
+        "http://hovatek.com/redirectcode.php?link=a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 7,
+      "pattern": "https?://(?:www\\.)?ctvout\\.buzz/#([a-zA-Z0-9_/\\+\\=\\-%]+)",
+      "valid": [
+        "http://ctvout.buzz/#a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

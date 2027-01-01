@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:ShaHidMbcNetDecrypter",
+  "class": "jd.plugins.decrypter.ShaHidMbcNetDecrypter",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?shahid\\.mbc\\.net/(?:media/video|ar/episode)/\\d+(/\\w+)?",
+      "valid": [
+        "http://shahid.mbc.net/media/video/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 1,
+      "pattern": "https?://(?:www\\.)?bluefishtv\\.com/Store/[_a-zA-Z]+/\\d+/.*",
+      "valid": [
+        "http://bluefishtv.com/Store/a/1/"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

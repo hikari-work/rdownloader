@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:DoodstreamComFolder",
+  "class": "jd.plugins.decrypter.DoodstreamComFolder",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:dood\\.re|doods\\.pro|dood\\.so|doodstream\\.com|dood\\.to|doodapi\\.com|dood\\.watch|dood\\.cx|doodstream\\.co|dood\\.la|dood\\.ws|dood\\.pm|dood\\.sh|dood\\.one|dood\\.tech|dood\\.wf|dood\\.yt|dooood\\.com|ds2play\\.com|ds2video\\.com|d0o0d\\.com|do0od\\.com|d0000d\\.com|d000d\\.com|dood\\.li|dood\\.work|dooodster\\.com|vidply\\.com|do7go\\.com|all3do\\.com|doply\\.net|vide0\\.net|vvide0\\.com|d\\-s\\.io|dsvplay\\.com|myvidplay\\.com|playmogo\\.com)/f/([a-z0-9]+)",
+      "valid": [
+        "http://dood.re/f/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

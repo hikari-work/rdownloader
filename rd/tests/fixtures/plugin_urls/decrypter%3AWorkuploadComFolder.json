@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:WorkuploadComFolder",
+  "class": "jd.plugins.decrypter.WorkuploadComFolder",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?workupload\\.com/archive/([A-Za-z0-9]+)",
+      "valid": [
+        "http://workupload.com/archive/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}
