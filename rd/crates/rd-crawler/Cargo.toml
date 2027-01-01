@@ -1,0 +1,29 @@
+[package]
+name = "rd-crawler"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rd-core = { workspace = true }
+rd-config = { workspace = true }
+rd-store = { workspace = true }
+rd-http = { workspace = true }
+rd-plugin-api = { workspace = true }
+rd-plugins = { workspace = true }
+rd-plugin-decl = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+tokio-util = { workspace = true }
+async-trait = { workspace = true }
+regex = { workspace = true }
+url = { workspace = true }
+tracing = { workspace = true }
+futures = { workspace = true }
+bitflags = { workspace = true }
+
+[dev-dependencies]
+rd-core = { workspace = true, features = ["testkit"] }
+tempfile = { workspace = true }
