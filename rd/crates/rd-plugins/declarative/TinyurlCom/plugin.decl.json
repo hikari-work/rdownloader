@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "steps": [
+    {
+      "op": "regex_replace",
+      "source": "${url}",
+      "pattern": "(?i)preview\\.tinyurl\\.com",
+      "replacement": "tinyurl.com",
+      "field": "target_url"
+    },
+    {
+      "op": "request",
+      "method": "GET",
+      "url": "${target_url}",
+      "follow_redirects": false
+    }
+  ],
+  "output": {
+    "url": "${header.location}"
+  }
+}

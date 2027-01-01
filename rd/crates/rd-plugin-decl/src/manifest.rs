@@ -64,6 +64,31 @@ impl DeclarativePlugin {
         load_plugin(dir)
     }
 
+    /// Build a declarative plugin from embedded manifest and program JSON.
+    ///
+    /// The manifest still declares `entry.kind = "declarative"`, `entry.file` and the sha256 of
+    /// the program bytes, but nothing is read from disk.
+    ///
+    /// # Errors
+    ///
+    /// Returns a [`DeclarativeLoadError`] when the manifest, entry hash or DSL program fails
+    /// validation.
+    pub fn from_embedded(
+        manifest_json: &str,
+        program_json: &str,
+    ) -> Result<Self, DeclarativeLoadError> {
+        let dir = PathBuf::from("<embedded>");
+        let manifest =
+            PluginManifest::parse_json(manifest_json).map_err(|e| DeclarativeLoadError {
+                dir: dir.clone(),
+                plugin_id: None,
+                reason: QuarantineReason::InvalidManifest(e.to_string()),
+                message: e.to_string(),
+            })?;
+        let validated = validate_declarative_manifest(&manifest, &dir)?;
+        finish_plugin(dir, manifest, validated, program_json.as_bytes())
+    }
+
     /// Plugin identifier.
     pub fn id(&self) -> &PluginId {
         &self.validated.id
@@ -240,22 +265,10 @@ fn duplicate_error(plugin: &DeclarativePlugin, version: &str) -> DeclarativeLoad
     }
 }
 
-fn load_plugin(dir: &Path) -> Result<DeclarativePlugin, DeclarativeLoadError> {
-    let manifest_path = dir.join(MANIFEST_FILE_NAME);
-    let manifest_text =
-        std::fs::read_to_string(&manifest_path).map_err(|e| DeclarativeLoadError {
-            dir: dir.to_path_buf(),
-            plugin_id: None,
-            reason: QuarantineReason::InvalidManifest("manifest is not readable".to_string()),
-            message: format!("cannot read {}: {e}", manifest_path.display()),
-        })?;
-    let manifest =
-        PluginManifest::parse_json(&manifest_text).map_err(|e| DeclarativeLoadError {
-            dir: dir.to_path_buf(),
-            plugin_id: None,
-            reason: QuarantineReason::InvalidManifest(e.to_string()),
-            message: e.to_string(),
-        })?;
+fn validate_declarative_manifest(
+    manifest: &PluginManifest,
+    dir: &Path,
+) -> Result<ValidatedManifest, DeclarativeLoadError> {
     let raw_id = manifest.id.clone();
     let error = |reason: QuarantineReason, message: String| DeclarativeLoadError {
         dir: dir.to_path_buf(),
@@ -293,6 +306,74 @@ fn load_plugin(dir: &Path) -> Result<DeclarativePlugin, DeclarativeLoadError> {
             format!("entry.file {entry_file:?} is not {DECLARATIVE_ENTRY_FILE}"),
         ));
     }
+    Ok(validated)
+}
+
+fn finish_plugin(
+    dir: PathBuf,
+    manifest: PluginManifest,
+    validated: ValidatedManifest,
+    bytes: &[u8],
+) -> Result<DeclarativePlugin, DeclarativeLoadError> {
+    let raw_id = manifest.id.clone();
+    let error = |reason: QuarantineReason, message: String| DeclarativeLoadError {
+        dir: dir.clone(),
+        plugin_id: Some(raw_id.clone()),
+        reason,
+        message,
+    };
+    let expected = manifest.entry.sha256.clone().unwrap_or_default();
+    let actual = sha256_hex(bytes);
+    if !actual.eq_ignore_ascii_case(&expected) {
+        return Err(error(
+            QuarantineReason::InvalidManifest("entry sha256 mismatch".to_string()),
+            format!("entry sha256 mismatch: expected {expected}, got {actual}"),
+        ));
+    }
+    let text = std::str::from_utf8(bytes).map_err(|e| {
+        error(
+            QuarantineReason::InvalidManifest("entry file is not utf-8".to_string()),
+            e.to_string(),
+        )
+    })?;
+    let program = DslProgram::parse_json(text).map_err(|e| {
+        error(
+            QuarantineReason::InvalidManifest(e.to_string()),
+            e.to_string(),
+        )
+    })?;
+    Ok(DeclarativePlugin {
+        dir,
+        manifest,
+        validated,
+        program,
+    })
+}
+
+fn load_plugin(dir: &Path) -> Result<DeclarativePlugin, DeclarativeLoadError> {
+    let manifest_path = dir.join(MANIFEST_FILE_NAME);
+    let manifest_text =
+        std::fs::read_to_string(&manifest_path).map_err(|e| DeclarativeLoadError {
+            dir: dir.to_path_buf(),
+            plugin_id: None,
+            reason: QuarantineReason::InvalidManifest("manifest is not readable".to_string()),
+            message: format!("cannot read {}: {e}", manifest_path.display()),
+        })?;
+    let manifest =
+        PluginManifest::parse_json(&manifest_text).map_err(|e| DeclarativeLoadError {
+            dir: dir.to_path_buf(),
+            plugin_id: None,
+            reason: QuarantineReason::InvalidManifest(e.to_string()),
+            message: e.to_string(),
+        })?;
+    let validated = validate_declarative_manifest(&manifest, dir)?;
+    let raw_id = manifest.id.clone();
+    let error = |reason: QuarantineReason, message: String| DeclarativeLoadError {
+        dir: dir.to_path_buf(),
+        plugin_id: Some(raw_id.clone()),
+        reason,
+        message,
+    };
     let dir_canon = std::fs::canonicalize(dir).map_err(|e| {
         error(
             QuarantineReason::InvalidManifest("plugin directory is not readable".to_string()),
@@ -318,32 +399,7 @@ fn load_plugin(dir: &Path) -> Result<DeclarativePlugin, DeclarativeLoadError> {
             format!("cannot read {}: {e}", entry_canon.display()),
         )
     })?;
-    let expected = manifest.entry.sha256.clone().unwrap_or_default();
-    let actual = sha256_hex(&bytes);
-    if !actual.eq_ignore_ascii_case(&expected) {
-        return Err(error(
-            QuarantineReason::InvalidManifest("entry sha256 mismatch".to_string()),
-            format!("entry sha256 mismatch: expected {expected}, got {actual}"),
-        ));
-    }
-    let text = std::str::from_utf8(&bytes).map_err(|e| {
-        error(
-            QuarantineReason::InvalidManifest("entry file is not utf-8".to_string()),
-            e.to_string(),
-        )
-    })?;
-    let program = DslProgram::parse_json(text).map_err(|e| {
-        error(
-            QuarantineReason::InvalidManifest(e.to_string()),
-            e.to_string(),
-        )
-    })?;
-    Ok(DeclarativePlugin {
-        dir: dir.to_path_buf(),
-        manifest,
-        validated,
-        program,
-    })
+    finish_plugin(dir.to_path_buf(), manifest, validated, &bytes)
 }
 
 fn sha256_hex(bytes: &[u8]) -> String {

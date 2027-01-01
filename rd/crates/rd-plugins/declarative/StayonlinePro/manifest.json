@@ -1,0 +1,19 @@
+{
+  "id": "decrypter:StayonlinePro",
+  "type": "decrypter",
+  "name": "StayonlinePro",
+  "display_name": "StayonlinePro",
+  "version": "1.0.0",
+  "api_version": 1,
+  "entry": {
+    "kind": "declarative",
+    "file": "plugin.decl.json",
+    "sha256": "9c1f17b1f689ca8ae298de828ee01862af098ca3328a63fceab3be18b5dc0d20"
+  },
+  "url_patterns": [
+    "https?://(?:www\\.)?stayonline\\.pro/l/([a-z0-9]+)"
+  ],
+  "features": [],
+  "x-legacy-class": "jd.plugins.decrypter.StayonlinePro",
+  "x-legacy-revision": 54120
+}

@@ -1,0 +1,19 @@
+{
+  "id": "decrypter:ClickaCc",
+  "type": "decrypter",
+  "name": "ClickaCc",
+  "display_name": "ClickaCc",
+  "version": "1.0.0",
+  "api_version": 1,
+  "entry": {
+    "kind": "declarative",
+    "file": "plugin.decl.json",
+    "sha256": "d698c051f3156526a7feec470fe978f80f209f37d4a18b607702622f36a6341a"
+  },
+  "url_patterns": [
+    "https?://(?:www\\.)?clicka\\.cc/.+"
+  ],
+  "features": [],
+  "x-legacy-class": "jd.plugins.decrypter.ClickaCc",
+  "x-legacy-revision": 48660
+}

@@ -1,0 +1,19 @@
+{
+  "id": "decrypter:ArdMediathekRedirector",
+  "type": "decrypter",
+  "name": "ArdMediathekRedirector",
+  "display_name": "ArdMediathekRedirector",
+  "version": "1.0.0",
+  "api_version": 1,
+  "entry": {
+    "kind": "declarative",
+    "file": "plugin.decl.json",
+    "sha256": "5453b779de036b9f0dd8c7ecbc5767f43270fa5f8f149dc71e250b1112b72d6f"
+  },
+  "url_patterns": [
+    "https?://\\w+\\.ard\\.de/\\w+"
+  ],
+  "features": [],
+  "x-legacy-class": "jd.plugins.decrypter.ArdMediathekRedirector",
+  "x-legacy-revision": 45405
+}
