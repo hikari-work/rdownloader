@@ -184,6 +184,16 @@ pub mod props {
     pub const URL_CONTENT: &str = "urlContent";
     /// Extra properties captured by rules.
     pub const RULE_PROPERTY_PREFIX: &str = "rule.";
+    /// Decrypter retry reason wire name on a `LinkCrawlerRetry` placeholder.
+    pub const RETRY_REASON: &str = "retryReason";
+    /// Decrypter plugin id that produced the failure.
+    pub const RETRY_SOURCE_PLUGIN: &str = "retrySourcePlugin";
+    /// Original crypted URL encoded by a retry placeholder.
+    pub const RETRY_ORIGINAL_URL: &str = "retryOriginalUrl";
+    /// Number of automatic retries already attempted.
+    pub const RETRY_COUNT: &str = "retryCount";
+    /// Marker for temporary availability blocks (geo/IP/blocked).
+    pub const TEMP_UNAVAILABLE: &str = "tempUnavailable";
 }
 
 /// Read a string property.

@@ -90,6 +90,8 @@ pub enum DeepOutcome {
         links: Vec<ExtractedLink>,
         /// True when the body exceeded `load_limit` and was truncated.
         truncated: bool,
+        /// True when the HTML looks like a generic directory listing.
+        directory_index: bool,
     },
     /// Media manifest producing a virtual child link (`m3u8://` or `dash://`).
     Media {
@@ -161,7 +163,8 @@ impl DeepInspector {
             .unwrap_or_default();
         let inline_disposition = disposition.contains("inline");
         let is_html = content_type == "text/html" || content_type == "application/xhtml+xml";
-        let size_limit = if path.ends_with(".epub") {
+        let is_epub = path.ends_with(".epub") || content_type == "application/epub+zip";
+        let size_limit = if is_epub {
             self.limits.epub_file_size_limit
         } else {
             self.limits.file_size_limit
@@ -195,6 +198,48 @@ impl DeepInspector {
     ) -> Result<DeepOutcome, CrawlerError> {
         let class = self.classify(&resp, deep_analyse);
         let final_url = resp.url.clone();
+        let content_type = resp
+            .header("content-type")
+            .unwrap_or("")
+            .split(';')
+            .next()
+            .unwrap_or("")
+            .trim()
+            .to_ascii_lowercase();
+        let sniffable = content_type.is_empty()
+            || content_type == "application/octet-stream"
+            || content_type == "binary/octet-stream";
+        if deep_analyse
+            && class == DeepClass::File
+            && sniffable
+            && resp.content_length().unwrap_or(0) <= self.limits.file_size_limit
+        {
+            let disposition_name = resp.content_disposition_filename();
+            let size = resp
+                .content_length()
+                .and_then(|len| i64::try_from(len).ok());
+            let (body, truncated) = read_body_limited(resp.body, self.limits.load_limit).await?;
+            let html = String::from_utf8_lossy(&body);
+            if looks_like_html(&html) {
+                let links = extract_html_links(&html, &final_url);
+                let directory_index = is_directory_index(&html);
+                return Ok(DeepOutcome::Page {
+                    url: final_url.to_string(),
+                    links,
+                    truncated,
+                    directory_index,
+                });
+            }
+            let name = disposition_name
+                .filter(|name| !name.trim().is_empty())
+                .or_else(|| url_file_name(final_url.as_str()))
+                .unwrap_or_else(|| "unknownFileName".to_string());
+            return Ok(DeepOutcome::File {
+                url: final_url.to_string(),
+                name,
+                size,
+            });
+        }
         match class {
             DeepClass::Media(kind) => {
                 let url = final_url.to_string();
@@ -225,14 +270,31 @@ impl DeepInspector {
                     read_body_limited(resp.body, self.limits.load_limit).await?;
                 let html = String::from_utf8_lossy(&body);
                 let links = extract_html_links(&html, &final_url);
+                let directory_index = is_directory_index(&html);
                 Ok(DeepOutcome::Page {
                     url: final_url.to_string(),
                     links,
                     truncated,
+                    directory_index,
                 })
             }
         }
     }
+}
+
+/// True when HTML looks like a generic web-server directory listing.
+pub fn is_directory_index(html: &str) -> bool {
+    let lower = html.to_ascii_lowercase();
+    lower.contains("<title>index of /")
+        || lower.contains("<h1>index of /")
+        || lower.contains("index of /</")
+        || lower.contains("href=\"?c=n;o=d\"")
+        || lower.contains("href=\"?c=m;o=a\"")
+}
+
+fn looks_like_html(body: &str) -> bool {
+    let lower = body.to_ascii_lowercase();
+    lower.contains("<html") || lower.contains("<!doctype html") || lower.contains("<head")
 }
 
 /// Read at most `limit` bytes from a response body, never buffering more.
