@@ -1,8 +1,8 @@
 //! Built-in plugin set for RDownloader (docs/rust-gpui/08-plugin-system.md §11-§12).
 //!
 //! Includes the DirectHTTP generic hoster, the Offline/UpdateRequired fallbacks, the generic
-//! `XFileSharingProBasic` core configured for a small honest host table, and minimal generic
-//! decrypters. All manifests validate; [`registry`] builds the immutable snapshot.
+//! `XFileSharingProBasic` hoster core, and the native, family-overlay, first-wave and embedded
+//! declarative decrypters. All manifests validate; [`registry`] builds the immutable snapshot.
 
 pub mod adlinkfly;
 mod declarative_builtins;

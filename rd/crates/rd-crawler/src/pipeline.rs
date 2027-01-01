@@ -1232,6 +1232,12 @@ async fn process_item(
         shared.registry.decrypter_chain(&url)
     };
     for plugin in chain {
+        if remote_container_type(&url).is_some()
+            && !auto_import_enabled(shared)
+            && plugin.features().contains(PluginFeatures::GENERIC)
+        {
+            continue;
+        }
         if !remote_container_checked && plugin.features().contains(PluginFeatures::GENERIC) {
             remote_container_checked = true;
             if let Some(kind) = remote_container_kind {

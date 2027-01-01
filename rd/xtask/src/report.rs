@@ -107,7 +107,50 @@ pub fn run_crawler_report(rd_root: &Path) -> Result<CrawlerReport, ReportError> 
     gate_inventory_and_ledger(&inventory, &ledger, &mut report);
     gate_patterns(&inventory, &exceptions, &mut report);
     gate_fixtures(&inventory, &ledger, &fixtures_dir, &mut report);
+    gate_implemented_registration(&ledger, &fixtures_dir, &mut report);
     Ok(report)
+}
+
+/// Gate (e): implemented native/declarative entries have a registered manifest and URL corpus;
+/// unsupported entries carry an explicit non-pending reason.
+fn gate_implemented_registration(ledger: &Ledger, fixtures_dir: &Path, report: &mut CrawlerReport) {
+    let manifest_ids: BTreeSet<String> = rd_plugins::builtin_manifests()
+        .into_iter()
+        .map(|manifest| manifest.id)
+        .collect();
+    for entry in &ledger.entries {
+        match entry.state.as_str() {
+            "native" | "declarative" => {
+                if entry.reason.contains("abstract base") {
+                    continue;
+                }
+                if !manifest_ids.contains(&entry.plugin_id) {
+                    report.failures.push(format!(
+                        "ledger {} is {} but no built-in manifest is registered",
+                        entry.class, entry.state
+                    ));
+                }
+                let fixture = fixtures_dir.join(fixture_file_name(&entry.plugin_id));
+                if !fixture.is_file() {
+                    report.failures.push(format!(
+                        "ledger {} is {} but URL corpus fixture is missing",
+                        entry.class, entry.state
+                    ));
+                }
+            }
+            "unsupported"
+                if !entry.reason.starts_with("unsupported:")
+                    || entry.reason.starts_with("pending:") =>
+            {
+                report.failures.push(format!(
+                    "ledger {} unsupported reason must be permanent: {}",
+                    entry.class, entry.reason
+                ));
+            }
+            "unsupported" => {}
+            _ => {}
+        }
+    }
 }
 
 fn read_json<T: serde::de::DeserializeOwned>(path: &Path) -> Result<T, ReportError> {
