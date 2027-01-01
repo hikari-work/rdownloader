@@ -25235,7 +25235,7 @@
       "annotation_line": 49,
       "abstract_class": false,
       "urls": [
-        "https?://(?:www\\.)?(?:116pan\\.xyz|116pan\\.com)/f/([A-Za-z0-9]{6,})|https?://(?:www\\.)?116pan\\.com/(?:download|viewfile)\\.php\\?file_id=(\\d+)"
+        "https?://(?:www\\.)?(?:116pan\\.xyz|116pan\\.com)/f/([A-Za-z0-9]{6,})"
       ],
       "url_source": "generated",
       "url_builder": "getAnnotationUrls",

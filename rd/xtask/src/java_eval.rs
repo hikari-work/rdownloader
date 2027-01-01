@@ -524,7 +524,7 @@ impl<'a> Interp<'a> {
                 } else {
                     None
                 };
-                let run_then = cond.unwrap_or(true);
+                let run_then = cond.unwrap_or(false);
                 let control = if run_then {
                     self.exec_block(idx, then_body, env)
                 } else if let Some(body) = else_body {
@@ -1747,7 +1747,12 @@ fn eval_const_part(part: &str, values: &BTreeMap<String, Val>) -> Option<String>
             if let Some(comma) = inner.find(',') {
                 let start: usize = inner[..comma].trim().parse().ok()?;
                 let end: usize = inner[comma + 1..].trim().parse().ok()?;
-                return Some(chars[start..end.min(chars.len())].iter().collect());
+                let start = start.min(chars.len());
+                let end = end.min(chars.len());
+                if start > end {
+                    return None;
+                }
+                return Some(chars[start..end].iter().collect());
             }
             let start: usize = inner.trim().parse().ok()?;
             return Some(chars[start.min(chars.len())..].iter().collect());

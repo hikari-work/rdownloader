@@ -165,16 +165,27 @@ pub fn generate_corpus(
     (fixtures, notes)
 }
 
-/// Writes corpus fixtures into `dir`, removing stale `.json` files first.
+/// Writes corpus fixtures into `dir`, removing stale `decrypter%3A*.json` files first.
 pub fn write_corpus(fixtures: &[(String, PluginCorpus)], dir: &Path) -> Result<(), CorpusError> {
     fs::create_dir_all(dir).map_err(|source| CorpusError::Write {
         path: dir.to_path_buf(),
         source,
     })?;
+    let expected: BTreeSet<String> = fixtures
+        .iter()
+        .map(|(file_name, _)| file_name.clone())
+        .collect();
     if let Ok(entries) = fs::read_dir(dir) {
         for entry in entries.flatten() {
             let path = entry.path();
-            if path.extension().and_then(|e| e.to_str()) == Some("json") {
+            let name = entry.file_name();
+            let Some(name) = name.to_str() else {
+                continue;
+            };
+            if name.starts_with("decrypter%3A")
+                && name.ends_with(".json")
+                && !expected.contains(name)
+            {
                 fs::remove_file(&path).map_err(|source| CorpusError::Write {
                     path: path.clone(),
                     source,
@@ -182,9 +193,7 @@ pub fn write_corpus(fixtures: &[(String, PluginCorpus)], dir: &Path) -> Result<(
             }
         }
     }
-    let mut expected = BTreeSet::new();
     for (file_name, corpus) in fixtures {
-        expected.insert(file_name.clone());
         let mut json = serde_json::to_string_pretty(corpus)?;
         json.push('\n');
         let path = dir.join(file_name);
@@ -790,5 +799,27 @@ mod tests {
             fixture_file_name("decrypter:SampleFolder"),
             "decrypter%3ASampleFolder.json"
         );
+    }
+
+    #[test]
+    fn write_corpus_removes_only_stale_corpus_files() {
+        let dir = tempfile::tempdir().unwrap();
+        fs::write(dir.path().join("unrelated.json"), "{}").unwrap();
+        fs::write(dir.path().join("decrypter%3AStale.json"), "{}").unwrap();
+        let corpus = PluginCorpus {
+            schema: CORPUS_SCHEMA,
+            plugin_id: "decrypter:Fresh".to_string(),
+            class: "jd.plugins.decrypter.Fresh".to_string(),
+            url_source: "annotation".to_string(),
+            patterns: Vec::new(),
+        };
+        write_corpus(
+            &[("decrypter%3AFresh.json".to_string(), corpus)],
+            dir.path(),
+        )
+        .unwrap();
+        assert!(dir.path().join("unrelated.json").is_file());
+        assert!(!dir.path().join("decrypter%3AStale.json").exists());
+        assert!(dir.path().join("decrypter%3AFresh.json").is_file());
     }
 }
