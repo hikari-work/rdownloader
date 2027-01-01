@@ -15,7 +15,9 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use async_trait::async_trait;
-use rd_core::{CaptchaAnswer, CaptchaChallenge, CaptchaKind, CaptchaSolverId, SolverType};
+use rd_core::{
+    CaptchaAnswer, CaptchaChallenge, CaptchaCookie, CaptchaKind, CaptchaSolverId, SolverType,
+};
 use rd_http::{BrowserProfile, Cookie, HttpClient, RequestSpec};
 use sha2::{Digest, Sha256};
 use tokio_util::sync::CancellationToken;
@@ -162,37 +164,71 @@ pub struct PowSolution {
     pub bits: i64,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum HandoffEntry {
+    Set(Cookie),
+    Delete(Cookie),
+}
+
 /// Cookies handed back from a challenge response, scoped to the requesting profile.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct CookieHandoff {
-    cookies: Vec<Cookie>,
+    entries: Vec<HandoffEntry>,
 }
 
 impl CookieHandoff {
-    /// All non-expired cookies parsed from the response.
-    pub fn cookies(&self) -> &[Cookie] {
-        &self.cookies
+    /// Active (non-deletion) cookies parsed from the response, in header order.
+    pub fn cookies(&self) -> impl DoubleEndedIterator<Item = &Cookie> {
+        self.entries.iter().filter_map(|entry| match entry {
+            HandoffEntry::Set(cookie) => Some(cookie),
+            HandoffEntry::Delete(_) => None,
+        })
     }
 
-    /// True when no cookies were handed off.
+    /// True when no cookies or deletion markers were handed off.
     pub fn is_empty(&self) -> bool {
-        self.cookies.is_empty()
+        self.entries.is_empty()
     }
 
-    /// Last `cf_clearance` cookie in the handoff.
+    /// Last active `cf_clearance` cookie in the handoff.
     pub fn clearance(&self) -> Option<&Cookie> {
-        self.cookies
-            .iter()
+        self.cookies()
             .rev()
             .find(|cookie| cookie.key == CF_CLEARANCE_COOKIE)
     }
 
-    /// Store the cookies in `profile`'s jar. Returns the number of cookies stored.
+    /// Apply sets and deletions to `profile`'s jar in header order.
+    /// Returns the number of active cookies stored.
     pub fn apply_to_profile(&self, profile: &mut BrowserProfile) -> usize {
-        for cookie in &self.cookies {
-            profile.cookies.store(cookie.clone());
+        let mut stored = 0;
+        for entry in &self.entries {
+            match entry {
+                HandoffEntry::Set(cookie) => {
+                    profile.cookies.store(cookie.clone());
+                    stored += 1;
+                }
+                HandoffEntry::Delete(cookie) => {
+                    let mut marker = cookie.clone();
+                    marker.value = "deleted".to_owned();
+                    profile.cookies.store(marker);
+                }
+            }
         }
-        self.cookies.len()
+        stored
+    }
+
+    fn answer_cookies(&self) -> Vec<CaptchaCookie> {
+        self.entries
+            .iter()
+            .map(|entry| match entry {
+                HandoffEntry::Set(cookie) => CaptchaCookie::from(cookie),
+                HandoffEntry::Delete(cookie) => {
+                    let mut marker = cookie.clone();
+                    marker.value = "deleted".to_owned();
+                    CaptchaCookie::from(&marker)
+                }
+            })
+            .collect()
     }
 }
 
@@ -225,9 +261,9 @@ pub enum TurnstileError {
     /// No HTTP client was configured for fetching the challenge page.
     #[error("turnstile solver requires an http client")]
     MissingHttp,
-    /// Unexpected non-2xx HTTP status.
-    #[error("http status {0}")]
-    HttpStatus(u16),
+    /// Unexpected non-2xx HTTP status with the responding URL.
+    #[error("http status {status} for {url}")]
+    HttpStatus { status: u16, url: Url },
     /// Network/transport error.
     #[error("network error: {0}")]
     Network(String),
@@ -253,8 +289,8 @@ impl From<TurnstileError> for SolverError {
             TurnstileError::MissingHttp => {
                 SolverError::Unavailable("turnstile solver requires an http client".to_owned())
             }
-            TurnstileError::HttpStatus(status) => {
-                SolverError::Failed(format!("http status {status}"))
+            TurnstileError::HttpStatus { status, url } => {
+                SolverError::Failed(format!("http status {status} for {url}"))
             }
             TurnstileError::Network(message) => SolverError::Failed(message),
             TurnstileError::Timeout => SolverError::Timeout,
@@ -581,19 +617,14 @@ pub fn search_pow(job: &PowJob, start: u64, count: u64) -> (String, i64) {
     (best, bits)
 }
 
-/// Hash count for a job under `rate_per_ms`, clamped to `[1, max_hashes]`.
-fn bounded_pow_count(budget_ms: f64, rate_per_ms: f64, max_hashes: u64) -> u64 {
+/// Hash count for a job, clamped to `[1, max_hashes]`.
+fn bounded_pow_count(budget_ms: f64, max_hashes: u64) -> u64 {
     let budget = if budget_ms.is_finite() && budget_ms > 0.0 {
         budget_ms
     } else {
         0.0
     };
-    let rate = if rate_per_ms.is_finite() && rate_per_ms > 0.0 {
-        rate_per_ms
-    } else {
-        DEFAULT_POW_RATE_PER_MS
-    };
-    ((rate * budget).round() as u64).clamp(1, max_hashes.max(1))
+    ((DEFAULT_POW_RATE_PER_MS * budget).round() as u64).clamp(1, max_hashes.max(1))
 }
 
 fn pow_solution(job: &PowJob, best: String, count: u64, bits: i64) -> PowSolution {
@@ -621,18 +652,21 @@ fn pow_solution(job: &PowJob, best: String, count: u64, bits: i64) -> PowSolutio
 /// The hash count is `DEFAULT_POW_RATE_PER_MS * budget_ms`, clamped to
 /// `[1, max_hashes]`; non-finite or non-positive budgets fall back to one hash.
 pub fn solve_pow_program(job: &PowJob, start: u64, max_hashes: u64) -> PowSolution {
-    let count = bounded_pow_count(job.budget_ms, DEFAULT_POW_RATE_PER_MS, max_hashes);
+    let count = bounded_pow_count(job.budget_ms, max_hashes);
     let (best, bits) = search_pow(job, start, count);
     pow_solution(job, best, count, bits)
 }
 
-/// Parse non-expired Set-Cookie headers into a handoff scoped to `url`'s host.
+/// Parse Set-Cookie headers into a handoff scoped to `url`'s host.
+///
+/// Expired cookies and explicit `deleted` markers are preserved as deletion
+/// operations so a stale `cf_clearance` in the requesting profile is cleared.
 pub fn extract_cookie_handoff(
     headers: &[(String, String)],
     url: &Url,
     now_ms: i64,
 ) -> CookieHandoff {
-    let mut cookies = Vec::new();
+    let mut entries = Vec::new();
     for (name, value) in headers {
         if !name.eq_ignore_ascii_case("set-cookie") {
             continue;
@@ -641,11 +675,12 @@ pub fn extract_cookie_handoff(
             continue;
         };
         if cookie.is_expired(now_ms) || cookie.key == "deleted" || cookie.value == "deleted" {
-            continue;
+            entries.push(HandoffEntry::Delete(cookie));
+        } else {
+            entries.push(HandoffEntry::Set(cookie));
         }
-        cookies.push(cookie);
     }
-    CookieHandoff { cookies }
+    CookieHandoff { entries }
 }
 
 /// Bounded Turnstile / Managed Challenge solver.
@@ -656,7 +691,6 @@ pub struct TurnstileSolver {
     id: CaptchaSolverId,
     http: Option<Arc<dyn HttpClient>>,
     max_pow_hashes: u64,
-    pow_rate_per_ms: f64,
 }
 
 impl std::fmt::Debug for TurnstileSolver {
@@ -682,7 +716,6 @@ impl TurnstileSolver {
             id: CaptchaSolverId::new("turnstile"),
             http: None,
             max_pow_hashes: DEFAULT_MAX_POW_HASHES,
-            pow_rate_per_ms: DEFAULT_POW_RATE_PER_MS,
         }
     }
 
@@ -741,6 +774,7 @@ impl TurnstileSolver {
             TurnstileError::UnsupportedChallenge(format!("invalid site url: {err}"))
         })?;
 
+        let request_url = url.clone();
         let mut fetch_profile = profile.isolated();
         fetch_profile.allow_status(403);
         fetch_profile.allow_status(503);
@@ -752,7 +786,7 @@ impl TurnstileSolver {
             result = http.request(&mut fetch_profile, request) => result,
             _ = cancel.cancelled() => return Err(TurnstileError::Cancelled),
         }
-        .map_err(map_http_error)?;
+        .map_err(|err| map_http_error(err, &request_url))?;
 
         let status = response.status;
         let headers = response.headers.clone();
@@ -761,9 +795,8 @@ impl TurnstileSolver {
             .body
             .peek_prefix(MAX_ARTIFACT_BYTES)
             .await
-            .map_err(map_http_error)?;
+            .map_err(|err| map_http_error(err, &final_url))?;
         let handoff = extract_cookie_handoff(&headers, &final_url, profile.now_ms());
-        handoff.apply_to_profile(profile);
 
         let artifact = CloudflareArtifact {
             status,
@@ -777,6 +810,7 @@ impl TurnstileSolver {
             )),
             CloudflarePageClass::Blocked => Err(TurnstileError::Blocked),
             CloudflarePageClass::Challenge(flavor) => {
+                handoff.apply_to_profile(profile);
                 if let Some(token) = evaluation.token {
                     return Ok(TurnstileSolution {
                         token,
@@ -806,7 +840,7 @@ impl TurnstileSolver {
         job: &PowJob,
         cancel: &CancellationToken,
     ) -> Result<PowSolution, TurnstileError> {
-        let count = bounded_pow_count(job.budget_ms, self.pow_rate_per_ms, self.max_pow_hashes);
+        let count = bounded_pow_count(job.budget_ms, self.max_pow_hashes);
         let mut best = String::new();
         let mut bits = -1;
         let mut nonce = 0u64;
@@ -827,13 +861,15 @@ impl TurnstileSolver {
     }
 }
 
-fn map_http_error(err: rd_http::HttpError) -> TurnstileError {
+fn map_http_error(err: rd_http::HttpError, request_url: &Url) -> TurnstileError {
     match err {
         rd_http::HttpError::Timeout { .. } => TurnstileError::Timeout,
         rd_http::HttpError::Cancelled => TurnstileError::Cancelled,
         rd_http::HttpError::Blocked { .. } => TurnstileError::Blocked,
-        rd_http::HttpError::HttpStatus { status, .. } => TurnstileError::HttpStatus(status),
-        other => TurnstileError::Network(other.to_string()),
+        rd_http::HttpError::HttpStatus { status, url } => {
+            TurnstileError::HttpStatus { status, url }
+        }
+        other => TurnstileError::Network(format!("{other} for {request_url}")),
     }
 }
 
@@ -868,7 +904,15 @@ impl CaptchaSolver for TurnstileSolver {
         let solution = self
             .solve_with_profile(challenge, &mut profile, cancel)
             .await?;
-        Ok(CaptchaAnswer::Token(solution.token))
+        if solution.cookies.is_empty() {
+            Ok(CaptchaAnswer::Token(solution.token))
+        } else {
+            let cookies = solution.cookies.answer_cookies();
+            Ok(CaptchaAnswer::TokenWithCookies {
+                token: solution.token,
+                cookies,
+            })
+        }
     }
 }
 
@@ -1269,7 +1313,7 @@ mod tests {
             ("Set-Cookie", "cf_clearance=old; Path=/; Max-Age=0"),
         ]);
         let handoff = extract_cookie_handoff(&response_headers, &url, 10_000);
-        assert_eq!(handoff.cookies().len(), 2);
+        assert_eq!(handoff.cookies().count(), 2);
         let clearance = handoff.clearance().expect("clearance cookie");
         assert_eq!(clearance.value, "clear123");
         assert_eq!(clearance.domain, "example.com");
@@ -1284,5 +1328,20 @@ mod tests {
             .unwrap()
             .contains("cf_clearance=clear123"));
         assert!(second.cookies.is_empty());
+
+        let stale_url = Url::parse("https://sub.example.com/").unwrap();
+        let mut stale_profile = BrowserProfile::new();
+        stale_profile
+            .cookies
+            .store(Cookie::new("cf_clearance", "stale", "sub.example.com"));
+        let delete_headers = headers(&[("Set-Cookie", "cf_clearance=stale; Path=/; Max-Age=0")]);
+        let delete_handoff = extract_cookie_handoff(&delete_headers, &stale_url, 10_000);
+        assert_eq!(delete_handoff.cookies().count(), 0);
+        assert!(delete_handoff.clearance().is_none());
+        assert_eq!(delete_handoff.apply_to_profile(&mut stale_profile), 0);
+        assert!(stale_profile
+            .cookies
+            .header_for(&stale_url, 10_000)
+            .is_none());
     }
 }

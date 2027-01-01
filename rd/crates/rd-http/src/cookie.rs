@@ -244,6 +244,42 @@ pub fn parse_set_cookie(header: &str, url: &Url, now_ms: i64) -> Option<Cookie> 
     Some(cookie)
 }
 
+impl From<&Cookie> for rd_core::CaptchaCookie {
+    fn from(cookie: &Cookie) -> Self {
+        Self {
+            key: cookie.key.clone(),
+            value: cookie.value.clone(),
+            host: cookie.host.clone(),
+            domain: cookie.domain.clone(),
+            path: cookie.path.clone(),
+            secure: cookie.secure,
+            host_only: cookie.host_only,
+            http_only: cookie.http_only,
+            expires_ms: cookie.expires_ms,
+        }
+    }
+}
+
+impl From<&rd_core::CaptchaCookie> for Cookie {
+    fn from(cookie: &rd_core::CaptchaCookie) -> Self {
+        Self {
+            key: cookie.key.clone(),
+            value: cookie.value.clone(),
+            host: cookie.host.clone(),
+            domain: cookie.domain.clone(),
+            path: cookie.path.clone(),
+            secure: cookie.secure,
+            host_only: cookie.host_only,
+            http_only: cookie.http_only,
+            same_site: SameSite::Unset,
+            source: CookieSource::Server,
+            created_ms: 0,
+            expires_ms: cookie.expires_ms,
+            persistent: cookie.expires_ms.is_some(),
+        }
+    }
+}
+
 /// Per-profile cookie store. Cloning copies the jar; profiles never share mutations.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(transparent)]

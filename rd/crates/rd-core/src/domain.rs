@@ -718,13 +718,48 @@ pub enum CaptchaKind {
     Oauth,
 }
 
+/// Transport-neutral cookie handed back with a captcha answer.
+///
+/// Carries the subset of `Set-Cookie` state needed to replay a clearance cookie
+/// into the requesting profile. A cookie with value `"deleted"` or key `"deleted"`
+/// is a deletion marker that clears matching cookies in the target jar.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CaptchaCookie {
+    /// Cookie name.
+    pub key: String,
+    /// Cookie value, or `"deleted"` for a deletion marker.
+    pub value: String,
+    /// Origin host the cookie was received from.
+    pub host: String,
+    /// Cookie domain, lowercase, no leading dot.
+    pub domain: String,
+    /// Cookie path.
+    pub path: String,
+    /// HTTPS-only flag.
+    pub secure: bool,
+    /// Host-only (no `Domain` attribute) vs domain matching.
+    pub host_only: bool,
+    /// Not exposed to scripts.
+    pub http_only: bool,
+    /// Absolute expiry in epoch ms; `None` means session cookie.
+    pub expires_ms: Option<i64>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum CaptchaAnswer {
     Text(String),
-    Point { x: u32, y: u32 },
+    Point {
+        x: u32,
+        y: u32,
+    },
     Points(Vec<(u32, u32)>),
     Token(String),
+    /// Token plus cookies scoped to the requesting profile (e.g. `cf_clearance`).
+    TokenWithCookies {
+        token: String,
+        cookies: Vec<CaptchaCookie>,
+    },
     OauthAccount(String),
 }
 
