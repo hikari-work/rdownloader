@@ -124,6 +124,8 @@ pub struct LinkGrabberConfig {
     pub save_enabled: bool,
     /// Hard recursion depth guard for decrypter/embedded recursion.
     pub max_crawl_depth: i32,
+    /// Auto-import remote container URLs (`.dlc`, `.ccf`, `.rsdf`, `.nzb`, `.sfdl`); default true.
+    pub auto_import_container: bool,
     /// Deep inspector limits.
     pub deep_limits: DeepLimits,
     /// Minimum save debounce delay in milliseconds (default 5000).
@@ -153,6 +155,7 @@ impl Default for LinkGrabberConfig {
             auto_start: false,
             save_enabled: true,
             max_crawl_depth: 16,
+            auto_import_container: true,
             deep_limits: DeepLimits::default(),
             save_min_delay_ms: 5000,
             save_max_delay_ms: 60_000,
@@ -225,6 +228,39 @@ impl LinkGrabberConfig {
             )
         }) {
             out.save_enabled = save;
+        }
+        if let Some(auto_import) = namespace_bool(
+            cfg,
+            "linkgrabber",
+            &[
+                "AutoImportContainerEnabled",
+                "autoImportContainer",
+                "auto_import_container",
+            ],
+        )
+        .or_else(|| {
+            namespace_bool(
+                cfg,
+                "linkcrawler",
+                &[
+                    "AutoImportContainerEnabled",
+                    "autoImportContainer",
+                    "auto_import_container",
+                ],
+            )
+        })
+        .or_else(|| {
+            namespace_bool(
+                cfg,
+                "linkcollector",
+                &[
+                    "AutoImportContainerEnabled",
+                    "autoImportContainer",
+                    "auto_import_container",
+                ],
+            )
+        }) {
+            out.auto_import_container = auto_import;
         }
         out
     }

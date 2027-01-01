@@ -5,6 +5,7 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use futures::StreamExt;
 use rd_core::{
     topics, ArchiveInfo, Availability, Clock, CrawledLink, EventBus, IdGen, JobId, LinkOrigin,
     PackageId, PluginId,
@@ -13,7 +14,7 @@ use rd_http::{BrowserProfile, HttpClient, RequestSpec};
 use rd_plugin_api::{
     ContainerInput, ContainerPlugin, CrawlContext, CryptedLink, DecrypterPlugin,
     DecrypterRetryReason, HostPlugin, MemoryPluginConfigStore, PluginConfigStore, PluginContext,
-    PluginEnvironment, PluginError, PluginErrorKind, PluginRegistry,
+    PluginEnvironment, PluginError, PluginErrorKind, PluginFeatures, PluginRegistry,
 };
 use rd_plugin_decl::RuleType;
 use serde_json::Value;
@@ -863,6 +864,206 @@ async fn handle_decrypter_failure(
     }
 }
 
+fn strip_directhttp_prefix(raw: &str) -> Option<&str> {
+    let trimmed = raw.trim();
+    let prefix = trimmed.get(..13)?;
+    prefix
+        .eq_ignore_ascii_case("directhttp://")
+        .then_some(trimmed[13..].trim())
+}
+
+fn normalize_directhttp_target(rest: &str) -> Option<String> {
+    let candidate = if rest
+        .get(..7)
+        .is_some_and(|p| p.eq_ignore_ascii_case("http://"))
+        || rest
+            .get(..8)
+            .is_some_and(|p| p.eq_ignore_ascii_case("https://"))
+    {
+        rest.to_string()
+    } else if rest.contains("://") {
+        return None;
+    } else {
+        format!("http://{rest}")
+    };
+    let url = Url::parse(&candidate).ok()?;
+    matches!(url.scheme(), "http" | "https").then(|| url.to_string())
+}
+
+fn remote_container_type(url: &Url) -> Option<&'static str> {
+    if !matches!(url.scheme(), "http" | "https") {
+        return None;
+    }
+    let path = url.path().to_ascii_lowercase();
+    let file = path.rsplit('/').next()?;
+    let (_, ext) = file.rsplit_once('.')?;
+    ["dlc", "ccf", "rsdf", "nzb", "sfdl"]
+        .into_iter()
+        .find(|known| *known == ext)
+}
+
+fn auto_import_enabled(shared: &CrawlShared) -> bool {
+    if !shared.config.auto_import_container {
+        return false;
+    }
+    for key in ["auto_import_container", "autoImportContainer"] {
+        if let Some(value) = shared
+            .plugin_config
+            .get(key)
+            .and_then(|value| value.as_bool())
+        {
+            return value;
+        }
+    }
+    true
+}
+
+fn remote_container_candidate(
+    shared: &CrawlShared,
+    url: &Url,
+    direct_rule: bool,
+    has_recursive: bool,
+    direct_requested: bool,
+) -> Option<&'static str> {
+    if !auto_import_enabled(shared) || direct_rule || has_recursive || direct_requested {
+        return None;
+    }
+    let kind = remote_container_type(url)?;
+    if let Some(plugin) = shared.registry.host_plugin_for(url) {
+        if plugin.id().as_str() != direct_http_id().as_str() {
+            return None;
+        }
+    }
+    Some(kind)
+}
+
+async fn try_remote_container_import(
+    shared: &CrawlShared,
+    spec: &JobSpec,
+    url: &Url,
+    kind: &str,
+    meta: &LinkMeta,
+) -> Option<Processed> {
+    if spec.cancel.is_cancelled() {
+        return Some(Processed::Cancelled);
+    }
+    let mut profile = BrowserProfile::new();
+    let request = RequestSpec::get(url.clone());
+    let response = tokio::select! {
+        biased;
+        _ = spec.cancel.cancelled() => return Some(Processed::Cancelled),
+        response = shared.http.request(&mut profile, request) => match response {
+            Ok(response) => response,
+            Err(_) => return None,
+        },
+    };
+    if !(200..300).contains(&response.status) {
+        return None;
+    }
+    let content_type = response
+        .header("content-type")
+        .unwrap_or("")
+        .split(';')
+        .next()
+        .unwrap_or("")
+        .trim()
+        .to_ascii_lowercase();
+    let disposition_match = response
+        .content_disposition_filename()
+        .is_some_and(|name| name.to_ascii_lowercase().contains(kind));
+    let text_type = content_type.contains("text");
+    let maybe_dlc = kind == "dlc" && text_type;
+    let content_length = response.content_length();
+    let body_signal =
+        content_length.unwrap_or(0) > 100 && (content_type.is_empty() || maybe_dlc || !text_type);
+    if !(disposition_match || body_signal) {
+        return None;
+    }
+    let limit = usize::try_from(MAX_LOCAL_CONTAINER_BYTES).unwrap_or(usize::MAX);
+    if content_length.is_some_and(|len| len > MAX_LOCAL_CONTAINER_BYTES) {
+        return Some(Processed::Failed(
+            "remote container exceeds size limit".to_string(),
+        ));
+    }
+    let mut stream = response.body.stream();
+    let mut bytes = Vec::new();
+    loop {
+        let next = tokio::select! {
+            biased;
+            _ = spec.cancel.cancelled() => return Some(Processed::Cancelled),
+            next = stream.next() => next,
+        };
+        match next {
+            None => break,
+            Some(Err(_)) => return None,
+            Some(Ok(chunk)) => {
+                if bytes.len().saturating_add(chunk.len()) > limit {
+                    return Some(Processed::Failed(
+                        "remote container exceeds size limit".to_string(),
+                    ));
+                }
+                bytes.extend_from_slice(&chunk);
+            }
+        }
+    }
+    if bytes.is_empty() {
+        return None;
+    }
+    let input = ContainerInput::new(bytes).with_path(format!("remote.{kind}"));
+    let input = if let Some(password) = meta
+        .password
+        .clone()
+        .or_else(|| spec.crawler_password.clone())
+    {
+        input.with_password(password)
+    } else {
+        input
+    };
+    let plugin = shared
+        .containers
+        .iter()
+        .find(|plugin| plugin.can_handle(&input))
+        .cloned()
+        .or_else(|| shared.registry.container_for(&input));
+    let plugin = plugin?;
+    let cx = crawl_context(
+        shared,
+        plugin.id().clone(),
+        spec.cancel.clone(),
+        Arc::new(|_links| {}),
+    );
+    let result = tokio::select! {
+        biased;
+        _ = spec.cancel.cancelled() => return Some(Processed::Cancelled),
+        result = plugin.decrypt(input, &cx) => result,
+    };
+    let raw_links = match result {
+        Ok(links) if !links.is_empty() => links,
+        _ => return None,
+    };
+    let children = raw_links
+        .into_iter()
+        .map(|raw| {
+            let mut child_meta = meta.clone();
+            child_meta.depth += 1;
+            if raw.name.is_some() {
+                child_meta.name_hint = raw.name;
+            }
+            if child_meta.url_origin.is_none() {
+                child_meta.url_origin = Some(url.to_string());
+            }
+            WorkItem {
+                url: raw.url,
+                meta: child_meta,
+                retry_attempt: 0,
+                embedded_checked: false,
+                fallback: None,
+            }
+        })
+        .collect();
+    Some(Processed::Children(children))
+}
+
 async fn process_item(
     shared: &CrawlShared,
     spec: &JobSpec,
@@ -902,9 +1103,30 @@ async fn process_item(
         );
         return finalize_link(shared, spec, link, None, false, &meta).await;
     }
-    let Ok(mut url) = Url::parse(&item.url) else {
+    let direct_requested = strip_directhttp_prefix(&item.url).is_some();
+    let normalized_item_url = if let Some(rest) = strip_directhttp_prefix(&item.url) {
+        match normalize_directhttp_target(rest) {
+            Some(target) => target,
+            None => {
+                return Processed::Unhandled(Box::new(raw_unhandled(
+                    shared,
+                    spec,
+                    &item.meta,
+                    &item.url,
+                    Some("invalid directhttp url".to_string()),
+                )));
+            }
+        }
+    } else {
+        item.url.clone()
+    };
+    let Ok(mut url) = Url::parse(&normalized_item_url) else {
         return Processed::Unhandled(Box::new(raw_unhandled(
-            shared, spec, &item.meta, &item.url, None,
+            shared,
+            spec,
+            &item.meta,
+            &normalized_item_url,
+            None,
         )));
     };
     let mut meta = item.meta.clone();
@@ -986,13 +1208,41 @@ async fn process_item(
         }
     }
 
+    if direct_requested {
+        recursive_match = None;
+    }
     if url.scheme() == "file" {
         return handle_file_input(shared, spec, url.as_str(), &meta).await;
     }
 
+    let remote_container_kind = remote_container_candidate(
+        shared,
+        &url,
+        direct_rule,
+        recursive_match.is_some(),
+        direct_requested,
+    );
+    let mut remote_container_checked = false;
+
     // Decrypter chain first; registry order puts GENERIC decrypters last.
-    let chain = shared.registry.decrypter_chain(&url);
+    // Remote container auto-import is the GENERIC container decrypter.
+    let chain = if direct_requested {
+        Vec::new()
+    } else {
+        shared.registry.decrypter_chain(&url)
+    };
     for plugin in chain {
+        if !remote_container_checked && plugin.features().contains(PluginFeatures::GENERIC) {
+            remote_container_checked = true;
+            if let Some(kind) = remote_container_kind {
+                if let Some(outcome) =
+                    try_remote_container_import(shared, spec, &url, kind, &meta).await
+                {
+                    return outcome;
+                }
+                break;
+            }
+        }
         if spec.cancel.is_cancelled() {
             return Processed::Cancelled;
         }
@@ -1122,6 +1372,15 @@ async fn process_item(
             }
         }
     }
+    if !remote_container_checked {
+        if let Some(kind) = remote_container_kind {
+            if let Some(outcome) =
+                try_remote_container_import(shared, spec, &url, kind, &meta).await
+            {
+                return outcome;
+            }
+        }
+    }
 
     // Virtual container/media links are final after decrypter matching.
     if matches!(url.scheme(), "nzb" | "magnet" | "jd") {
@@ -1136,9 +1395,19 @@ async fn process_item(
     }
 
     // Hoster matching.
-    if let Some(plugin) = shared.registry.host_plugin_for(&url) {
+    let host_plugin = if direct_requested {
+        shared.registry.host_plugin_by_id(&direct_http_id())
+    } else {
+        shared.registry.host_plugin_for(&url)
+    };
+    if let Some(plugin) = host_plugin {
         let is_direct = plugin.id().as_str() == direct_http_id().as_str();
-        if is_direct && !direct_rule && recursive_match.is_none() && !item.embedded_checked {
+        if is_direct
+            && !direct_requested
+            && !direct_rule
+            && recursive_match.is_none()
+            && !item.embedded_checked
+        {
             let embedded = crate::embedded::extract_embedded_urls(url.as_str());
             if !embedded.is_empty() {
                 let fallback = WorkItem {
@@ -1169,7 +1438,15 @@ async fn process_item(
             }
         }
         let allow_direct = if is_direct {
-            if direct_rule {
+            if direct_requested {
+                !matches!(
+                    shared.config.direct_http_permission,
+                    DirectHttpPermission::Forbidden
+                ) && (matches!(
+                    shared.config.direct_http_permission,
+                    DirectHttpPermission::Always
+                ) || direct_rule)
+            } else if direct_rule {
                 true
             } else if recursive_match.is_some() {
                 false
@@ -1184,6 +1461,7 @@ async fn process_item(
         };
         if allow_direct {
             let wants_deep = is_direct
+                && !direct_requested
                 && !direct_rule
                 && (spec.deep_analyse
                     || url.path().to_ascii_lowercase().ends_with(".m3u8")
