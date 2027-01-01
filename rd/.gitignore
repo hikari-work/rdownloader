@@ -10,7 +10,6 @@ state.db-shm
 !/rd/xtask
 !/rd/Cargo.toml
 !/rd/Cargo.lock
-!/rd/.github
 !/rd/scripts
 !/rd/tests
 !/rd/plugins

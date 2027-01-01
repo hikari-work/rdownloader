@@ -3,9 +3,9 @@ name: CI
 on:
   push:
     branches: [main]
-    paths: ["rd/**"]
+    paths: ["rd/**", ".github/workflows/**"]
   pull_request:
-    paths: ["rd/**"]
+    paths: ["rd/**", ".github/workflows/**"]
 
 jobs:
   check:
