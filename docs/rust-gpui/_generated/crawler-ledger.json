@@ -2,15 +2,15 @@
   "schema": 1,
   "totals": {
     "classes": 662,
-    "native": 21,
+    "native": 70,
     "declarative": 35,
     "wasm": 0,
-    "unsupported": 606,
-    "pending": 600,
+    "unsupported": 557,
+    "pending": 548,
     "by_tier": {
       "0": 10,
-      "1": 50,
-      "2": 19,
+      "1": 47,
+      "2": 22,
       "3": 581,
       "4": 2
     }
@@ -109,11 +109,10 @@
       "class": "jd.plugins.decrypter.AdshortCo",
       "plugin_id": "decrypter:AdshortCo",
       "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (AdshortCo extends family base MightyScriptAdLinkFly)",
+      "state": "native",
+      "reason": "native family overlay decrypter:AdshortCo; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests",
       "evidence": "jd/plugins/decrypter/AdshortCo.java:29; extends MightyScriptAdLinkFly",
-      "url_source": "generated",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.AdultdbIo",
@@ -219,11 +218,10 @@
       "class": "jd.plugins.decrypter.AmateurMasturbationsCom",
       "plugin_id": "decrypter:AmateurMasturbationsCom",
       "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (AmateurMasturbationsCom extends family base PornEmbedParser)",
+      "state": "native",
+      "reason": "native family overlay decrypter:AmateurMasturbationsCom; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests",
       "evidence": "jd/plugins/decrypter/AmateurMasturbationsCom.java:29; extends PornEmbedParser",
-      "url_source": "generated",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.AmazonCloudDecrypter",
@@ -269,11 +267,10 @@
       "class": "jd.plugins.decrypter.AnotepadComCrawler",
       "plugin_id": "decrypter:AnotepadComCrawler",
       "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (AnotepadComCrawler extends family base AbstractPastebinCrawler)",
+      "state": "native",
+      "reason": "native family overlay decrypter:AnotepadComCrawler; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests",
       "evidence": "jd/plugins/decrypter/AnotepadComCrawler.java:32; extends AbstractPastebinCrawler; br.getPage=true",
-      "url_source": "generated",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.AppFrameIo",
@@ -427,11 +424,10 @@
       "class": "jd.plugins.decrypter.BadJoJoComDecrypter",
       "plugin_id": "decrypter:BadJoJoComDecrypter",
       "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (BadJoJoComDecrypter extends family base PornEmbedParser)",
+      "state": "native",
+      "reason": "native family overlay decrypter:BadJoJoComDecrypter; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests",
       "evidence": "jd/plugins/decrypter/BadJoJoComDecrypter.java:33; extends PornEmbedParser; br.getPage=true",
-      "url_source": "generated",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.BandCampComDecrypter",
@@ -537,11 +533,10 @@
       "class": "jd.plugins.decrypter.Bestcash2020Com",
       "plugin_id": "decrypter:Bestcash2020Com",
       "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (Bestcash2020Com extends family base MightyScriptAdLinkFly)",
+      "state": "native",
+      "reason": "native family overlay decrypter:Bestcash2020Com; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests",
       "evidence": "jd/plugins/decrypter/Bestcash2020Com.java:26; extends MightyScriptAdLinkFly; br.getPage=true",
-      "url_source": "annotation",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "annotation"
     },
     {
       "class": "jd.plugins.decrypter.BilibiliComDecrypter",
@@ -606,11 +601,10 @@
       "class": "jd.plugins.decrypter.BoysfoodComCrawler",
       "plugin_id": "decrypter:BoysfoodComCrawler",
       "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (BoysfoodComCrawler extends family base PornEmbedParser)",
+      "state": "native",
+      "reason": "native family overlay decrypter:BoysfoodComCrawler; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests",
       "evidence": "jd/plugins/decrypter/BoysfoodComCrawler.java:33; extends PornEmbedParser; br.getPage=true",
-      "url_source": "generated",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.BrDeMediathekCrawler",
@@ -715,11 +709,10 @@
       "class": "jd.plugins.decrypter.CamVideosOrgCrawler",
       "plugin_id": "decrypter:CamVideosOrgCrawler",
       "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (CamVideosOrgCrawler extends family base PornEmbedParser)",
+      "state": "native",
+      "reason": "native family overlay decrypter:CamVideosOrgCrawler; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests",
       "evidence": "jd/plugins/decrypter/CamVideosOrgCrawler.java:26; extends PornEmbedParser",
-      "url_source": "annotation",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "annotation"
     },
     {
       "class": "jd.plugins.decrypter.CamhubCc",
@@ -735,11 +728,10 @@
       "class": "jd.plugins.decrypter.CaminspectorNet",
       "plugin_id": "decrypter:CaminspectorNet",
       "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (CaminspectorNet extends family base PornEmbedParser)",
+      "state": "native",
+      "reason": "native family overlay decrypter:CaminspectorNet; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests",
       "evidence": "jd/plugins/decrypter/CaminspectorNet.java:30; extends PornEmbedParser",
-      "url_source": "annotation",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "annotation"
     },
     {
       "class": "jd.plugins.decrypter.CamshowdownloadCom",
@@ -765,11 +757,10 @@
       "class": "jd.plugins.decrypter.CamwhoresTvCrawler",
       "plugin_id": "decrypter:CamwhoresTvCrawler",
       "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (CamwhoresTvCrawler extends family base PornEmbedParser)",
+      "state": "native",
+      "reason": "native family overlay decrypter:CamwhoresTvCrawler; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests",
       "evidence": "jd/plugins/decrypter/CamwhoresTvCrawler.java:35; extends PornEmbedParser",
-      "url_source": "generated",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.CdVsCom",
@@ -844,11 +835,10 @@
       "class": "jd.plugins.decrypter.ClicksflyCom",
       "plugin_id": "decrypter:ClicksflyCom",
       "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (ClicksflyCom extends family base MightyScriptAdLinkFly)",
+      "state": "native",
+      "reason": "native family overlay decrypter:ClicksflyCom; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests",
       "evidence": "jd/plugins/decrypter/ClicksflyCom.java:33; extends MightyScriptAdLinkFly; br.getPage=true",
-      "url_source": "generated",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.ClictuneCom",
@@ -983,11 +973,10 @@
       "class": "jd.plugins.decrypter.CrazypornXxxCrawler",
       "plugin_id": "decrypter:CrazypornXxxCrawler",
       "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (CrazypornXxxCrawler extends family base PornEmbedParser)",
+      "state": "native",
+      "reason": "native family overlay decrypter:CrazypornXxxCrawler; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests",
       "evidence": "jd/plugins/decrypter/CrazypornXxxCrawler.java:30; extends PornEmbedParser",
-      "url_source": "generated",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.CriptTo",
@@ -1123,11 +1112,10 @@
       "class": "jd.plugins.decrypter.DefinebabeComDecrypter",
       "plugin_id": "decrypter:DefinebabeComDecrypter",
       "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (DefinebabeComDecrypter extends family base PornEmbedParser)",
+      "state": "native",
+      "reason": "native family overlay decrypter:DefinebabeComDecrypter; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests",
       "evidence": "jd/plugins/decrypter/DefinebabeComDecrypter.java:31; extends PornEmbedParser",
-      "url_source": "generated",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.DegooCom",
@@ -1252,11 +1240,10 @@
       "class": "jd.plugins.decrypter.DonkPartyComCrawler",
       "plugin_id": "decrypter:DonkPartyComCrawler",
       "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (DonkPartyComCrawler extends family base PornEmbedParser)",
+      "state": "native",
+      "reason": "native family overlay decrypter:DonkPartyComCrawler; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests",
       "evidence": "jd/plugins/decrypter/DonkPartyComCrawler.java:26; extends PornEmbedParser",
-      "url_source": "annotation",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "annotation"
     },
     {
       "class": "jd.plugins.decrypter.DoodstreamComFolder",
@@ -1530,12 +1517,11 @@
     {
       "class": "jd.plugins.decrypter.EroVideoNet",
       "plugin_id": "decrypter:EroVideoNet",
-      "tier": 1,
+      "tier": 2,
       "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (EroVideoNet extends family base PornEmbedParser)",
+      "reason": "unsupported: legacy family subclass downloads evplayer.swf and derives an MD5 delimiter plus HLS quality selection; no SWF decompressor/JS engine in rd-plugins",
       "evidence": "jd/plugins/decrypter/EroVideoNet.java:38; extends PornEmbedParser; br.getPage=true",
-      "url_source": "annotation",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "annotation"
     },
     {
       "class": "jd.plugins.decrypter.EromeComCrawler",
@@ -1650,11 +1636,10 @@
       "class": "jd.plugins.decrypter.FapboxComCrawler",
       "plugin_id": "decrypter:FapboxComCrawler",
       "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (FapboxComCrawler extends family base PornEmbedParser)",
+      "state": "native",
+      "reason": "native family overlay decrypter:FapboxComCrawler; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests",
       "evidence": "jd/plugins/decrypter/FapboxComCrawler.java:29; extends PornEmbedParser",
-      "url_source": "generated",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.FcLc",
@@ -1990,11 +1975,10 @@
       "class": "jd.plugins.decrypter.FullpornerCom",
       "plugin_id": "decrypter:FullpornerCom",
       "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (FullpornerCom extends family base PornEmbedParser)",
+      "state": "native",
+      "reason": "native family overlay decrypter:FullpornerCom; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests",
       "evidence": "jd/plugins/decrypter/FullpornerCom.java:31; extends PornEmbedParser",
-      "url_source": "generated",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.FuraffinityNetCrawler",
@@ -2329,21 +2313,19 @@
       "class": "jd.plugins.decrypter.GoogleDriveCrawler",
       "plugin_id": "decrypter:GoogleDriveCrawler",
       "tier": 2,
-      "state": "unsupported",
-      "reason": "pending: slice-d hand port",
+      "state": "native",
+      "reason": "native built-in decrypter:GoogleDriveCrawler; public API v3/website folder flows with fixture tests; login-only paths map to NoAccount",
       "evidence": "jd/plugins/decrypter/GoogleDriveCrawler.java:49; extends PluginForDecrypt; dependencies=[\"GoogleDrive\"]; br.getPage=true",
-      "url_source": "generated",
-      "planned_slice": "slice-d"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.GoogleDriveDirectoryIndexCrawler",
       "plugin_id": "decrypter:GoogleDriveDirectoryIndexCrawler",
       "tier": 2,
-      "state": "unsupported",
-      "reason": "pending: slice-d hand port",
+      "state": "native",
+      "reason": "native built-in decrypter:GoogleDriveDirectoryIndexCrawler; native directory-index codec plus public folder flow with fixture tests",
       "evidence": "jd/plugins/decrypter/GoogleDriveDirectoryIndexCrawler.java:62; extends PluginForDecrypt; dependencies=[\"jd.plugins.hoster.GoogleDriveDirectoryIndex\"]; script=[\"ScriptEngine\"]",
-      "url_source": "generated",
-      "planned_slice": "slice-d"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.GooglePhotosCrawler",
@@ -2626,11 +2608,10 @@
       "class": "jd.plugins.decrypter.HqpornerCom",
       "plugin_id": "decrypter:HqpornerCom",
       "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (HqpornerCom extends family base PornEmbedParser)",
+      "state": "native",
+      "reason": "native family overlay decrypter:HqpornerCom; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests",
       "evidence": "jd/plugins/decrypter/HqpornerCom.java:32; extends PornEmbedParser; br.getPage=true",
-      "url_source": "annotation",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "annotation"
     },
     {
       "class": "jd.plugins.decrypter.HuabanComDecrypter",
@@ -3044,21 +3025,19 @@
       "class": "jd.plugins.decrypter.JustPasteIt",
       "plugin_id": "decrypter:JustPasteIt",
       "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (JustPasteIt extends family base AbstractPastebinCrawler)",
+      "state": "native",
+      "reason": "native family overlay decrypter:JustPasteIt; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests",
       "evidence": "jd/plugins/decrypter/JustPasteIt.java:53; extends AbstractPastebinCrawler; br.getPage=true",
-      "url_source": "generated",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.KamababaComCrawler",
       "plugin_id": "decrypter:KamababaComCrawler",
       "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (KamababaComCrawler extends family base PornEmbedParser)",
+      "state": "native",
+      "reason": "native family overlay decrypter:KamababaComCrawler; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests",
       "evidence": "jd/plugins/decrypter/KamababaComCrawler.java:30; extends PornEmbedParser",
-      "url_source": "generated",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.KatholischDe",
@@ -3074,11 +3053,10 @@
       "class": "jd.plugins.decrypter.Keep2ShareCcDecrypter",
       "plugin_id": "decrypter:Keep2ShareCcDecrypter",
       "tier": 2,
-      "state": "unsupported",
-      "reason": "pending: slice-d hand port",
+      "state": "native",
+      "reason": "native built-in decrypter:Keep2ShareCcDecrypter; single-file passthrough and v1/v2 folder API flows with fixture tests",
       "evidence": "jd/plugins/decrypter/Keep2ShareCcDecrypter.java:51; extends PluginForDecrypt; br.getPage=true",
-      "url_source": "generated",
-      "planned_slice": "slice-d"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.KeepLinksMe",
@@ -3259,11 +3237,10 @@
       "class": "jd.plugins.decrypter.LinkjustCom",
       "plugin_id": "decrypter:LinkjustCom",
       "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (LinkjustCom extends family base MightyScriptAdLinkFly)",
+      "state": "native",
+      "reason": "native family overlay decrypter:LinkjustCom; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests",
       "evidence": "jd/plugins/decrypter/LinkjustCom.java:23; extends MightyScriptAdLinkFly",
-      "url_source": "annotation",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "annotation"
     },
     {
       "class": "jd.plugins.decrypter.LiteapksComCrawler",
@@ -3309,21 +3286,19 @@
       "class": "jd.plugins.decrypter.LnkAcbIm",
       "plugin_id": "decrypter:LnkAcbIm",
       "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (LnkAcbIm extends family base AbstractPastebinCrawler)",
+      "state": "native",
+      "reason": "native family overlay decrypter:LnkAcbIm; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests",
       "evidence": "jd/plugins/decrypter/LnkAcbIm.java:30; extends AbstractPastebinCrawler; br.getPage=true",
-      "url_source": "generated",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.Loan2hostCom",
       "plugin_id": "decrypter:Loan2hostCom",
       "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (Loan2hostCom extends family base MightyScriptAdLinkFly)",
+      "state": "native",
+      "reason": "native family overlay decrypter:Loan2hostCom; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests",
       "evidence": "jd/plugins/decrypter/Loan2hostCom.java:27; extends MightyScriptAdLinkFly",
-      "url_source": "generated",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.LocknexCom",
@@ -3469,11 +3444,10 @@
       "class": "jd.plugins.decrypter.MediafireComFolder",
       "plugin_id": "decrypter:MediafireComFolder",
       "tier": 2,
-      "state": "unsupported",
-      "reason": "pending: slice-d hand port",
+      "state": "native",
+      "reason": "native built-in decrypter:MediafireComFolder; folder/get_info/get_content pagination and legacy sharekey parsing with fixture tests",
       "evidence": "jd/plugins/decrypter/MediafireComFolder.java:46; extends PluginForDecrypt; br.getPage=true",
-      "url_source": "generated",
-      "planned_slice": "slice-d"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.MegaDpUaFolder",
@@ -3489,21 +3463,19 @@
       "class": "jd.plugins.decrypter.MegaEncDecrypter",
       "plugin_id": "decrypter:MegaEncDecrypter",
       "tier": 2,
-      "state": "unsupported",
-      "reason": "pending: slice-d hand port; fixture: pattern 0: no valid URL sample could be generated from pattern",
+      "state": "native",
+      "reason": "native built-in decrypter:MegaEncDecrypter; AES-CBC mega://enc link decryption with crypto vectors; fixture: pattern 0: no valid URL sample could be generated from pattern",
       "evidence": "jd/plugins/decrypter/MegaEncDecrypter.java:22; extends PluginForDecrypt",
-      "url_source": "annotation",
-      "planned_slice": "slice-d"
+      "url_source": "annotation"
     },
     {
       "class": "jd.plugins.decrypter.MegaNzFolder",
       "plugin_id": "decrypter:MegaNzFolder",
       "tier": 2,
-      "state": "unsupported",
-      "reason": "pending: slice-d hand port",
+      "state": "native",
+      "reason": "native built-in decrypter:MegaNzFolder; AES node key/attribute chain with crypto vectors, folder API pagination and fixture tests",
       "evidence": "jd/plugins/decrypter/MegaNzFolder.java:66; extends PluginForDecrypt; dependencies=[\"MegaNz\"]",
-      "url_source": "generated",
-      "planned_slice": "slice-d"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.MetArtCrawler",
@@ -3547,11 +3519,10 @@
       "class": "jd.plugins.decrypter.MightyScriptAdLinkFlyDefault",
       "plugin_id": "decrypter:MightyScriptAdLinkFlyDefault",
       "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (MightyScriptAdLinkFlyDefault extends family base MightyScriptAdLinkFly)",
+      "state": "native",
+      "reason": "native family overlay decrypter:MightyScriptAdLinkFlyDefault; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests",
       "evidence": "jd/plugins/decrypter/MightyScriptAdLinkFlyDefault.java:28; extends MightyScriptAdLinkFly",
-      "url_source": "generated",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.MikSeriNet",
@@ -3986,11 +3957,10 @@
       "class": "jd.plugins.decrypter.OneFichierComFolder",
       "plugin_id": "decrypter:OneFichierComFolder",
       "tier": 2,
-      "state": "unsupported",
-      "reason": "pending: slice-d hand port",
+      "state": "native",
+      "reason": "native built-in decrypter:OneFichierComFolder; JSON/HTML folder parsing and password form with fixture tests",
       "evidence": "jd/plugins/decrypter/OneFichierComFolder.java:48; extends PluginForDecrypt; dependencies=[\"OneFichierCom\"]; br.getPage=true",
-      "url_source": "generated",
-      "planned_slice": "slice-d"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.OneInkCc",
@@ -4166,21 +4136,19 @@
       "class": "jd.plugins.decrypter.Paste2OrgCrawler",
       "plugin_id": "decrypter:Paste2OrgCrawler",
       "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (Paste2OrgCrawler extends family base AbstractPastebinCrawler)",
+      "state": "native",
+      "reason": "native family overlay decrypter:Paste2OrgCrawler; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests",
       "evidence": "jd/plugins/decrypter/Paste2OrgCrawler.java:31; extends AbstractPastebinCrawler; br.getPage=true",
-      "url_source": "generated",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.PastebinComCrawler",
       "plugin_id": "decrypter:PastebinComCrawler",
       "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (PastebinComCrawler extends family base AbstractPastebinCrawler)",
+      "state": "native",
+      "reason": "native family overlay decrypter:PastebinComCrawler; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests",
       "evidence": "jd/plugins/decrypter/PastebinComCrawler.java:36; extends AbstractPastebinCrawler; br.getPage=true",
-      "url_source": "generated",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.PastedCo",
@@ -4196,11 +4164,10 @@
       "class": "jd.plugins.decrypter.PastehillCom",
       "plugin_id": "decrypter:PastehillCom",
       "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (PastehillCom extends family base AbstractPastebinCrawler)",
+      "state": "native",
+      "reason": "native family overlay decrypter:PastehillCom; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests",
       "evidence": "jd/plugins/decrypter/PastehillCom.java:40; extends AbstractPastebinCrawler; br.getPage=true",
-      "url_source": "generated",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.PeerTubeCrawler",
@@ -4424,11 +4391,10 @@
       "class": "jd.plugins.decrypter.PornadoCo",
       "plugin_id": "decrypter:PornadoCo",
       "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (PornadoCo extends family base PornEmbedParser)",
+      "state": "native",
+      "reason": "native family overlay decrypter:PornadoCo; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests",
       "evidence": "jd/plugins/decrypter/PornadoCo.java:34; extends PornEmbedParser; br.getPage=true",
-      "url_source": "generated",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.PornboxComCrawler",
@@ -4464,11 +4430,10 @@
       "class": "jd.plugins.decrypter.PornozavrNetCrawler",
       "plugin_id": "decrypter:PornozavrNetCrawler",
       "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (PornozavrNetCrawler extends family base PornEmbedParser)",
+      "state": "native",
+      "reason": "native family overlay decrypter:PornozavrNetCrawler; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests",
       "evidence": "jd/plugins/decrypter/PornozavrNetCrawler.java:30; extends PornEmbedParser",
-      "url_source": "generated",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.PornpicsCom",
@@ -4504,11 +4469,10 @@
       "class": "jd.plugins.decrypter.PornzogCom",
       "plugin_id": "decrypter:PornzogCom",
       "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (PornzogCom extends family base PornEmbedParser)",
+      "state": "native",
+      "reason": "native family overlay decrypter:PornzogCom; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests",
       "evidence": "jd/plugins/decrypter/PornzogCom.java:27; extends PornEmbedParser",
-      "url_source": "generated",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.PostimagesOrgGallery",
@@ -4544,11 +4508,10 @@
       "class": "jd.plugins.decrypter.PrivateRecordsCom",
       "plugin_id": "decrypter:PrivateRecordsCom",
       "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (PrivateRecordsCom extends family base PornEmbedParser)",
+      "state": "native",
+      "reason": "native family overlay decrypter:PrivateRecordsCom; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests",
       "evidence": "jd/plugins/decrypter/PrivateRecordsCom.java:30; extends PornEmbedParser",
-      "url_source": "generated",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.PrlPstCm",
@@ -4693,11 +4656,10 @@
       "class": "jd.plugins.decrypter.RashaPornoCom",
       "plugin_id": "decrypter:RashaPornoCom",
       "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (RashaPornoCom extends family base PornEmbedParser)",
+      "state": "native",
+      "reason": "native family overlay decrypter:RashaPornoCom; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests",
       "evidence": "jd/plugins/decrypter/RashaPornoCom.java:27; extends PornEmbedParser",
-      "url_source": "generated",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.ReadAllComics",
@@ -5048,12 +5010,11 @@
     {
       "class": "jd.plugins.decrypter.SexComCrawler",
       "plugin_id": "decrypter:SexComCrawler",
-      "tier": 1,
+      "tier": 2,
       "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (SexComCrawler extends family base PornEmbedParser)",
+      "reason": "unsupported: legacy family subclass implements user-profile pagination, shorts.sex.com JSON API, pin/gif extraction and direct-http headers beyond config/hook seam",
       "evidence": "jd/plugins/decrypter/SexComCrawler.java:46; extends PornEmbedParser; br.getPage=true",
-      "url_source": "generated",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.SexComShortsCrawler",
@@ -5118,31 +5079,28 @@
       "class": "jd.plugins.decrypter.ShortEs",
       "plugin_id": "decrypter:ShortEs",
       "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (ShortEs extends family base MightyScriptAdLinkFly)",
+      "state": "native",
+      "reason": "native family overlay decrypter:ShortEs; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests",
       "evidence": "jd/plugins/decrypter/ShortEs.java:27; extends MightyScriptAdLinkFly",
-      "url_source": "annotation",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "annotation"
     },
     {
       "class": "jd.plugins.decrypter.ShortJamboInk",
       "plugin_id": "decrypter:ShortJamboInk",
       "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (ShortJamboInk extends family base MightyScriptAdLinkFly)",
+      "state": "native",
+      "reason": "native family overlay decrypter:ShortJamboInk; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests",
       "evidence": "jd/plugins/decrypter/ShortJamboInk.java:24; extends MightyScriptAdLinkFly",
-      "url_source": "generated",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.ShortpayOrg",
       "plugin_id": "decrypter:ShortpayOrg",
       "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (ShortpayOrg extends family base MightyScriptAdLinkFly)",
+      "state": "native",
+      "reason": "native family overlay decrypter:ShortpayOrg; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests",
       "evidence": "jd/plugins/decrypter/ShortpayOrg.java:24; extends MightyScriptAdLinkFly",
-      "url_source": "generated",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.ShortxlinksCom",
@@ -5178,21 +5136,19 @@
       "class": "jd.plugins.decrypter.ShrinkeMe",
       "plugin_id": "decrypter:ShrinkeMe",
       "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (ShrinkeMe extends family base MightyScriptAdLinkFly)",
+      "state": "native",
+      "reason": "native family overlay decrypter:ShrinkeMe; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests",
       "evidence": "jd/plugins/decrypter/ShrinkeMe.java:30; extends MightyScriptAdLinkFly",
-      "url_source": "generated",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.ShrtflyVip",
       "plugin_id": "decrypter:ShrtflyVip",
       "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (ShrtflyVip extends family base MightyScriptAdLinkFly)",
+      "state": "native",
+      "reason": "native family overlay decrypter:ShrtflyVip; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests",
       "evidence": "jd/plugins/decrypter/ShrtflyVip.java:38; extends MightyScriptAdLinkFly",
-      "url_source": "generated",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.SimFileShareNetFolder",
@@ -5425,11 +5381,10 @@
       "class": "jd.plugins.decrypter.StileProjectComDecrypter",
       "plugin_id": "decrypter:StileProjectComDecrypter",
       "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (StileProjectComDecrypter extends family base PornEmbedParser)",
+      "state": "native",
+      "reason": "native family overlay decrypter:StileProjectComDecrypter; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests",
       "evidence": "jd/plugins/decrypter/StileProjectComDecrypter.java:30; extends PornEmbedParser",
-      "url_source": "generated",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.StreamMdh",
@@ -5613,11 +5568,10 @@
       "class": "jd.plugins.decrypter.TextupFr",
       "plugin_id": "decrypter:TextupFr",
       "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (TextupFr extends family base AbstractPastebinCrawler)",
+      "state": "native",
+      "reason": "native family overlay decrypter:TextupFr; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests",
       "evidence": "jd/plugins/decrypter/TextupFr.java:30; extends AbstractPastebinCrawler; br.getPage=true",
-      "url_source": "generated",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.ThinfiCom",
@@ -5895,12 +5849,11 @@
     {
       "class": "jd.plugins.decrypter.UboachanNet",
       "plugin_id": "decrypter:UboachanNet",
-      "tier": 1,
+      "tier": 2,
       "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (UboachanNet extends family base AbstractChan)",
+      "reason": "unsupported: extends AbstractChan, which has no ported engine in rd-plugins",
       "evidence": "jd/plugins/decrypter/UboachanNet.java:6; extends AbstractChan",
-      "url_source": "annotation",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "annotation"
     },
     {
       "class": "jd.plugins.decrypter.UdemyComDecrypter",
@@ -5926,11 +5879,10 @@
       "class": "jd.plugins.decrypter.UiiIo",
       "plugin_id": "decrypter:UiiIo",
       "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (UiiIo extends family base MightyScriptAdLinkFly)",
+      "state": "native",
+      "reason": "native family overlay decrypter:UiiIo; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests",
       "evidence": "jd/plugins/decrypter/UiiIo.java:30; extends MightyScriptAdLinkFly",
-      "url_source": "generated",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.UlozToFolder",
@@ -5946,21 +5898,19 @@
       "class": "jd.plugins.decrypter.UnknownPornScript1Crawler",
       "plugin_id": "decrypter:UnknownPornScript1Crawler",
       "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (UnknownPornScript1Crawler extends family base PornEmbedParser)",
+      "state": "native",
+      "reason": "native family overlay decrypter:UnknownPornScript1Crawler; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests",
       "evidence": "jd/plugins/decrypter/UnknownPornScript1Crawler.java:30; extends PornEmbedParser",
-      "url_source": "generated",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.UnknownPornScript8Crawler",
       "plugin_id": "decrypter:UnknownPornScript8Crawler",
       "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (UnknownPornScript8Crawler extends family base PornEmbedParser)",
+      "state": "native",
+      "reason": "native family overlay decrypter:UnknownPornScript8Crawler; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests",
       "evidence": "jd/plugins/decrypter/UnknownPornScript8Crawler.java:29; extends PornEmbedParser",
-      "url_source": "generated",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.UpfilesIoFolder",
@@ -6301,11 +6251,10 @@
       "class": "jd.plugins.decrypter.WildPornstarsComCrawler",
       "plugin_id": "decrypter:WildPornstarsComCrawler",
       "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (WildPornstarsComCrawler extends family base PornEmbedParser)",
+      "state": "native",
+      "reason": "native family overlay decrypter:WildPornstarsComCrawler; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests",
       "evidence": "jd/plugins/decrypter/WildPornstarsComCrawler.java:29; extends PornEmbedParser",
-      "url_source": "generated",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.WorkuploadComFolder",
@@ -6450,11 +6399,10 @@
       "class": "jd.plugins.decrypter.XxxBunkerCom",
       "plugin_id": "decrypter:XxxBunkerCom",
       "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (XxxBunkerCom extends family base PornEmbedParser)",
+      "state": "native",
+      "reason": "native family overlay decrypter:XxxBunkerCom; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests",
       "evidence": "jd/plugins/decrypter/XxxBunkerCom.java:29; extends PornEmbedParser",
-      "url_source": "generated",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.YandeRe",

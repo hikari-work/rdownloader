@@ -17,7 +17,7 @@ use rd_plugin_api::{
     PluginManifest,
 };
 use regex::Regex;
-use serde_json::{json, Map, Value};
+use serde_json::{Map, Value};
 
 use super::{
     body_text, check_cancel, decrypter_error, decrypter_manifest, fetch, next_link,
@@ -939,6 +939,7 @@ mod tests {
     use rd_http::Method;
     use rd_plugin_api::testkit::{assert_manifest_valid, CrawlHarness, FixtureResponse};
     use rd_plugin_api::PluginErrorKind;
+    use serde_json::json;
 
     use super::*;
 

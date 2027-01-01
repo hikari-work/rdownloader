@@ -9,6 +9,9 @@ mod declarative_builtins;
 mod decrypter;
 pub mod direct_http;
 mod fallback;
+mod family_hooks;
+pub mod family_overlays;
+pub mod first_wave_cloud;
 mod html;
 mod http_util;
 pub mod inventory;
@@ -54,6 +57,8 @@ fn decrypter_plugins() -> Vec<(PluginManifest, Arc<dyn DecrypterPlugin>)> {
     plugins.extend(yeti_folder::builtin_decrypters());
     plugins.extend(safe_linking::builtin_decrypters());
     plugins.extend(media::builtin_decrypters());
+    plugins.extend(family_overlays::builtin_decrypters());
+    plugins.extend(first_wave_cloud::builtin_decrypters());
     plugins.extend(declarative_builtins::builtin_decrypters());
     plugins
 }
@@ -131,6 +136,16 @@ mod tests {
             "SoundCloudComDecrypter",
             "BilibiliComDecrypter",
             "TwitterComShorturls",
+            "MegaNzFolder",
+            "MegaEncDecrypter",
+            "GoogleDriveCrawler",
+            "GoogleDriveDirectoryIndexCrawler",
+            "OneFichierComFolder",
+            "Keep2ShareCcDecrypter",
+            "MediafireComFolder",
+            "BadJoJoComDecrypter",
+            "MightyScriptAdLinkFlyDefault",
+            "PastebinComCrawler",
         ] {
             assert!(registry.decrypter_by_id(&PluginId::decrypter(id)).is_some());
         }
