@@ -14,6 +14,7 @@ pub mod remote;
 pub mod settings;
 pub mod solver;
 pub mod stats;
+pub mod turnstile;
 
 #[cfg(test)]
 mod tests;
@@ -54,4 +55,12 @@ pub use solver::{
 pub use stats::{
     AttemptStats, CaptchaCounter, CaptchaCounters, CaptchaStatsStore, InMemoryCaptchaStatsStore,
     SolverStats, StatEvent, StatTarget,
+};
+pub use turnstile::{
+    classify_cloudflare_artifact, evaluate_turnstile_artifact, extract_cookie_handoff,
+    find_pow_program, parse_pow_program, parse_turnstile_response_token, parse_turnstile_widgets,
+    search_pow, solve_pow_program, CloudflareArtifact, CloudflareChallengeKind,
+    CloudflarePageClass, CookieHandoff, PowFieldRole, PowJob, PowSolution, TurnstileError,
+    TurnstileEvaluation, TurnstileSolution, TurnstileSolver, TurnstileWidget,
+    DEFAULT_MAX_POW_HASHES, DEFAULT_POW_RATE_PER_MS, TURNSTILE_SUPPORTED_KINDS,
 };

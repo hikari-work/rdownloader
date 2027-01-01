@@ -1673,3 +1673,213 @@ async fn challenge_handler_handle_maps_errors_and_publishes_events() {
         .unwrap_err();
     assert!(matches!(err, ChallengeError::NoSolver));
 }
+
+// ---- turnstile / managed challenge solver ----
+
+#[tokio::test]
+async fn turnstile_solver_only_accepts_turnstile_challenges() {
+    let solver = TurnstileSolver::new();
+    assert_eq!(solver.supported_kinds(), &[CaptchaKind::Turnstile]);
+    assert_eq!(solver.solver_type(), SolverType::JdLocal);
+    assert!(!solver.requires_human());
+    assert!(solver.is_local());
+    assert_eq!(solver.id().as_str(), "turnstile");
+
+    let mut image = challenge("example.com", CaptchaKind::Image);
+    image.site_url = Some("https://example.com/captcha".to_owned());
+    let err = solver.solve(&image, CancellationToken::new()).await;
+    assert!(matches!(err, Err(SolverError::Unsupported(_))));
+
+    let mut turnstile = challenge("example.com", CaptchaKind::Turnstile);
+    turnstile.site_url = Some("https://example.com/login".to_owned());
+    let err = solver
+        .solve_with_profile(
+            &turnstile,
+            &mut BrowserProfile::new(),
+            CancellationToken::new(),
+        )
+        .await;
+    assert_eq!(err, Err(TurnstileError::MissingHttp));
+}
+
+#[tokio::test]
+async fn turnstile_solver_returns_token_and_scopes_clearance_cookie() {
+    let transport = Arc::new(FixtureTransport::new());
+    let page = r#"<!doctype html><html><body>
+<div class="cf-turnstile" data-sitekey="0x4AAA" data-action="login"></div>
+<form><input type="hidden" name="cf-turnstile-response" value="turnstile-token-1"></form>
+</body></html>"#;
+    transport.expect(
+        rd_http::Method::Get,
+        "https://site.test/login",
+        FixtureResponse::ok()
+            .header("server", "cloudflare")
+            .set_cookie("cf_clearance=clear-abc; Path=/; Secure; HttpOnly")
+            .text(page),
+    );
+    let solver = TurnstileSolver::new().with_http(Arc::new(fixture_engine(&transport)));
+    let mut c = challenge("site.test", CaptchaKind::Turnstile);
+    c.site_url = Some("https://site.test/login".to_owned());
+    let mut profile_a = BrowserProfile::new();
+    let profile_b = BrowserProfile::new();
+    let solution = solver
+        .solve_with_profile(&c, &mut profile_a, CancellationToken::new())
+        .await
+        .unwrap();
+    assert_eq!(solution.token, "turnstile-token-1");
+    let clearance = solution.cookies.clearance().expect("clearance handed off");
+    assert_eq!(clearance.value, "clear-abc");
+    let url = url::Url::parse("https://site.test/download").unwrap();
+    let header = profile_a
+        .cookies
+        .header_for(&url, profile_a.now_ms())
+        .unwrap_or_default();
+    assert!(header.contains("cf_clearance=clear-abc"), "{header}");
+    assert!(profile_b.cookies.is_empty());
+    assert_eq!(transport.request_count(), 1);
+}
+
+#[tokio::test]
+async fn turnstile_solver_registers_with_controller_and_vetoes_other_kinds() {
+    let transport = Arc::new(FixtureTransport::new());
+    let page = r#"<div class="cf-turnstile" data-sitekey="0xKEY"></div>
+<input name="cf-turnstile-response" value="ctrl-token">"#;
+    transport.expect(
+        rd_http::Method::Get,
+        "https://site.test/challenge",
+        FixtureResponse::ok()
+            .set_cookie("cf_clearance=c1; Path=/")
+            .text(page),
+    );
+    let controller = test_controller(CaptchaSettings::default());
+    let solver = Arc::new(TurnstileSolver::new().with_http(Arc::new(fixture_engine(&transport))));
+    controller.register_solver(solver);
+    let mut c = challenge("site.test", CaptchaKind::Turnstile);
+    c.site_url = Some("https://site.test/challenge".to_owned());
+    let answer = controller
+        .handle(request(c, 5_000, false), CancellationToken::new())
+        .await
+        .unwrap();
+    assert_eq!(answer, CaptchaAnswer::Token("ctrl-token".to_owned()));
+
+    let mut c = challenge("site.test", CaptchaKind::Image);
+    c.site_url = Some("https://site.test/challenge".to_owned());
+    let err = controller
+        .handle(request(c, 5_000, false), CancellationToken::new())
+        .await
+        .unwrap_err();
+    match err {
+        CaptchaError::NoSolver { vetoed } => {
+            assert_eq!(vetoed.len(), 1);
+            assert_eq!(vetoed[0].0, CaptchaSolverId::new("turnstile"));
+            assert_eq!(vetoed[0].1, ChallengeVetoReason::UnsupportedBySolver);
+        }
+        other => panic!("unexpected error: {other:?}"),
+    }
+}
+
+#[tokio::test]
+async fn turnstile_solver_solves_bounded_pow_and_reports_javascript_limit() {
+    let transport = Arc::new(FixtureTransport::new());
+    let pow_program = r#"var _cfg={ _budget:100,_prefix:'a66dee48aa0fdbab|1796755567299|0|',_salt:'aayiAhPCbdoqQIgZTgQPExNEdJMIRoSJCJRyGhTAmdiLGuauAKuSDORZKEReCzbqKVcGoEFdxUxJbjrlKvabSYnqvocysEaOiWZJvadEGIliYpmzLwwRVEckqONHzHSX'};~function(){var r=performance[x]()+_cfg._budget;var T=0;var p="";var g=-1;var f=0;do{var B=_cfg._prefix+""+f++;var k=await O(B+_cfg._salt);var u=G(k);T++;if(u>g){p=B;g=u}}while(performance[x]()<r);postMessage({"_out":{"_best":p,"_count":T,"_bits":g}})}()"#;
+    let page = format!(
+        "<html><body>var _cf_chl_opt={{cType:'managed'}};<script>{pow_program}</script></body></html>"
+    );
+    transport.always(
+        rd_http::Method::Get,
+        "https://site.test/challenge",
+        FixtureResponse::new(403)
+            .header("cf-mitigated", "challenge")
+            .set_cookie("cf_clearance=pre; Path=/")
+            .text(&page),
+    );
+    let solver = TurnstileSolver::new()
+        .with_http(Arc::new(fixture_engine(&transport)))
+        .with_max_pow_hashes(8);
+    let mut c = challenge("site.test", CaptchaKind::Turnstile);
+    c.site_url = Some("https://site.test/challenge".to_owned());
+    let mut profile = BrowserProfile::new();
+    let err = solver
+        .solve_with_profile(&c, &mut profile, CancellationToken::new())
+        .await
+        .unwrap_err();
+    assert_eq!(
+        err,
+        TurnstileError::TokenIssuanceUnsupported {
+            flavor: CloudflareChallengeKind::Managed,
+            pow_solved: true,
+        }
+    );
+    let url = url::Url::parse("https://site.test/").unwrap();
+    let header = profile
+        .cookies
+        .header_for(&url, profile.now_ms())
+        .unwrap_or_default();
+    assert!(header.contains("cf_clearance=pre"), "{header}");
+    assert_eq!(transport.request_count(), 1);
+
+    let mapped = solver.solve(&c, CancellationToken::new()).await;
+    assert!(matches!(mapped, Err(SolverError::Unsupported(_))));
+    assert_eq!(transport.request_count(), 2);
+}
+
+#[tokio::test]
+async fn turnstile_solver_maps_blocked_unknown_and_transport_errors() {
+    let transport = Arc::new(FixtureTransport::new());
+    transport.always(
+        rd_http::Method::Get,
+        "https://site.test/blocked",
+        FixtureResponse::new(403)
+            .header("cf-mitigated", "block")
+            .text("<html>denied</html>"),
+    );
+    let solver = TurnstileSolver::new().with_http(Arc::new(fixture_engine(&transport)));
+    let mut c = challenge("site.test", CaptchaKind::Turnstile);
+    c.site_url = Some("https://site.test/blocked".to_owned());
+    let err = solver
+        .solve_with_profile(&c, &mut BrowserProfile::new(), CancellationToken::new())
+        .await
+        .unwrap_err();
+    assert_eq!(err, TurnstileError::Blocked);
+    assert_eq!(
+        solver.solve(&c, CancellationToken::new()).await,
+        Err(SolverError::Unsolvable)
+    );
+
+    let transport = Arc::new(FixtureTransport::new());
+    transport.expect(
+        rd_http::Method::Get,
+        "https://site.test/plain",
+        FixtureResponse::ok().text("<html>hello</html>"),
+    );
+    let solver = TurnstileSolver::new().with_http(Arc::new(fixture_engine(&transport)));
+    let mut c = challenge("site.test", CaptchaKind::Turnstile);
+    c.site_url = Some("https://site.test/plain".to_owned());
+    let err = solver
+        .solve_with_profile(&c, &mut BrowserProfile::new(), CancellationToken::new())
+        .await
+        .unwrap_err();
+    assert!(matches!(err, TurnstileError::UnsupportedChallenge(_)));
+
+    let transport = Arc::new(FixtureTransport::new());
+    let solver = TurnstileSolver::new().with_http(Arc::new(fixture_engine(&transport)));
+    let cancel = CancellationToken::new();
+    cancel.cancel();
+    let err = solver
+        .solve_with_profile(&c, &mut BrowserProfile::new(), cancel)
+        .await
+        .unwrap_err();
+    assert_eq!(err, TurnstileError::Cancelled);
+    assert_eq!(transport.request_count(), 0);
+
+    let solver = TurnstileSolver::new().with_http(Arc::new(TimeoutHttp));
+    let err = solver
+        .solve_with_profile(&c, &mut BrowserProfile::new(), CancellationToken::new())
+        .await
+        .unwrap_err();
+    assert_eq!(err, TurnstileError::Timeout);
+    assert_eq!(
+        solver.solve(&c, CancellationToken::new()).await,
+        Err(SolverError::Timeout)
+    );
+}

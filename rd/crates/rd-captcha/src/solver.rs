@@ -162,6 +162,9 @@ pub enum SolverError {
     /// Solver failed (HTTP/API error).
     #[error("solver failed: {0}")]
     Failed(String),
+    /// Solver does not support this challenge or cannot finish it without unsupported steps.
+    #[error("unsupported challenge: {0}")]
+    Unsupported(String),
 }
 
 /// A captcha solver service. Object-safe.

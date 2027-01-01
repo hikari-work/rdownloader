@@ -788,6 +788,7 @@ impl ChallengeController {
                                     }
                                 }
                                 Err(SolverError::Unsolvable)
+                                | Err(SolverError::Unsupported(_))
                                 | Err(SolverError::Unavailable(_))
                                 | Err(SolverError::Failed(_)) => {
                                     self.record_solver(link_id, &sid, CaptchaCounter::Failed, Some(elapsed));
