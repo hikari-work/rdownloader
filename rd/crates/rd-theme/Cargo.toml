@@ -1,0 +1,13 @@
+[package]
+name = "rd-theme"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+thiserror = { workspace = true }
+resvg = { workspace = true, optional = true }
+
+[features]
+default = []
+raster = ["dep:resvg"]

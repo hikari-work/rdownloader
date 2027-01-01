@@ -1,0 +1,24 @@
+[package]
+name = "rd-api"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rd-core = { workspace = true }
+rd-security = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+axum = { workspace = true }
+async-trait = { workspace = true }
+hex = { workspace = true }
+sha2 = { workspace = true }
+aes = { workspace = true }
+cbc = { workspace = true }
+base64 = { workspace = true }
+hmac = { workspace = true }
+rand = { workspace = true }
+subtle = { workspace = true }
+zeroize = { workspace = true }
