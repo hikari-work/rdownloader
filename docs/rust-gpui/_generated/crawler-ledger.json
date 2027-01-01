@@ -3,10 +3,10 @@
   "totals": {
     "classes": 662,
     "native": 12,
-    "declarative": 0,
+    "declarative": 18,
     "wasm": 0,
-    "unsupported": 650,
-    "pending": 648,
+    "unsupported": 632,
+    "pending": 630,
     "by_tier": {
       "0": 10,
       "1": 48,
@@ -309,11 +309,10 @@
       "class": "jd.plugins.decrypter.ArdMediathekRedirector",
       "plugin_id": "decrypter:ArdMediathekRedirector",
       "tier": 3,
-      "state": "unsupported",
-      "reason": "pending: slice-c long-tail declarative/wasm",
+      "state": "declarative",
+      "reason": "embedded declarative built-in decrypter:ArdMediathekRedirector; generated manifest/program from legacy source with matcher + fixture handler tests",
       "evidence": "jd/plugins/decrypter/ArdMediathekRedirector.java:29; extends PluginForDecrypt; br.getPage=true",
-      "url_source": "annotation",
-      "planned_slice": "slice-c"
+      "url_source": "annotation"
     },
     {
       "class": "jd.plugins.decrypter.ArdaudiothekDe",
@@ -838,11 +837,10 @@
       "class": "jd.plugins.decrypter.ClickaCc",
       "plugin_id": "decrypter:ClickaCc",
       "tier": 3,
-      "state": "unsupported",
-      "reason": "pending: slice-c long-tail declarative/wasm",
+      "state": "declarative",
+      "reason": "embedded declarative built-in decrypter:ClickaCc; generated manifest/program from legacy source with matcher + fixture handler tests",
       "evidence": "jd/plugins/decrypter/ClickaCc.java:31; extends PluginForDecrypt; br.getPage=true",
-      "url_source": "generated",
-      "planned_slice": "slice-c"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.ClicksflyCom",
@@ -1178,11 +1176,10 @@
       "class": "jd.plugins.decrypter.DeviantartShortlinks",
       "plugin_id": "decrypter:DeviantartShortlinks",
       "tier": 3,
-      "state": "unsupported",
-      "reason": "pending: slice-c long-tail declarative/wasm",
+      "state": "declarative",
+      "reason": "embedded declarative built-in decrypter:DeviantartShortlinks; generated manifest/program from legacy source with matcher + fixture handler tests",
       "evidence": "jd/plugins/decrypter/DeviantartShortlinks.java:30; extends PluginForDecrypt; br.getPage=true",
-      "url_source": "generated",
-      "planned_slice": "slice-c"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.DevideosrcCo",
@@ -1398,11 +1395,10 @@
       "class": "jd.plugins.decrypter.DwnldNet",
       "plugin_id": "decrypter:DwnldNet",
       "tier": 3,
-      "state": "unsupported",
-      "reason": "pending: slice-c long-tail declarative/wasm",
+      "state": "declarative",
+      "reason": "embedded declarative built-in decrypter:DwnldNet; generated manifest/program from legacy source with matcher + fixture handler tests",
       "evidence": "jd/plugins/decrypter/DwnldNet.java:31; extends PluginForDecrypt; br.getPage=true",
-      "url_source": "generated",
-      "planned_slice": "slice-c"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.EHentaiOrgCrawler",
@@ -1628,11 +1624,10 @@
       "class": "jd.plugins.decrypter.FacebookVideoShortURLs",
       "plugin_id": "decrypter:FacebookVideoShortURLs",
       "tier": 3,
-      "state": "unsupported",
-      "reason": "pending: slice-c long-tail declarative/wasm",
+      "state": "declarative",
+      "reason": "embedded declarative built-in decrypter:FacebookVideoShortURLs; generated manifest/program from legacy source with matcher + fixture handler tests",
       "evidence": "jd/plugins/decrypter/FacebookVideoShortURLs.java:29; extends PluginForDecrypt; br.getPage=true",
-      "url_source": "annotation",
-      "planned_slice": "slice-c"
+      "url_source": "annotation"
     },
     {
       "class": "jd.plugins.decrypter.FakkuNet",
@@ -2260,11 +2255,10 @@
       "class": "jd.plugins.decrypter.GigafileNuShorturlCrawler",
       "plugin_id": "decrypter:GigafileNuShorturlCrawler",
       "tier": 3,
-      "state": "unsupported",
-      "reason": "pending: slice-c long-tail declarative/wasm",
+      "state": "declarative",
+      "reason": "embedded declarative built-in decrypter:GigafileNuShorturlCrawler; generated manifest/program from legacy source with matcher + fixture handler tests",
       "evidence": "jd/plugins/decrypter/GigafileNuShorturlCrawler.java:29; extends PluginForDecrypt; br.getPage=true",
-      "url_source": "annotation",
-      "planned_slice": "slice-c"
+      "url_source": "annotation"
     },
     {
       "class": "jd.plugins.decrypter.GigapetaComFolder",
@@ -2370,21 +2364,19 @@
       "class": "jd.plugins.decrypter.GoogleShortURL",
       "plugin_id": "decrypter:GoogleShortURL",
       "tier": 3,
-      "state": "unsupported",
-      "reason": "pending: slice-c long-tail declarative/wasm",
+      "state": "declarative",
+      "reason": "embedded declarative built-in decrypter:GoogleShortURL; generated manifest/program from legacy source with matcher + fixture handler tests",
       "evidence": "jd/plugins/decrypter/GoogleShortURL.java:30; extends PluginForDecrypt; br.getPage=true",
-      "url_source": "generated",
-      "planned_slice": "slice-c"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.GoogleShortURL2",
       "plugin_id": "decrypter:GoogleShortURL2",
       "tier": 3,
-      "state": "unsupported",
-      "reason": "pending: slice-c long-tail declarative/wasm",
+      "state": "declarative",
+      "reason": "embedded declarative built-in decrypter:GoogleShortURL2; generated manifest/program from legacy source with matcher + fixture handler tests",
       "evidence": "jd/plugins/decrypter/GoogleShortURL2.java:30; extends PluginForDecrypt; br.getPage=true",
-      "url_source": "generated",
-      "planned_slice": "slice-c"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.GronkhTv",
@@ -3548,11 +3540,10 @@
       "class": "jd.plugins.decrypter.MicrosoftComShorturlCrawler",
       "plugin_id": "decrypter:MicrosoftComShorturlCrawler",
       "tier": 3,
-      "state": "unsupported",
-      "reason": "pending: slice-c long-tail declarative/wasm",
+      "state": "declarative",
+      "reason": "embedded declarative built-in decrypter:MicrosoftComShorturlCrawler; generated manifest/program from legacy source with matcher + fixture handler tests",
       "evidence": "jd/plugins/decrypter/MicrosoftComShorturlCrawler.java:31; extends PluginForDecrypt; br.getPage=true",
-      "url_source": "generated",
-      "planned_slice": "slice-c"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.MightyScriptAdLinkFly",
@@ -3877,11 +3868,10 @@
       "class": "jd.plugins.decrypter.NfileCc",
       "plugin_id": "decrypter:NfileCc",
       "tier": 3,
-      "state": "unsupported",
-      "reason": "pending: slice-c long-tail declarative/wasm",
+      "state": "declarative",
+      "reason": "embedded declarative built-in decrypter:NfileCc; generated manifest/program from legacy source with matcher + fixture handler tests",
       "evidence": "jd/plugins/decrypter/NfileCc.java:30; extends PluginForDecrypt; br.getPage=true",
-      "url_source": "generated",
-      "planned_slice": "slice-c"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.NhentaiNetCrawler",
@@ -4277,11 +4267,10 @@
       "class": "jd.plugins.decrypter.PinterestComShorturl",
       "plugin_id": "decrypter:PinterestComShorturl",
       "tier": 3,
-      "state": "unsupported",
-      "reason": "pending: slice-c long-tail declarative/wasm",
+      "state": "declarative",
+      "reason": "embedded declarative built-in decrypter:PinterestComShorturl; generated manifest/program from legacy source with matcher + fixture handler tests",
       "evidence": "jd/plugins/decrypter/PinterestComShorturl.java:30; extends PluginForDecrypt; br.getPage=true",
-      "url_source": "annotation",
-      "planned_slice": "slice-c"
+      "url_source": "annotation"
     },
     {
       "class": "jd.plugins.decrypter.PixabayComCrawler",
@@ -5446,11 +5435,10 @@
       "class": "jd.plugins.decrypter.StayonlinePro",
       "plugin_id": "decrypter:StayonlinePro",
       "tier": 3,
-      "state": "unsupported",
-      "reason": "pending: slice-c long-tail declarative/wasm",
+      "state": "declarative",
+      "reason": "embedded declarative built-in decrypter:StayonlinePro; generated manifest/program from legacy source with matcher + fixture handler tests",
       "evidence": "jd/plugins/decrypter/StayonlinePro.java:31; extends PluginForDecrypt",
-      "url_source": "annotation",
-      "planned_slice": "slice-c"
+      "url_source": "annotation"
     },
     {
       "class": "jd.plugins.decrypter.StileProjectComDecrypter",
@@ -5626,11 +5614,10 @@
       "class": "jd.plugins.decrypter.TeraboxUrlShortener",
       "plugin_id": "decrypter:TeraboxUrlShortener",
       "tier": 3,
-      "state": "unsupported",
-      "reason": "pending: slice-c long-tail declarative/wasm",
+      "state": "declarative",
+      "reason": "embedded declarative built-in decrypter:TeraboxUrlShortener; generated manifest/program from legacy source with matcher + fixture handler tests",
       "evidence": "jd/plugins/decrypter/TeraboxUrlShortener.java:32; extends PluginForDecrypt; br.getPage=true",
-      "url_source": "generated",
-      "planned_slice": "slice-c"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.TerabytezOrgHelper",
@@ -5736,11 +5723,10 @@
       "class": "jd.plugins.decrypter.TinyurlCom",
       "plugin_id": "decrypter:TinyurlCom",
       "tier": 3,
-      "state": "unsupported",
-      "reason": "pending: slice-c long-tail declarative/wasm",
+      "state": "declarative",
+      "reason": "embedded declarative built-in decrypter:TinyurlCom; generated manifest/program from legacy source with matcher + fixture handler tests",
       "evidence": "jd/plugins/decrypter/TinyurlCom.java:29; extends PluginForDecrypt; br.getPage=true",
-      "url_source": "annotation",
-      "planned_slice": "slice-c"
+      "url_source": "annotation"
     },
     {
       "class": "jd.plugins.decrypter.TistoryCom",
@@ -5756,11 +5742,10 @@
       "class": "jd.plugins.decrypter.TopDocumentaryFilmsCom",
       "plugin_id": "decrypter:TopDocumentaryFilmsCom",
       "tier": 3,
-      "state": "unsupported",
-      "reason": "pending: slice-c long-tail declarative/wasm",
+      "state": "declarative",
+      "reason": "embedded declarative built-in decrypter:TopDocumentaryFilmsCom; generated manifest/program from legacy source with matcher + fixture handler tests",
       "evidence": "jd/plugins/decrypter/TopDocumentaryFilmsCom.java:30; extends PluginForDecrypt; br.getPage=true",
-      "url_source": "annotation",
-      "planned_slice": "slice-c"
+      "url_source": "annotation"
     },
     {
       "class": "jd.plugins.decrypter.TopkySk",
@@ -5836,11 +5821,10 @@
       "class": "jd.plugins.decrypter.TumblrComShorturls",
       "plugin_id": "decrypter:TumblrComShorturls",
       "tier": 3,
-      "state": "unsupported",
-      "reason": "pending: slice-c long-tail declarative/wasm",
+      "state": "declarative",
+      "reason": "embedded declarative built-in decrypter:TumblrComShorturls; generated manifest/program from legacy source with matcher + fixture handler tests",
       "evidence": "jd/plugins/decrypter/TumblrComShorturls.java:27; extends PluginForDecrypt; br.getPage=true",
-      "url_source": "annotation",
-      "planned_slice": "slice-c"
+      "url_source": "annotation"
     },
     {
       "class": "jd.plugins.decrypter.TurboBitNetFolder",
@@ -6566,21 +6550,19 @@
       "class": "jd.plugins.decrypter.ZDFMediathekShorturlsKurzZdf",
       "plugin_id": "decrypter:ZDFMediathekShorturlsKurzZdf",
       "tier": 3,
-      "state": "unsupported",
-      "reason": "pending: slice-c long-tail declarative/wasm",
+      "state": "declarative",
+      "reason": "embedded declarative built-in decrypter:ZDFMediathekShorturlsKurzZdf; generated manifest/program from legacy source with matcher + fixture handler tests",
       "evidence": "jd/plugins/decrypter/ZDFMediathekShorturlsKurzZdf.java:30; extends PluginForDecrypt; br.getPage=true",
-      "url_source": "generated",
-      "planned_slice": "slice-c"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.ZDFMediathekShorturlsMaithinkx",
       "plugin_id": "decrypter:ZDFMediathekShorturlsMaithinkx",
       "tier": 3,
-      "state": "unsupported",
-      "reason": "pending: slice-c long-tail declarative/wasm",
+      "state": "declarative",
+      "reason": "embedded declarative built-in decrypter:ZDFMediathekShorturlsMaithinkx; generated manifest/program from legacy source with matcher + fixture handler tests",
       "evidence": "jd/plugins/decrypter/ZDFMediathekShorturlsMaithinkx.java:30; extends PluginForDecrypt; br.getPage=true",
-      "url_source": "generated",
-      "planned_slice": "slice-c"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.ZaycevNetCrawler",

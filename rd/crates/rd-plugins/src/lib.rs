@@ -5,6 +5,7 @@
 //! decrypters. All manifests validate; [`registry`] builds the immutable snapshot.
 
 pub mod adlinkfly;
+mod declarative_builtins;
 mod decrypter;
 pub mod direct_http;
 mod fallback;
@@ -51,6 +52,7 @@ fn decrypter_plugins() -> Vec<(PluginManifest, Arc<dyn DecrypterPlugin>)> {
     plugins.extend(xfs_folder::builtin_decrypters());
     plugins.extend(yeti_folder::builtin_decrypters());
     plugins.extend(safe_linking::builtin_decrypters());
+    plugins.extend(declarative_builtins::builtin_decrypters());
     plugins
 }
 
@@ -117,6 +119,9 @@ mod tests {
         assert!(registry
             .decrypter_by_id(&PluginId::decrypter("GenericRedirectors"))
             .is_some());
+        for id in ["TinyurlCom", "StayonlinePro", "TopDocumentaryFilmsCom"] {
+            assert!(registry.decrypter_by_id(&PluginId::decrypter(id)).is_some());
+        }
         for id in [
             "GenericXFileShareProFolder",
             "GenericYetiShareFolder",

@@ -137,6 +137,61 @@ const NATIVE_DECRYPTERS: &[(&str, &str)] = &[
     ),
 ];
 
+/// Decrypters implemented as embedded declarative built-ins in this tree.
+const DECLARATIVE_DECRYPTERS: &[(&str, &str)] = &[
+    ("jd.plugins.decrypter.TinyurlCom", "TinyurlCom"),
+    ("jd.plugins.decrypter.GoogleShortURL", "GoogleShortURL"),
+    ("jd.plugins.decrypter.GoogleShortURL2", "GoogleShortURL2"),
+    (
+        "jd.plugins.decrypter.TumblrComShorturls",
+        "TumblrComShorturls",
+    ),
+    (
+        "jd.plugins.decrypter.FacebookVideoShortURLs",
+        "FacebookVideoShortURLs",
+    ),
+    (
+        "jd.plugins.decrypter.ArdMediathekRedirector",
+        "ArdMediathekRedirector",
+    ),
+    (
+        "jd.plugins.decrypter.GigafileNuShorturlCrawler",
+        "GigafileNuShorturlCrawler",
+    ),
+    ("jd.plugins.decrypter.StayonlinePro", "StayonlinePro"),
+    (
+        "jd.plugins.decrypter.TopDocumentaryFilmsCom",
+        "TopDocumentaryFilmsCom",
+    ),
+    ("jd.plugins.decrypter.ClickaCc", "ClickaCc"),
+    ("jd.plugins.decrypter.DwnldNet", "DwnldNet"),
+    (
+        "jd.plugins.decrypter.MicrosoftComShorturlCrawler",
+        "MicrosoftComShorturlCrawler",
+    ),
+    (
+        "jd.plugins.decrypter.TeraboxUrlShortener",
+        "TeraboxUrlShortener",
+    ),
+    (
+        "jd.plugins.decrypter.ZDFMediathekShorturlsKurzZdf",
+        "ZDFMediathekShorturlsKurzZdf",
+    ),
+    (
+        "jd.plugins.decrypter.ZDFMediathekShorturlsMaithinkx",
+        "ZDFMediathekShorturlsMaithinkx",
+    ),
+    (
+        "jd.plugins.decrypter.PinterestComShorturl",
+        "PinterestComShorturl",
+    ),
+    (
+        "jd.plugins.decrypter.DeviantartShortlinks",
+        "DeviantartShortlinks",
+    ),
+    ("jd.plugins.decrypter.NfileCc", "NfileCc"),
+];
+
 /// Tier 0 generic/core decrypters.
 const TIER0: &[&str] = &[
     "GenericRedirectors",
@@ -265,6 +320,16 @@ fn classify(record: &PluginRecord, fixture_notes: &BTreeMap<String, String>) -> 
         };
         state = "native".to_string();
         reason = (*native_reason).to_string();
+        planned_slice = None;
+    } else if DECLARATIVE_DECRYPTERS
+        .iter()
+        .any(|(class, _)| *class == record.class)
+    {
+        tier = 3;
+        state = "declarative".to_string();
+        reason = format!(
+            "embedded declarative built-in decrypter:{simple}; generated manifest/program from legacy source with matcher + fixture handler tests"
+        );
         planned_slice = None;
     } else if record.class == "jd.plugins.decrypter.BrightcoveDecrypter" {
         tier = 4;
