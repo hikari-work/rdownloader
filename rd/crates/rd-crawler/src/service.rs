@@ -10,7 +10,7 @@ use rd_core::{
     PackagizerHook, Priority,
 };
 use rd_http::HttpClient;
-use rd_plugin_api::PluginRegistry;
+use rd_plugin_api::{PluginConfigStore, PluginRegistry};
 use rd_plugin_decl::LinkCrawlerRule as DeclCrawlerRule;
 use rd_store::{Store, StoreError};
 use serde_json::Value;
@@ -18,7 +18,7 @@ use tokio::sync::{mpsc, oneshot, watch};
 use tokio::task::JoinHandle;
 use tokio_util::sync::CancellationToken;
 
-use crate::config::LinkGrabberConfig;
+use crate::config::{CrawlDelayPolicy, LinkGrabberConfig};
 use crate::container::{DlcKeyProvider, NoDlcKeyProvider};
 use crate::dupe::normalize_url_key;
 use crate::error::CrawlerError;
@@ -114,6 +114,10 @@ pub struct LinkGrabberDeps {
     pub auto_action: Option<Arc<dyn AutoAction>>,
     /// Optional DLC key provider.
     pub dlc_key_provider: Option<Arc<dyn DlcKeyProvider>>,
+    /// Optional plugin config store (`ignore_retry_tasks` and per-plugin values).
+    pub plugin_config: Option<Arc<dyn PluginConfigStore>>,
+    /// Optional pacing policy for batch distribution and retry backoff.
+    pub delay_policy: Option<Arc<dyn CrawlDelayPolicy>>,
 }
 
 impl LinkGrabberDeps {
@@ -139,6 +143,8 @@ impl LinkGrabberDeps {
             link_filter: None,
             auto_action: None,
             dlc_key_provider: None,
+            plugin_config: None,
+            delay_policy: None,
         }
     }
 
@@ -417,6 +423,8 @@ impl LinkGrabberService {
             link_filter,
             auto_action,
             dlc_key_provider,
+            plugin_config,
+            delay_policy,
         } = deps;
 
         let evaluator: Arc<dyn RuleEvaluator> = match rule_evaluator {
@@ -453,6 +461,8 @@ impl LinkGrabberService {
             link_filter,
             packagizer,
             dlc_key_provider: Some(dlc_provider),
+            plugin_config,
+            delay_policy,
         }));
 
         let mut state = State::new(config.clone(), clock, ids);

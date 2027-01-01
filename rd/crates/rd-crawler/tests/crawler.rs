@@ -10,18 +10,20 @@ use rd_core::{
 };
 use rd_crawler::{
     clean_display_name, clean_package_name, derive_package_name_from_filename, extract_urls,
-    normalize_url_key, rule_from_core, strip_archive_suffix, CrawledLinkFlags, CrawledStore,
-    DeepClass, DeepInspector, DeepLimits, DeepOutcome, DirectHttpPermission, DlcContainer,
-    DlcKeyError, DlcKeyProvider, InternetShortcutContainer, JobStatus, LinkChecker,
-    LinkGrabberDeps, LinkGrabberHandle, LinkGrabberService, LinkGrabberSnapshot, MediaKind,
-    NzbContainer, SfdlContainer, ROUND_SIZE,
+    normalize_url_key, parse_retry_placeholder_url, rule_from_core, strip_archive_suffix,
+    CrawlDelayPolicy, CrawledLinkFlags, CrawledStore, DeepClass, DeepInspector, DeepLimits,
+    DeepOutcome, DirectHttpPermission, DlcContainer, DlcKeyError, DlcKeyProvider,
+    InternetShortcutContainer, JobStatus, LinkChecker, LinkGrabberDeps, LinkGrabberHandle,
+    LinkGrabberService, LinkGrabberSnapshot, MediaKind, NzbContainer, SfdlContainer, RETRY_HOST,
+    ROUND_SIZE,
 };
 use rd_http::testkit::{fixture_engine, FixtureResponse, FixtureTransport};
 use rd_http::{BrowserProfile, HttpClient, Method, Response, ResponseBody};
 use rd_plugin_api::{
-    ContainerInput, ContainerPlugin, CrawlContext, CryptedLink, DecrypterPlugin, DownloadableSpec,
-    EntryKind, HostPlugin, ManifestEntry, MemoryPluginConfigStore, PluginContext, PluginError,
-    PluginFeatures, PluginKind, PluginManifest, PluginRegistry, PluginRegistryBuilder,
+    ContainerInput, ContainerPlugin, CrawlContext, CryptedLink, DecrypterPlugin,
+    DecrypterRetryReason, DownloadableSpec, EntryKind, HostPlugin, ManifestEntry,
+    MemoryPluginConfigStore, PluginConfigStore, PluginContext, PluginError, PluginFeatures,
+    PluginKind, PluginManifest, PluginRegistry, PluginRegistryBuilder,
 };
 use rd_plugin_decl::{LinkCrawlerRule as DeclRule, RuleType};
 use rd_store::Store;
@@ -1558,4 +1560,748 @@ async fn deep_decrypt_rule_enforces_max_depth_as_filtered() {
             .count(),
         2
     );
+}
+
+// ---- retry, delay, deep, dupe, concurrency regressions ----
+
+struct RecordingDelay {
+    between: Arc<AtomicUsize>,
+    retries: Arc<AtomicUsize>,
+    retry_wait: Option<Arc<Notify>>,
+    retry_duration: Duration,
+}
+
+impl RecordingDelay {
+    fn zero() -> (Self, Arc<AtomicUsize>, Arc<AtomicUsize>) {
+        let between = Arc::new(AtomicUsize::new(0));
+        let retries = Arc::new(AtomicUsize::new(0));
+        (
+            Self {
+                between: between.clone(),
+                retries: retries.clone(),
+                retry_wait: None,
+                retry_duration: Duration::ZERO,
+            },
+            between,
+            retries,
+        )
+    }
+}
+
+impl CrawlDelayPolicy for RecordingDelay {
+    fn between_batches(&self, _plugin_id: &PluginId) -> Option<Duration> {
+        self.between.fetch_add(1, Ordering::SeqCst);
+        None
+    }
+
+    fn retry_delay(&self, _reason: DecrypterRetryReason, _attempt: u32) -> Duration {
+        self.retries.fetch_add(1, Ordering::SeqCst);
+        if let Some(notify) = &self.retry_wait {
+            notify.notify_one();
+        }
+        self.retry_duration
+    }
+}
+
+struct RetryDecrypter {
+    reason: DecrypterRetryReason,
+    calls: Arc<AtomicUsize>,
+}
+
+#[async_trait]
+impl DecrypterPlugin for RetryDecrypter {
+    fn id(&self) -> &PluginId {
+        static ID: std::sync::LazyLock<PluginId> =
+            std::sync::LazyLock::new(|| PluginId::decrypter("RetryFake"));
+        &ID
+    }
+    fn features(&self) -> PluginFeatures {
+        PluginFeatures::empty()
+    }
+    async fn decrypt(
+        &self,
+        _input: CryptedLink,
+        _cx: &mut CrawlContext,
+    ) -> Result<(), PluginError> {
+        self.calls.fetch_add(1, Ordering::SeqCst);
+        Err(PluginError::decrypter(self.reason, "retry reason message"))
+    }
+}
+
+#[tokio::test]
+async fn retry_placeholder_geo_preserves_metadata_without_retry_storm() {
+    let calls = Arc::new(AtomicUsize::new(0));
+    let decrypter: Arc<dyn DecrypterPlugin> = Arc::new(RetryDecrypter {
+        reason: DecrypterRetryReason::Geo,
+        calls: calls.clone(),
+    });
+    let registry = registry_with(Some(decrypter), None);
+    let (_transport, _events, mut deps) = base_env(registry);
+    let (delay, between, retries) = RecordingDelay::zero();
+    deps.delay_policy = Some(Arc::new(delay));
+    let (handle, _task) = LinkGrabberService::new(deps);
+    let mut j = job(1, "https://crypt.test/geo");
+    j.package_name = Some("RetryPkg".to_string());
+    j.destination_folder = Some("/tmp/retry".to_string());
+    j.custom_source_url = Some("https://source.test/page".to_string());
+    handle.add_job(j).await.expect("add");
+    let snapshot = wait_job_done(&handle, JobId(1)).await;
+    assert_eq!(calls.load(Ordering::SeqCst), 1);
+    assert_eq!(retries.load(Ordering::SeqCst), 0);
+    assert_eq!(between.load(Ordering::SeqCst), 0);
+    assert_eq!(snapshot.links.len(), 1);
+    let link = &snapshot.links[0];
+    assert_eq!(link.hoster, RETRY_HOST);
+    assert_eq!(link.plugin_id, PluginId::hoster(RETRY_HOST));
+    assert_eq!(
+        parse_retry_placeholder_url(&link.url),
+        Some((
+            DecrypterRetryReason::Geo,
+            "https://crypt.test/geo".to_string()
+        ))
+    );
+    assert_eq!(link.availability, Availability::Uncheckable);
+    assert_eq!(
+        link.properties.get("retryReason").and_then(Value::as_str),
+        Some("GEO")
+    );
+    assert_eq!(
+        link.properties
+            .get("retryOriginalUrl")
+            .and_then(Value::as_str),
+        Some("https://crypt.test/geo")
+    );
+    assert_eq!(
+        link.properties
+            .get("tempUnavailable")
+            .and_then(Value::as_bool),
+        Some(true)
+    );
+    assert_eq!(
+        link.properties
+            .get("destinationFolder")
+            .and_then(Value::as_str),
+        Some("/tmp/retry")
+    );
+    assert_eq!(link.url_origin.as_deref(), Some("https://source.test/page"));
+    assert_eq!(snapshot.packages[0].name, "RetryPkg");
+}
+
+#[tokio::test]
+async fn host_retry_is_bounded_then_emits_placeholder() {
+    let calls = Arc::new(AtomicUsize::new(0));
+    let decrypter: Arc<dyn DecrypterPlugin> = Arc::new(RetryDecrypter {
+        reason: DecrypterRetryReason::Host,
+        calls: calls.clone(),
+    });
+    let registry = registry_with(Some(decrypter), None);
+    let (_transport, _events, mut deps) = base_env(registry);
+    deps.config.retry_max_count = 2;
+    let (delay, _between, retries) = RecordingDelay::zero();
+    deps.delay_policy = Some(Arc::new(delay));
+    let (handle, _task) = LinkGrabberService::new(deps);
+    handle
+        .add_job(job(1, "https://crypt.test/host"))
+        .await
+        .expect("add");
+    let snapshot = wait_job_done(&handle, JobId(1)).await;
+    assert_eq!(calls.load(Ordering::SeqCst), 3);
+    assert_eq!(retries.load(Ordering::SeqCst), 2);
+    assert_eq!(snapshot.links.len(), 1);
+    let link = &snapshot.links[0];
+    assert_eq!(link.hoster, RETRY_HOST);
+    assert_eq!(
+        link.properties.get("retryReason").and_then(Value::as_str),
+        Some("HOST")
+    );
+    assert_eq!(
+        link.properties.get("retryCount").and_then(Value::as_u64),
+        Some(2)
+    );
+}
+
+#[tokio::test]
+async fn pending_retry_wait_is_cancelled_by_job_abort() {
+    let calls = Arc::new(AtomicUsize::new(0));
+    let decrypter: Arc<dyn DecrypterPlugin> = Arc::new(RetryDecrypter {
+        reason: DecrypterRetryReason::Host,
+        calls: calls.clone(),
+    });
+    let registry = registry_with(Some(decrypter), None);
+    let (_transport, _events, mut deps) = base_env(registry);
+    let retry_wait = Arc::new(Notify::new());
+    let policy = RecordingDelay {
+        between: Arc::new(AtomicUsize::new(0)),
+        retries: Arc::new(AtomicUsize::new(0)),
+        retry_wait: Some(retry_wait.clone()),
+        retry_duration: Duration::from_secs(60),
+    };
+    deps.delay_policy = Some(Arc::new(policy));
+    let (handle, _task) = LinkGrabberService::new(deps);
+    handle
+        .add_job(job(1, "https://crypt.test/cancel-retry"))
+        .await
+        .expect("add");
+    tokio::time::timeout(Duration::from_secs(2), retry_wait.notified())
+        .await
+        .expect("retry scheduled");
+    handle.abort_job(JobId(1)).await.expect("abort");
+    let snapshot = wait_snapshot(&handle, |s| {
+        s.jobs
+            .iter()
+            .any(|j| j.id == JobId(1) && j.status == JobStatus::Cancelled)
+    })
+    .await;
+    assert!(snapshot.links.is_empty());
+    assert!(snapshot.unhandled.is_empty());
+    tokio::time::sleep(Duration::from_millis(50)).await;
+    assert_eq!(calls.load(Ordering::SeqCst), 1);
+    let after = handle.query().await.expect("query");
+    assert!(after.links.is_empty());
+}
+
+#[tokio::test]
+async fn ignore_retry_tasks_suppresses_placeholder() {
+    let calls = Arc::new(AtomicUsize::new(0));
+    let decrypter: Arc<dyn DecrypterPlugin> = Arc::new(RetryDecrypter {
+        reason: DecrypterRetryReason::Captcha,
+        calls: calls.clone(),
+    });
+    let registry = registry_with(Some(decrypter), None);
+    let (_transport, _events, mut deps) = base_env(registry);
+    let store = MemoryPluginConfigStore::new();
+    store
+        .set("ignore_retry_tasks", serde_json::json!(["CAPTCHA"]))
+        .expect("set ignore config");
+    deps.plugin_config = Some(Arc::new(store));
+    let (handle, _task) = LinkGrabberService::new(deps);
+    handle
+        .add_job(job(1, "https://crypt.test/captcha"))
+        .await
+        .expect("add");
+    let snapshot = wait_job_done(&handle, JobId(1)).await;
+    assert_eq!(calls.load(Ordering::SeqCst), 1);
+    assert!(snapshot.links.is_empty());
+    assert!(snapshot.unhandled.is_empty());
+    assert_eq!(snapshot.jobs[0].filtered, 1);
+}
+
+#[tokio::test]
+async fn unsupported_drm_fails_with_explanation_and_no_retry() {
+    let calls = Arc::new(AtomicUsize::new(0));
+    let decrypter: Arc<dyn DecrypterPlugin> = Arc::new(RetryDecrypter {
+        reason: DecrypterRetryReason::UnsupportedDrm,
+        calls: calls.clone(),
+    });
+    let registry = registry_with(Some(decrypter), None);
+    let (_transport, _events, deps) = base_env(registry);
+    let (handle, _task) = LinkGrabberService::new(deps);
+    handle
+        .add_job(job(1, "https://crypt.test/drm"))
+        .await
+        .expect("add");
+    let snapshot = wait_job_done(&handle, JobId(1)).await;
+    assert_eq!(calls.load(Ordering::SeqCst), 1);
+    assert!(snapshot.links.is_empty());
+    assert_eq!(snapshot.unhandled.len(), 1);
+    assert_eq!(
+        snapshot.unhandled[0]
+            .properties
+            .get("error")
+            .and_then(Value::as_str),
+        Some("retry reason message")
+    );
+}
+
+struct BatchDecrypter {
+    batches: usize,
+}
+
+#[async_trait]
+impl DecrypterPlugin for BatchDecrypter {
+    fn id(&self) -> &PluginId {
+        static ID: std::sync::LazyLock<PluginId> =
+            std::sync::LazyLock::new(|| PluginId::decrypter("BatchFake"));
+        &ID
+    }
+    fn features(&self) -> PluginFeatures {
+        PluginFeatures::empty()
+    }
+    async fn decrypt(&self, _input: CryptedLink, cx: &mut CrawlContext) -> Result<(), PluginError> {
+        for index in 0..self.batches {
+            let link = CrawledLink::new(
+                LinkId(0),
+                format!("https://files.test/batch-{index}.bin"),
+                PluginId::hoster("files.test"),
+                0,
+            );
+            cx.distribute(vec![link]);
+        }
+        Ok(())
+    }
+}
+
+#[tokio::test]
+async fn distribution_delay_applies_only_between_batches() {
+    let decrypter: Arc<dyn DecrypterPlugin> = Arc::new(BatchDecrypter { batches: 2 });
+    let hoster: Arc<dyn HostPlugin> = Arc::new(FilesHoster);
+    let registry = registry_with(Some(decrypter), Some(hoster));
+    let (_transport, _events, mut deps) = base_env(registry);
+    let (delay, between, _retries) = RecordingDelay::zero();
+    deps.delay_policy = Some(Arc::new(delay));
+    let (handle, _task) = LinkGrabberService::new(deps);
+    handle
+        .add_job(job(1, "https://crypt.test/batches"))
+        .await
+        .expect("add");
+    let snapshot = wait_job_done(&handle, JobId(1)).await;
+    assert_eq!(snapshot.links.len(), 2);
+    assert_eq!(between.load(Ordering::SeqCst), 1);
+
+    let single: Arc<dyn DecrypterPlugin> = Arc::new(BatchDecrypter { batches: 1 });
+    let hoster: Arc<dyn HostPlugin> = Arc::new(FilesHoster);
+    let registry = registry_with(Some(single), Some(hoster));
+    let (_transport, _events, mut deps) = base_env(registry);
+    let (delay, between, _retries) = RecordingDelay::zero();
+    deps.delay_policy = Some(Arc::new(delay));
+    let (handle, _task) = LinkGrabberService::new(deps);
+    handle
+        .add_job(job(2, "https://crypt.test/single-batch"))
+        .await
+        .expect("add");
+    let snapshot = wait_job_done(&handle, JobId(2)).await;
+    assert_eq!(snapshot.links.len(), 1);
+    assert_eq!(between.load(Ordering::SeqCst), 0);
+}
+
+struct ConcurrentDecrypter {
+    active: Arc<AtomicUsize>,
+    max_active: Arc<AtomicUsize>,
+    started: Arc<tokio::sync::Semaphore>,
+    release: Arc<tokio::sync::Semaphore>,
+}
+
+#[async_trait]
+impl DecrypterPlugin for ConcurrentDecrypter {
+    fn id(&self) -> &PluginId {
+        static ID: std::sync::LazyLock<PluginId> =
+            std::sync::LazyLock::new(|| PluginId::decrypter("ConcurrentFake"));
+        &ID
+    }
+    fn features(&self) -> PluginFeatures {
+        PluginFeatures::empty()
+    }
+    async fn decrypt(&self, input: CryptedLink, cx: &mut CrawlContext) -> Result<(), PluginError> {
+        let active = self.active.fetch_add(1, Ordering::SeqCst) + 1;
+        self.max_active.fetch_max(active, Ordering::SeqCst);
+        self.started.add_permits(1);
+        let permit = self
+            .release
+            .acquire()
+            .await
+            .map_err(|_| PluginError::stopped())?;
+        permit.forget();
+        self.active.fetch_sub(1, Ordering::SeqCst);
+        let path = Url::parse(&input.url)
+            .map(|url| url.path().trim_start_matches('/').to_string())
+            .unwrap_or_else(|_| "file".to_string());
+        let link = CrawledLink::new(
+            LinkId(0),
+            format!("https://files.test/{path}.bin"),
+            PluginId::hoster("files.test"),
+            0,
+        );
+        cx.distribute(vec![link]);
+        Ok(())
+    }
+}
+
+fn registry_with_decrypter_manifest(
+    dec_manifest: PluginManifest,
+    decrypter: Arc<dyn DecrypterPlugin>,
+    hoster: Option<Arc<dyn HostPlugin>>,
+) -> PluginRegistry {
+    let mut builder = PluginRegistryBuilder::new()
+        .add_decrypter(dec_manifest, decrypter)
+        .expect("decrypter manifest");
+    if let Some(hoster) = hoster {
+        let host = hoster.id().name().to_string();
+        builder = builder
+            .add_host(
+                manifest(
+                    hoster.id().as_str(),
+                    PluginKind::Host,
+                    hoster.id().name(),
+                    vec![host],
+                    Vec::new(),
+                ),
+                hoster,
+            )
+            .expect("host manifest");
+    }
+    builder.build()
+}
+
+#[tokio::test]
+async fn manifest_delay_override_disables_batch_wait() {
+    let decrypter: Arc<dyn DecrypterPlugin> = Arc::new(BatchDecrypter { batches: 2 });
+    let id = decrypter.id().clone();
+    let mut dec_manifest = manifest(
+        id.as_str(),
+        PluginKind::Decrypter,
+        id.name(),
+        Vec::new(),
+        vec![r"^https://crypt\.test/.*".to_string()],
+    );
+    dec_manifest
+        .extra
+        .insert("distribute_delay_min_ms".to_string(), serde_json::json!(0));
+    dec_manifest
+        .extra
+        .insert("distribute_delay_max_ms".to_string(), serde_json::json!(0));
+    let hoster: Arc<dyn HostPlugin> = Arc::new(FilesHoster);
+    let registry = registry_with_decrypter_manifest(dec_manifest, decrypter, Some(hoster));
+    let (_transport, _events, deps) = base_env(registry);
+    let (handle, _task) = LinkGrabberService::new(deps);
+    let started = tokio::time::Instant::now();
+    handle
+        .add_job(job(1, "https://crypt.test/batches"))
+        .await
+        .expect("add");
+    let snapshot = wait_job_done(&handle, JobId(1)).await;
+    assert_eq!(snapshot.links.len(), 2);
+    assert!(
+        started.elapsed() < Duration::from_millis(500),
+        "manifest delay override should skip the default 1000 ms config wait"
+    );
+}
+
+#[tokio::test]
+async fn manifest_max_concurrent_allows_parallel_same_plugin_decrypts() {
+    let active = Arc::new(AtomicUsize::new(0));
+    let max_active = Arc::new(AtomicUsize::new(0));
+    let started = Arc::new(tokio::sync::Semaphore::new(0));
+    let release = Arc::new(tokio::sync::Semaphore::new(0));
+    let decrypter: Arc<dyn DecrypterPlugin> = Arc::new(ConcurrentDecrypter {
+        active: active.clone(),
+        max_active: max_active.clone(),
+        started: started.clone(),
+        release: release.clone(),
+    });
+    let id = decrypter.id().clone();
+    let mut dec_manifest = manifest(
+        id.as_str(),
+        PluginKind::Decrypter,
+        id.name(),
+        Vec::new(),
+        vec![r"^https://crypt\.test/.*".to_string()],
+    );
+    dec_manifest.max_concurrent = Some(2);
+    let hoster: Arc<dyn HostPlugin> = Arc::new(FilesHoster);
+    let registry = registry_with_decrypter_manifest(dec_manifest, decrypter, Some(hoster));
+    let (_transport, _events, deps) = base_env(registry);
+    let (handle, _task) = LinkGrabberService::new(deps);
+    handle
+        .add_job(job(1, "https://crypt.test/one"))
+        .await
+        .expect("add 1");
+    let first = tokio::time::timeout(Duration::from_secs(2), started.acquire())
+        .await
+        .expect("first started")
+        .expect("permit 1");
+    handle
+        .add_job(job(2, "https://crypt.test/two"))
+        .await
+        .expect("add 2");
+    let second = tokio::time::timeout(Duration::from_secs(2), started.acquire())
+        .await
+        .expect("second started")
+        .expect("permit 2");
+    assert_eq!(max_active.load(Ordering::SeqCst), 2);
+    release.add_permits(2);
+    drop(first);
+    drop(second);
+    let _ = wait_job_done(&handle, JobId(1)).await;
+    let _ = wait_job_done(&handle, JobId(2)).await;
+    let snapshot = handle.query().await.expect("query");
+    let mut urls: Vec<String> = snapshot.links.iter().map(|link| link.url.clone()).collect();
+    urls.sort();
+    assert_eq!(
+        urls,
+        vec![
+            "https://files.test/one.bin".to_string(),
+            "https://files.test/two.bin".to_string()
+        ]
+    );
+}
+
+struct DepthDecrypter {
+    calls: Arc<AtomicUsize>,
+}
+
+#[async_trait]
+impl DecrypterPlugin for DepthDecrypter {
+    fn id(&self) -> &PluginId {
+        static ID: std::sync::LazyLock<PluginId> =
+            std::sync::LazyLock::new(|| PluginId::decrypter("DepthFake"));
+        &ID
+    }
+    fn features(&self) -> PluginFeatures {
+        PluginFeatures::empty()
+    }
+    fn max_decrypt_depth(&self) -> Option<u32> {
+        Some(0)
+    }
+    async fn decrypt(&self, _input: CryptedLink, cx: &mut CrawlContext) -> Result<(), PluginError> {
+        self.calls.fetch_add(1, Ordering::SeqCst);
+        let link = CrawledLink::new(
+            LinkId(0),
+            "https://crypt.test/again",
+            PluginId::hoster("fake"),
+            0,
+        );
+        cx.distribute(vec![link]);
+        Ok(())
+    }
+}
+
+#[tokio::test]
+async fn plugin_max_decrypt_depth_bounds_recursion() {
+    let calls = Arc::new(AtomicUsize::new(0));
+    let decrypter: Arc<dyn DecrypterPlugin> = Arc::new(DepthDecrypter {
+        calls: calls.clone(),
+    });
+    let registry = registry_with(Some(decrypter), None);
+    let (_transport, _events, mut deps) = base_env(registry);
+    deps.config.direct_http_permission = DirectHttpPermission::RulesOnly;
+    let (handle, _task) = LinkGrabberService::new(deps);
+    handle
+        .add_job(job(1, "https://crypt.test/root"))
+        .await
+        .expect("add");
+    let snapshot = wait_job_done(&handle, JobId(1)).await;
+    assert_eq!(calls.load(Ordering::SeqCst), 1);
+    assert!(snapshot.links.is_empty());
+    assert_eq!(snapshot.unhandled.len(), 1);
+}
+
+struct NamedDecrypter {
+    id: PluginId,
+    features: PluginFeatures,
+    called: Arc<Mutex<Vec<String>>>,
+}
+
+#[async_trait]
+impl DecrypterPlugin for NamedDecrypter {
+    fn id(&self) -> &PluginId {
+        &self.id
+    }
+    fn features(&self) -> PluginFeatures {
+        self.features
+    }
+    async fn decrypt(
+        &self,
+        _input: CryptedLink,
+        _cx: &mut CrawlContext,
+    ) -> Result<(), PluginError> {
+        self.called
+            .lock()
+            .expect("called lock")
+            .push(self.id.as_str().to_string());
+        Ok(())
+    }
+}
+
+#[tokio::test]
+async fn generic_decrypter_runs_after_concrete_decrypter() {
+    let called = Arc::new(Mutex::new(Vec::new()));
+    let generic: Arc<dyn DecrypterPlugin> = Arc::new(NamedDecrypter {
+        id: PluginId::decrypter("AaaGeneric"),
+        features: PluginFeatures::GENERIC,
+        called: called.clone(),
+    });
+    let concrete: Arc<dyn DecrypterPlugin> = Arc::new(NamedDecrypter {
+        id: PluginId::decrypter("ZzzConcrete"),
+        features: PluginFeatures::empty(),
+        called: called.clone(),
+    });
+    let mut builder = PluginRegistryBuilder::new();
+    for plugin in [generic, concrete] {
+        let id = plugin.id().clone();
+        builder = builder
+            .add_decrypter(
+                manifest(
+                    id.as_str(),
+                    PluginKind::Decrypter,
+                    id.name(),
+                    Vec::new(),
+                    vec![r"^https://crypt\.test/.*".to_string()],
+                ),
+                plugin,
+            )
+            .expect("manifest");
+    }
+    let registry = builder.build();
+    let (_transport, _events, deps) = base_env(registry);
+    let (handle, _task) = LinkGrabberService::new(deps);
+    handle
+        .add_job(job(1, "https://crypt.test/order"))
+        .await
+        .expect("add");
+    let _ = wait_job_done(&handle, JobId(1)).await;
+    assert_eq!(
+        called.lock().expect("called lock").as_slice(),
+        &["decrypter:ZzzConcrete".to_string()]
+    );
+}
+
+#[tokio::test]
+async fn embedded_query_link_is_crawled_before_directhttp() {
+    let transport = Arc::new(FixtureTransport::new());
+    transport.expect(
+        Method::Head,
+        "https://files.test/embedded.bin",
+        FixtureResponse::ok()
+            .header(
+                "Content-Disposition",
+                "attachment; filename=\"embedded.bin\"",
+            )
+            .header("Content-Length", "9"),
+    );
+    let events = EventBus::new(64);
+    let http: Arc<dyn HttpClient> = Arc::new(fixture_engine(&transport));
+    let clock: Arc<dyn Clock> = Arc::new(FixedClock::new(EPOCH));
+    let ids: Arc<dyn IdGen> = SeqIdGen::at(1);
+    let deps = LinkGrabberDeps::new(Arc::new(rd_plugins::registry()), http, events, clock, ids);
+    let (handle, _task) = LinkGrabberService::new(deps);
+    handle
+        .add_job(job(
+            1,
+            "https://page.test/go?url=https%3A%2F%2Ffiles.test%2Fembedded.bin",
+        ))
+        .await
+        .expect("add");
+    let snapshot = wait_job_done(&handle, JobId(1)).await;
+    assert_eq!(snapshot.links.len(), 1);
+    assert_eq!(snapshot.links[0].url, "https://files.test/embedded.bin");
+    assert_eq!(snapshot.links[0].name, "embedded.bin");
+}
+
+#[tokio::test]
+async fn embedded_fallback_retries_original_once_when_embedded_unhandled() {
+    let (_transport, _events, mut deps) = base_env(rd_plugins::registry());
+    deps.config.direct_http_permission = DirectHttpPermission::Forbidden;
+    let (handle, _task) = LinkGrabberService::new(deps);
+    let page = "https://page.test/go?url=https%3A%2F%2Funknown.test%2Fnotwanted";
+    handle.add_job(job(1, page)).await.expect("add");
+    let snapshot = wait_job_done(&handle, JobId(1)).await;
+    assert_eq!(snapshot.unhandled.len(), 1);
+    assert_eq!(snapshot.unhandled[0].url, page);
+    assert!(snapshot.links.is_empty());
+}
+
+#[tokio::test]
+async fn rewrite_rules_run_before_file_container_dispatch() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let shortcut = dir.path().join("link.url");
+    std::fs::write(
+        &shortcut,
+        "[InternetShortcut]\r\nURL=https://files.test/original.bin\r\n",
+    )
+    .expect("write shortcut");
+    let transport = Arc::new(FixtureTransport::new());
+    transport.expect(
+        Method::Head,
+        "https://files.test/rewritten.bin",
+        FixtureResponse::ok()
+            .header(
+                "Content-Disposition",
+                "attachment; filename=\"rewritten.bin\"",
+            )
+            .header("Content-Length", "5"),
+    );
+    let events = EventBus::new(64);
+    let http: Arc<dyn HttpClient> = Arc::new(fixture_engine(&transport));
+    let clock: Arc<dyn Clock> = Arc::new(FixedClock::new(EPOCH));
+    let ids: Arc<dyn IdGen> = SeqIdGen::at(1);
+    let mut deps = LinkGrabberDeps::new(Arc::new(rd_plugins::registry()), http, events, clock, ids);
+    let mut rewrite = DeclRule::new(1, RuleType::Rewrite, r"^file://.*$");
+    rewrite.rewrite_replace_with = Some("https://files.test/rewritten.bin".to_string());
+    deps.rules = vec![rewrite];
+    let (handle, _task) = LinkGrabberService::new(deps);
+    handle
+        .add_job(job(1, &format!("file://{}", shortcut.display())))
+        .await
+        .expect("add");
+    let snapshot = wait_job_done(&handle, JobId(1)).await;
+    assert_eq!(snapshot.links.len(), 1);
+    assert_eq!(snapshot.links[0].url, "https://files.test/rewritten.bin");
+    assert_eq!(snapshot.links[0].name, "rewritten.bin");
+}
+
+#[test]
+fn normalize_url_key_normalizes_percent_escaped_paths() {
+    assert_eq!(
+        normalize_url_key("https://example.test/a%2Fb"),
+        normalize_url_key("https://example.test/a%2fb")
+    );
+    assert_eq!(
+        normalize_url_key("https://example.test/%7Euser"),
+        normalize_url_key("https://example.test/~user")
+    );
+    assert_ne!(
+        normalize_url_key("https://example.test/a/b"),
+        normalize_url_key("https://example.test/a?b")
+    );
+}
+
+#[tokio::test]
+async fn deep_inspector_detects_directory_index_and_biases_on_deep_analyse() {
+    let inspector = DeepInspector::new();
+    let listing = Response {
+        status: 200,
+        url: Url::parse("https://site.test/pub/").unwrap(),
+        headers: vec![("Content-Type".to_string(), "text/html".to_string())],
+        body: ResponseBody::from_bytes(
+            b"<html><head><title>Index of /pub</title></head><body><h1>Index of /pub</h1><a href=\"../\">../</a><a href=\"file.bin\">file.bin</a></body></html>"
+                .to_vec(),
+        ),
+    };
+    match inspector.inspect(listing, false).await.expect("inspect") {
+        DeepOutcome::Page {
+            links,
+            directory_index,
+            ..
+        } => {
+            assert!(directory_index);
+            assert!(links.iter().any(|link| link.url.ends_with("/pub/file.bin")));
+        }
+        other => panic!("expected directory page, got {other:?}"),
+    }
+
+    let sniff = || Response {
+        status: 200,
+        url: Url::parse("https://site.test/raw").unwrap(),
+        headers: vec![
+            (
+                "Content-Type".to_string(),
+                "application/octet-stream".to_string(),
+            ),
+            ("Content-Length".to_string(), "64".to_string()),
+        ],
+        body: ResponseBody::from_bytes(
+            b"<html><body><a href=\"/next.bin\">next</a></body></html>".to_vec(),
+        ),
+    };
+    match inspector.inspect(sniff(), true).await.expect("inspect") {
+        DeepOutcome::Page { links, .. } => {
+            assert_eq!(links.len(), 1);
+            assert_eq!(links[0].url, "https://site.test/next.bin");
+        }
+        other => panic!("expected biased page, got {other:?}"),
+    }
+    match inspector.inspect(sniff(), false).await.expect("inspect") {
+        DeepOutcome::File { .. } => {}
+        other => panic!("expected file without deep_analyse, got {other:?}"),
+    }
 }

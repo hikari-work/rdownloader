@@ -3,6 +3,7 @@
 use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use rd_core::{
     topics, ArchiveInfo, Availability, Clock, CrawledLink, EventBus, IdGen, JobId, LinkOrigin,
@@ -10,9 +11,9 @@ use rd_core::{
 };
 use rd_http::{BrowserProfile, HttpClient, RequestSpec};
 use rd_plugin_api::{
-    ContainerInput, ContainerPlugin, CrawlContext, CryptedLink, DecrypterRetryReason, HostPlugin,
-    MemoryPluginConfigStore, PluginConfigStore, PluginContext, PluginEnvironment, PluginErrorKind,
-    PluginRegistry,
+    ContainerInput, ContainerPlugin, CrawlContext, CryptedLink, DecrypterPlugin,
+    DecrypterRetryReason, HostPlugin, MemoryPluginConfigStore, PluginConfigStore, PluginContext,
+    PluginEnvironment, PluginError, PluginErrorKind, PluginRegistry,
 };
 use rd_plugin_decl::RuleType;
 use serde_json::Value;
@@ -20,12 +21,15 @@ use tokio::sync::Semaphore;
 use tokio_util::sync::CancellationToken;
 use url::Url;
 
-use crate::config::{DirectHttpPermission, LinkGrabberConfig};
+use crate::config::{
+    default_delay_policy, CrawlDelayPolicy, DirectHttpPermission, LinkGrabberConfig,
+};
 use crate::container::{builtin_containers, DlcKeyProvider};
 use crate::deep::{DeepInspector, DeepOutcome};
 use crate::dupe::normalize_url_key;
 use crate::linkchecker::LinkChecker;
 use crate::linkname_cleaner::is_archive_name;
+use crate::retry::{self, RetryAction, RETRY_HOST};
 use crate::rules::RuleEvaluator;
 use crate::types::{props, CrawledLinkFlags};
 use crate::url_extract::{extract_file_uris, extract_urls, file_uri_to_path};
@@ -45,6 +49,8 @@ pub(crate) struct CrawlWiring {
     pub link_filter: Arc<dyn rd_core::LinkFilterHook>,
     pub packagizer: Arc<dyn rd_core::PackagizerHook>,
     pub dlc_key_provider: Option<Arc<dyn DlcKeyProvider>>,
+    pub plugin_config: Option<Arc<dyn PluginConfigStore>>,
+    pub delay_policy: Option<Arc<dyn CrawlDelayPolicy>>,
 }
 
 /// Shared immutable crawl dependencies.
@@ -65,6 +71,7 @@ pub(crate) struct CrawlShared {
     pub temp_dir: PathBuf,
     pub containers: Vec<Arc<dyn ContainerPlugin>>,
     pub deep: DeepInspector,
+    pub delay: Arc<dyn CrawlDelayPolicy>,
 }
 
 impl CrawlShared {
@@ -72,6 +79,12 @@ impl CrawlShared {
         let crawler_threads = wiring.config.crawler_threads.max(1);
         let deep = DeepInspector::with_limits(wiring.config.deep_limits);
         let linkchecker_threads = wiring.config.linkchecker_threads;
+        let delay = wiring
+            .delay_policy
+            .unwrap_or_else(|| default_delay_policy(&wiring.config, wiring.registry.clone()));
+        let plugin_config: Arc<dyn PluginConfigStore> = wiring
+            .plugin_config
+            .unwrap_or_else(|| Arc::new(MemoryPluginConfigStore::new()));
         Self {
             registry: wiring.registry,
             http: wiring.http,
@@ -85,11 +98,21 @@ impl CrawlShared {
             crawler_permits: Arc::new(Semaphore::new(crawler_threads)),
             plugin_permits: Mutex::new(HashMap::new()),
             link_checker: Arc::new(LinkChecker::new(linkchecker_threads)),
-            plugin_config: Arc::new(MemoryPluginConfigStore::new()),
+            plugin_config,
             temp_dir: std::env::temp_dir(),
             containers: builtin_containers(wiring.dlc_key_provider),
             deep,
+            delay,
         }
+    }
+
+    fn decrypter_permit_count(&self, plugin: &dyn DecrypterPlugin) -> usize {
+        self.registry
+            .descriptor(plugin.id())
+            .and_then(|descriptor| descriptor.manifest.max_concurrent)
+            .map(|max| usize::try_from(max).unwrap_or(usize::MAX))
+            .unwrap_or_else(|| plugin.max_concurrent())
+            .max(1)
     }
 
     fn plugin_semaphore(&self, plugin_id: &PluginId, max: usize) -> Arc<Semaphore> {
@@ -169,9 +192,13 @@ struct LinkMeta {
     properties: BTreeMap<String, Value>,
 }
 
+#[derive(Clone)]
 struct WorkItem {
     url: String,
     meta: LinkMeta,
+    retry_attempt: u32,
+    embedded_checked: bool,
+    fallback: Option<Box<WorkItem>>,
 }
 
 enum Processed {
@@ -181,6 +208,22 @@ enum Processed {
     Filtered,
     Failed(String),
     Cancelled,
+    Retry {
+        item: Box<WorkItem>,
+        plugin_id: PluginId,
+        delay: Duration,
+    },
+}
+
+async fn wait_or_cancel(cancel: &CancellationToken, delay: Duration) -> bool {
+    if delay.is_zero() {
+        return cancel.is_cancelled();
+    }
+    tokio::select! {
+        biased;
+        _ = cancel.cancelled() => true,
+        _ = tokio::time::sleep(delay) => cancel.is_cancelled(),
+    }
 }
 
 fn direct_http_id() -> PluginId {
@@ -374,6 +417,81 @@ fn make_link(
     link
 }
 
+struct RetryPlaceholder<'a> {
+    original_url: &'a str,
+    plugin_id: &'a PluginId,
+    reason: DecrypterRetryReason,
+    message: &'a str,
+    attempt: u32,
+    temp_unavailable: bool,
+}
+
+fn make_retry_placeholder(
+    shared: &CrawlShared,
+    spec: &JobSpec,
+    meta: &LinkMeta,
+    placeholder: &RetryPlaceholder<'_>,
+) -> CrawledLink {
+    let RetryPlaceholder {
+        original_url,
+        plugin_id,
+        reason,
+        message,
+        attempt,
+        temp_unavailable,
+    } = *placeholder;
+    let url = retry::retry_placeholder_url(reason, original_url);
+    let base_name = meta
+        .name_hint
+        .clone()
+        .or_else(|| rd_core::url_file_name(original_url))
+        .unwrap_or_else(|| plugin_id.name().to_string());
+    let explanation = if message.trim().is_empty() {
+        reason.as_str().to_string()
+    } else {
+        message.trim().to_string()
+    };
+    let availability = if temp_unavailable {
+        Availability::Uncheckable
+    } else {
+        Availability::Unchecked
+    };
+    let seed = LinkSeed::new(PluginId::hoster(RETRY_HOST), availability)
+        .name(Some(format!("{explanation}!{base_name}")));
+    let mut link = make_link(shared, spec, meta, &url, seed);
+    link.hoster = RETRY_HOST.to_string();
+    link.plugin_id = PluginId::hoster(RETRY_HOST);
+    link.properties.insert(
+        props::RETRY_REASON.to_string(),
+        Value::String(reason.as_str().to_string()),
+    );
+    link.properties.insert(
+        props::RETRY_SOURCE_PLUGIN.to_string(),
+        Value::String(plugin_id.to_string()),
+    );
+    link.properties.insert(
+        props::RETRY_ORIGINAL_URL.to_string(),
+        Value::String(original_url.to_string()),
+    );
+    if attempt > 0 {
+        link.properties
+            .insert(props::RETRY_COUNT.to_string(), Value::from(attempt));
+    }
+    if temp_unavailable {
+        link.properties
+            .insert(props::TEMP_UNAVAILABLE.to_string(), Value::Bool(true));
+    }
+    if !message.trim().is_empty() {
+        link.properties
+            .insert(props::ERROR.to_string(), Value::String(message.to_string()));
+    }
+    if !link.properties.contains_key(props::COMMENT) {
+        link.properties
+            .insert(props::COMMENT.to_string(), Value::String(explanation));
+    }
+    link
+}
+
 async fn finalize_link(
     shared: &CrawlShared,
     spec: &JobSpec,
@@ -524,11 +642,16 @@ fn raw_unhandled(
     link
 }
 
-async fn handle_file_input(shared: &CrawlShared, spec: &JobSpec, item: &WorkItem) -> Processed {
+async fn handle_file_input(
+    shared: &CrawlShared,
+    spec: &JobSpec,
+    url: &str,
+    source_meta: &LinkMeta,
+) -> Processed {
     if spec.cancel.is_cancelled() {
         return Processed::Cancelled;
     }
-    let Some(path) = file_uri_to_path(&item.url) else {
+    let Some(path) = file_uri_to_path(url) else {
         return Processed::Filtered;
     };
     let Ok(metadata) = std::fs::metadata(&path) else {
@@ -552,7 +675,7 @@ async fn handle_file_input(shared: &CrawlShared, spec: &JobSpec, item: &WorkItem
         .or_else(|| shared.registry.container_for(&input));
     let Some(plugin) = plugin else {
         // Existing local non-container file: keep as a local link.
-        let meta = item.meta.clone();
+        let meta = source_meta.clone();
         let name = path
             .file_name()
             .and_then(|name| name.to_str())
@@ -562,15 +685,14 @@ async fn handle_file_input(shared: &CrawlShared, spec: &JobSpec, item: &WorkItem
             shared,
             spec,
             &meta,
-            &item.url,
+            url,
             LinkSeed::new(PluginId::hoster("local"), Availability::Online)
                 .name(name)
                 .size(size),
         );
         return Processed::Final(vec![link]);
     };
-    let password = item
-        .meta
+    let password = source_meta
         .password
         .clone()
         .or_else(|| spec.crawler_password.clone());
@@ -585,7 +707,11 @@ async fn handle_file_input(shared: &CrawlShared, spec: &JobSpec, item: &WorkItem
         spec.cancel.clone(),
         Arc::new(|_links| {}),
     );
-    let result = plugin.decrypt(input, &cx).await;
+    let result = tokio::select! {
+        biased;
+        _ = spec.cancel.cancelled() => return Processed::Cancelled,
+        result = plugin.decrypt(input, &cx) => result,
+    };
     if spec.cancel.is_cancelled() {
         return Processed::Cancelled;
     }
@@ -597,20 +723,143 @@ async fn handle_file_input(shared: &CrawlShared, spec: &JobSpec, item: &WorkItem
             let children = raw_links
                 .into_iter()
                 .map(|raw| {
-                    let mut meta = item.meta.clone();
+                    let mut meta = source_meta.clone();
                     meta.depth += 1;
                     if raw.name.is_some() {
                         meta.name_hint = raw.name;
                     }
                     if meta.url_origin.is_none() {
-                        meta.url_origin = Some(item.url.clone());
+                        meta.url_origin = Some(url.to_string());
                     }
-                    WorkItem { url: raw.url, meta }
+                    WorkItem {
+                        url: raw.url,
+                        meta,
+                        retry_attempt: 0,
+                        embedded_checked: false,
+                        fallback: None,
+                    }
                 })
                 .collect();
             Processed::Children(children)
         }
         Err(err) => Processed::Failed(format!("container error: {}", err.message)),
+    }
+}
+
+async fn handle_decrypter_failure(
+    shared: &CrawlShared,
+    spec: &JobSpec,
+    meta: &LinkMeta,
+    original_url: &str,
+    plugin_id: &PluginId,
+    attempt: u32,
+    err: PluginError,
+) -> Processed {
+    let Some(reason) = retry::reason_from_error(&err) else {
+        return match err.kind {
+            PluginErrorKind::Skip(_)
+            | PluginErrorKind::ConditionalSkip(_)
+            | PluginErrorKind::Stopped => Processed::Filtered,
+            _ => Processed::Unhandled(Box::new(raw_unhandled(
+                shared,
+                spec,
+                meta,
+                original_url,
+                Some(err.message),
+            ))),
+        };
+    };
+    let message = if err.message.trim().is_empty() {
+        reason.as_str().to_string()
+    } else {
+        err.message
+    };
+    match retry::action(reason) {
+        RetryAction::PermanentOffline => {
+            let link = make_link(
+                shared,
+                spec,
+                meta,
+                original_url,
+                LinkSeed::new(plugin_id.clone(), Availability::Offline).permanent_offline(true),
+            );
+            finalize_link(shared, spec, link, None, false, meta).await
+        }
+        RetryAction::Filter => Processed::Filtered,
+        RetryAction::Unsupported => Processed::Unhandled(Box::new(raw_unhandled(
+            shared,
+            spec,
+            meta,
+            original_url,
+            Some(message),
+        ))),
+        RetryAction::PluginDefect => {
+            tracing::error!(
+                plugin = %plugin_id,
+                url = original_url,
+                error = %message,
+                "decrypter plugin defect"
+            );
+            Processed::Unhandled(Box::new(raw_unhandled(
+                shared,
+                spec,
+                meta,
+                original_url,
+                Some(message),
+            )))
+        }
+        RetryAction::Placeholder { temp_unavailable } => {
+            if retry::retry_ignored(shared.plugin_config.as_ref(), reason) {
+                return Processed::Filtered;
+            }
+            let link = make_retry_placeholder(
+                shared,
+                spec,
+                meta,
+                &RetryPlaceholder {
+                    original_url,
+                    plugin_id,
+                    reason,
+                    message: &message,
+                    attempt,
+                    temp_unavailable,
+                },
+            );
+            finalize_link(shared, spec, link, None, false, meta).await
+        }
+        RetryAction::DelayedRetry => {
+            if retry::retry_ignored(shared.plugin_config.as_ref(), reason) {
+                return Processed::Filtered;
+            }
+            if attempt < shared.config.retry_max_count {
+                let delay = shared.delay.retry_delay(reason, attempt + 1);
+                return Processed::Retry {
+                    item: Box::new(WorkItem {
+                        url: original_url.to_string(),
+                        meta: meta.clone(),
+                        retry_attempt: attempt + 1,
+                        embedded_checked: false,
+                        fallback: None,
+                    }),
+                    plugin_id: plugin_id.clone(),
+                    delay,
+                };
+            }
+            let link = make_retry_placeholder(
+                shared,
+                spec,
+                meta,
+                &RetryPlaceholder {
+                    original_url,
+                    plugin_id,
+                    reason,
+                    message: &message,
+                    attempt,
+                    temp_unavailable: false,
+                },
+            );
+            finalize_link(shared, spec, link, None, false, meta).await
+        }
     }
 }
 
@@ -623,9 +872,6 @@ async fn process_item(
     if spec.cancel.is_cancelled() {
         return Processed::Cancelled;
     }
-    if item.url.to_ascii_lowercase().starts_with("file://") {
-        return handle_file_input(shared, spec, &item).await;
-    }
     if is_media_virtual(&item.url) {
         let meta = item.meta.clone();
         let link = make_link(
@@ -634,6 +880,25 @@ async fn process_item(
             &meta,
             &item.url,
             LinkSeed::new(direct_http_id(), Availability::Unchecked),
+        );
+        return finalize_link(shared, spec, link, None, false, &meta).await;
+    }
+    if retry::is_retry_placeholder_url(&item.url) {
+        let meta = item.meta.clone();
+        let (reason, original_url) = retry::parse_retry_placeholder_url(&item.url)
+            .unwrap_or((DecrypterRetryReason::PluginDefect, item.url.clone()));
+        let seed = LinkSeed::new(PluginId::hoster(RETRY_HOST), Availability::Unchecked)
+            .name(meta.name_hint.clone());
+        let mut link = make_link(shared, spec, &meta, &item.url, seed);
+        link.hoster = RETRY_HOST.to_string();
+        link.plugin_id = PluginId::hoster(RETRY_HOST);
+        link.properties.insert(
+            props::RETRY_REASON.to_string(),
+            Value::String(reason.as_str().to_string()),
+        );
+        link.properties.insert(
+            props::RETRY_ORIGINAL_URL.to_string(),
+            Value::String(original_url),
         );
         return finalize_link(shared, spec, link, None, false, &meta).await;
     }
@@ -721,21 +986,30 @@ async fn process_item(
         }
     }
 
-    // Decrypter chain first.
+    if url.scheme() == "file" {
+        return handle_file_input(shared, spec, url.as_str(), &meta).await;
+    }
+
+    // Decrypter chain first; registry order puts GENERIC decrypters last.
     let chain = shared.registry.decrypter_chain(&url);
     for plugin in chain {
         if spec.cancel.is_cancelled() {
             return Processed::Cancelled;
         }
-        let collected: Arc<Mutex<Vec<CrawledLink>>> = Arc::new(Mutex::new(Vec::new()));
+        if let Some(max_depth) = plugin.max_decrypt_depth() {
+            if u32::try_from(meta.depth).is_ok_and(|depth| depth > max_depth) {
+                continue;
+            }
+        }
+        let collected: Arc<Mutex<Vec<Vec<CrawledLink>>>> = Arc::new(Mutex::new(Vec::new()));
         let sink_collected = collected.clone();
         let sink_cancel = spec.cancel.clone();
         let sink: rd_plugin_api::DistributeSink = Arc::new(move |links| {
-            if sink_cancel.is_cancelled() {
+            if sink_cancel.is_cancelled() || links.is_empty() {
                 return;
             }
             if let Ok(mut guard) = sink_collected.lock() {
-                guard.extend(links);
+                guard.push(links);
             }
         });
         let mut cx = crawl_context(shared, plugin.id().clone(), spec.cancel.clone(), sink);
@@ -746,9 +1020,15 @@ async fn process_item(
         if !plugin_visited.insert(key) {
             continue;
         }
-        let semaphore = shared.plugin_semaphore(plugin.id(), plugin.max_concurrent());
-        let Ok(_permit) = semaphore.acquire().await else {
-            return Processed::Cancelled;
+        let semaphore =
+            shared.plugin_semaphore(plugin.id(), shared.decrypter_permit_count(plugin.as_ref()));
+        let _permit = tokio::select! {
+            biased;
+            _ = spec.cancel.cancelled() => return Processed::Cancelled,
+            permit = semaphore.acquire() => match permit {
+                Ok(permit) => permit,
+                Err(_) => return Processed::Cancelled,
+            },
         };
         if spec.cancel.is_cancelled() {
             return Processed::Cancelled;
@@ -771,40 +1051,55 @@ async fn process_item(
         if spec.cancel.is_cancelled() {
             return Processed::Cancelled;
         }
-        let results = collected
+        let batches = collected
             .lock()
             .map(|mut guard| std::mem::take(&mut *guard))
             .unwrap_or_default();
-        if !results.is_empty() {
-            let count = results.len();
-            let mut children = Vec::new();
-            for res in results {
-                if res.url.is_empty() {
-                    continue;
+        let count: usize = batches.iter().map(Vec::len).sum();
+        if count > 0 {
+            let mut children = Vec::with_capacity(count);
+            for (batch_index, batch) in batches.into_iter().enumerate() {
+                if batch_index > 0 {
+                    if let Some(delay) = shared.delay.between_batches(plugin.id()) {
+                        if wait_or_cancel(&spec.cancel, delay).await {
+                            return Processed::Cancelled;
+                        }
+                    }
+                    if spec.cancel.is_cancelled() {
+                        return Processed::Cancelled;
+                    }
                 }
-                let mut child_meta = meta.clone();
-                child_meta.depth = meta.depth + 1;
-                if count > 1 {
-                    child_meta.url_container = Some(url.to_string());
-                } else {
-                    child_meta.url_content = Some(url.to_string());
+                for res in batch {
+                    if res.url.is_empty() {
+                        continue;
+                    }
+                    let mut child_meta = meta.clone();
+                    child_meta.depth = meta.depth + 1;
+                    if count > 1 {
+                        child_meta.url_container = Some(url.to_string());
+                    } else {
+                        child_meta.url_content = Some(url.to_string());
+                    }
+                    if child_meta.name_hint.is_none() && !res.name.is_empty() {
+                        child_meta.name_hint = Some(res.name.clone());
+                    }
+                    if child_meta.url_origin.is_none() && res.url_origin.is_none() {
+                        child_meta.url_origin = Some(url.to_string());
+                    }
+                    if child_meta.url_origin.is_none() {
+                        child_meta.url_origin = res.url_origin.clone();
+                    }
+                    for (key, value) in &res.properties {
+                        child_meta.properties.insert(key.clone(), value.clone());
+                    }
+                    children.push(WorkItem {
+                        url: res.url,
+                        meta: child_meta,
+                        retry_attempt: 0,
+                        embedded_checked: false,
+                        fallback: None,
+                    });
                 }
-                if child_meta.name_hint.is_none() && !res.name.is_empty() {
-                    child_meta.name_hint = Some(res.name.clone());
-                }
-                if child_meta.url_origin.is_none() && res.url_origin.is_none() {
-                    child_meta.url_origin = Some(url.to_string());
-                }
-                if child_meta.url_origin.is_none() {
-                    child_meta.url_origin = res.url_origin.clone();
-                }
-                for (key, value) in &res.properties {
-                    child_meta.properties.insert(key.clone(), value.clone());
-                }
-                children.push(WorkItem {
-                    url: res.url,
-                    meta: child_meta,
-                });
             }
             if children.is_empty() {
                 return Processed::Filtered;
@@ -814,32 +1109,16 @@ async fn process_item(
         match result {
             Ok(()) => return Processed::Filtered,
             Err(err) => {
-                if matches!(
-                    err.kind,
-                    PluginErrorKind::Decrypter(DecrypterRetryReason::FileNotFound)
-                ) {
-                    let link = make_link(
-                        shared,
-                        spec,
-                        &meta,
-                        url.as_str(),
-                        LinkSeed::new(plugin.id().clone(), Availability::Offline)
-                            .permanent_offline(true),
-                    );
-                    return finalize_link(shared, spec, link, None, false, &meta).await;
-                }
-                if matches!(
-                    err.kind,
-                    PluginErrorKind::Decrypter(
-                        DecrypterRetryReason::EmptyFolder
-                            | DecrypterRetryReason::EmptyProfile
-                            | DecrypterRetryReason::EmptySearchQuery
-                    )
-                ) {
-                    return Processed::Filtered;
-                }
-                let link = raw_unhandled(shared, spec, &meta, url.as_str(), Some(err.message));
-                return Processed::Unhandled(Box::new(link));
+                return handle_decrypter_failure(
+                    shared,
+                    spec,
+                    &meta,
+                    url.as_str(),
+                    plugin.id(),
+                    item.retry_attempt,
+                    err,
+                )
+                .await;
             }
         }
     }
@@ -859,6 +1138,36 @@ async fn process_item(
     // Hoster matching.
     if let Some(plugin) = shared.registry.host_plugin_for(&url) {
         let is_direct = plugin.id().as_str() == direct_http_id().as_str();
+        if is_direct && !direct_rule && recursive_match.is_none() && !item.embedded_checked {
+            let embedded = crate::embedded::extract_embedded_urls(url.as_str());
+            if !embedded.is_empty() {
+                let fallback = WorkItem {
+                    url: url.to_string(),
+                    meta: meta.clone(),
+                    retry_attempt: item.retry_attempt,
+                    embedded_checked: true,
+                    fallback: None,
+                };
+                let children = embedded
+                    .into_iter()
+                    .map(|candidate| {
+                        let mut child_meta = meta.clone();
+                        child_meta.depth = meta.depth + 1;
+                        if child_meta.url_origin.is_none() {
+                            child_meta.url_origin = Some(url.to_string());
+                        }
+                        WorkItem {
+                            url: candidate,
+                            meta: child_meta,
+                            retry_attempt: 0,
+                            embedded_checked: false,
+                            fallback: Some(Box::new(fallback.clone())),
+                        }
+                    })
+                    .collect();
+                return Processed::Children(children);
+            }
+        }
         let allow_direct = if is_direct {
             if direct_rule {
                 true
@@ -885,7 +1194,12 @@ async fn process_item(
                 }
                 let mut profile = BrowserProfile::new();
                 let req = RequestSpec::get(url.clone());
-                match shared.http.request(&mut profile, req).await {
+                let request_result = tokio::select! {
+                    biased;
+                    _ = spec.cancel.cancelled() => return Processed::Cancelled,
+                    result = shared.http.request(&mut profile, req) => result,
+                };
+                match request_result {
                     Ok(resp) => {
                         if spec.cancel.is_cancelled() {
                             return Processed::Cancelled;
@@ -911,20 +1225,20 @@ async fn process_item(
                             Ok(DeepOutcome::Page {
                                 url: final_url,
                                 links,
+                                directory_index,
                                 ..
                             }) => {
-                                if links.is_empty() {
-                                    return Processed::Filtered;
-                                }
-                                let children = links
-                                    .into_iter()
-                                    .map(|found| {
-                                        let mut child_meta = meta.clone();
-                                        child_meta.depth = meta.depth + 1;
-                                        if child_meta.url_origin.is_none() {
-                                            child_meta.url_origin = Some(final_url.clone());
-                                        }
-                                        let child_url = match found.kind {
+                                let virtual_url = format!("jd://directoryindex://{final_url}");
+                                let directory_handled = directory_index
+                                    && Url::parse(&virtual_url).ok().is_some_and(|parsed| {
+                                        !shared.registry.decrypter_chain(&parsed).is_empty()
+                                    });
+                                let child_urls: Vec<String> = if directory_handled {
+                                    vec![virtual_url]
+                                } else {
+                                    links
+                                        .into_iter()
+                                        .map(|found| match found.kind {
                                             rd_plugin_decl::LinkKind::M3u8 => {
                                                 crate::deep::media_child_url(
                                                     crate::deep::MediaKind::M3u8,
@@ -938,10 +1252,26 @@ async fn process_item(
                                                 )
                                             }
                                             rd_plugin_decl::LinkKind::Generic => found.url,
-                                        };
+                                        })
+                                        .collect()
+                                };
+                                if child_urls.is_empty() {
+                                    return Processed::Filtered;
+                                }
+                                let children = child_urls
+                                    .into_iter()
+                                    .map(|child_url| {
+                                        let mut child_meta = meta.clone();
+                                        child_meta.depth = meta.depth + 1;
+                                        if child_meta.url_origin.is_none() {
+                                            child_meta.url_origin = Some(final_url.clone());
+                                        }
                                         WorkItem {
                                             url: child_url,
                                             meta: child_meta,
+                                            retry_attempt: 0,
+                                            embedded_checked: false,
+                                            fallback: None,
                                         }
                                     })
                                     .collect();
@@ -956,6 +1286,9 @@ async fn process_item(
                                 return Processed::Children(vec![WorkItem {
                                     url: child_url,
                                     meta: child_meta,
+                                    retry_attempt: 0,
+                                    embedded_checked: false,
+                                    fallback: None,
                                 }]);
                             }
                             Err(err) => {
@@ -1009,11 +1342,12 @@ async fn process_item(
         let mut error: Option<String> = None;
         match matched.rule_type {
             RuleType::FollowRedirect => {
-                match shared
-                    .evaluator
-                    .follow_redirect(shared.http.as_ref(), &mut profile, matched.rule_index, &url)
-                    .await
-                {
+                let rule_result = tokio::select! {
+                    biased;
+                    _ = spec.cancel.cancelled() => return Processed::Cancelled,
+                    result = shared.evaluator.follow_redirect(shared.http.as_ref(), &mut profile, matched.rule_index, &url) => result,
+                };
+                match rule_result {
                     Ok(outcome) => {
                         if outcome.final_url.as_str() == url.as_str() {
                             return Processed::Filtered;
@@ -1024,11 +1358,12 @@ async fn process_item(
                 }
             }
             RuleType::DeepDecrypt => {
-                match shared
-                    .evaluator
-                    .deep_decrypt(shared.http.as_ref(), &mut profile, matched.rule_index, &url)
-                    .await
-                {
+                let rule_result = tokio::select! {
+                    biased;
+                    _ = spec.cancel.cancelled() => return Processed::Cancelled,
+                    result = shared.evaluator.deep_decrypt(shared.http.as_ref(), &mut profile, matched.rule_index, &url) => result,
+                };
+                match rule_result {
                     Ok(outcome) => {
                         child_links = Some(outcome.links.into_iter().map(|l| l.url).collect());
                     }
@@ -1036,11 +1371,12 @@ async fn process_item(
                 }
             }
             RuleType::SubmitForm => {
-                match shared
-                    .evaluator
-                    .submit_form(shared.http.as_ref(), &mut profile, matched.rule_index, &url)
-                    .await
-                {
+                let rule_result = tokio::select! {
+                    biased;
+                    _ = spec.cancel.cancelled() => return Processed::Cancelled,
+                    result = shared.evaluator.submit_form(shared.http.as_ref(), &mut profile, matched.rule_index, &url) => result,
+                };
+                match rule_result {
                     Ok(outcome) => {
                         child_links = Some(outcome.links.into_iter().map(|l| l.url).collect());
                     }
@@ -1067,6 +1403,9 @@ async fn process_item(
                     WorkItem {
                         url: child_url,
                         meta: child_meta,
+                        retry_attempt: 0,
+                        embedded_checked: false,
+                        fallback: None,
                     }
                 })
                 .collect();
@@ -1078,6 +1417,9 @@ async fn process_item(
         }
     }
 
+    if let Some(fallback) = item.fallback {
+        return Box::pin(process_item(shared, spec, *fallback, plugin_visited)).await;
+    }
     Processed::Unhandled(Box::new(raw_unhandled(
         shared,
         spec,
@@ -1110,6 +1452,9 @@ pub(crate) async fn run_crawl(shared: Arc<CrawlShared>, spec: JobSpec) -> CrawlR
                 url_origin: spec.custom_source_url.clone(),
                 ..LinkMeta::default()
             },
+            retry_attempt: 0,
+            embedded_checked: false,
+            fallback: None,
         });
     }
     let mut plugin_visited: HashSet<(PluginId, String)> = HashSet::new();
@@ -1121,14 +1466,22 @@ pub(crate) async fn run_crawl(shared: Arc<CrawlShared>, spec: JobSpec) -> CrawlR
         if spec.cancel.is_cancelled() {
             return CrawlReport::cancelled(spec.id);
         }
-        let Ok(_permit) = shared.crawler_permits.acquire().await else {
-            return CrawlReport::cancelled(spec.id);
+        let _permit = tokio::select! {
+            biased;
+            _ = spec.cancel.cancelled() => return CrawlReport::cancelled(spec.id),
+            permit = shared.crawler_permits.acquire() => match permit {
+                Ok(permit) => permit,
+                Err(_) => return CrawlReport::cancelled(spec.id),
+            },
         };
         if spec.cancel.is_cancelled() {
             return CrawlReport::cancelled(spec.id);
         }
         let processed = process_item(&shared, &spec, item, &mut plugin_visited).await;
         drop(_permit);
+        if spec.cancel.is_cancelled() {
+            return CrawlReport::cancelled(spec.id);
+        }
         match processed {
             Processed::Final(new_links) => {
                 for mut link in new_links {
@@ -1163,6 +1516,17 @@ pub(crate) async fn run_crawl(shared: Arc<CrawlShared>, spec: JobSpec) -> CrawlR
             Processed::Filtered => filtered += 1,
             Processed::Failed(message) => return CrawlReport::failed(spec.id, message),
             Processed::Cancelled => return CrawlReport::cancelled(spec.id),
+            Processed::Retry {
+                item,
+                plugin_id,
+                delay,
+            } => {
+                plugin_visited.remove(&(plugin_id, normalize_url_key(&item.url)));
+                if wait_or_cancel(&spec.cancel, delay).await {
+                    return CrawlReport::cancelled(spec.id);
+                }
+                queue.push_front(*item);
+            }
         }
     }
     if spec.cancel.is_cancelled() {
