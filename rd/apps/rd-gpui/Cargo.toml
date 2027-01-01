@@ -1,0 +1,32 @@
+[package]
+name = "rd-gpui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "rdownloader"
+path = "src/main.rs"
+
+[dependencies]
+rd-core = { workspace = true }
+rd-i18n = { workspace = true }
+rd-theme = { workspace = true }
+rd-host = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+regex = { workspace = true }
+thiserror = { workspace = true }
+chrono = { workspace = true }
+gpui = { workspace = true, optional = true }
+gpui_platform = { workspace = true, features = ["x11", "wayland"], optional = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+rd-crawler = { workspace = true }
+rd-engine = { workspace = true }
+
+[features]
+default = []
+gpui-ui = ["dep:gpui", "dep:gpui_platform"]
