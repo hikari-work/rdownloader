@@ -1,0 +1,18 @@
+# Legacy Java reference checkout (SVN working copies, ~3.1 GB). Read-only evidence, kept local-only.
+/JDownloader/
+/AppWorkUtils/
+/JDBrowser/
+/MyJDownloaderClient/
+
+# Rust build output
+/target/
+**/target/
+
+# Local runtime state, logs, secrets
+*.log
+*.db
+*.db-shm
+*.db-wal
+.env
+env.sh
+.DS_Store
