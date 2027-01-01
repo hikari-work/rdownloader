@@ -1,0 +1,19 @@
+{
+  "id": "decrypter:ReddxxxCom",
+  "type": "decrypter",
+  "name": "ReddxxxCom",
+  "display_name": "ReddxxxCom",
+  "version": "1.0.0",
+  "api_version": 1,
+  "entry": {
+    "kind": "declarative",
+    "file": "plugin.decl.json",
+    "sha256": "72d0a8c0492942bae3e271b30521b62c57a4d6abd0cd7cf7001739b7760e1650"
+  },
+  "url_patterns": [
+    "https?://(?:www\\.)?reddxxx\\.com/.+"
+  ],
+  "features": [],
+  "x-legacy-class": "jd.plugins.decrypter.ReddxxxCom",
+  "x-legacy-revision": 49292
+}

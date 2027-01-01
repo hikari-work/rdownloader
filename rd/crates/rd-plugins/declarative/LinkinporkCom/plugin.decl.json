@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "steps": [
+    {
+      "op": "request",
+      "method": "GET",
+      "url": "${url}",
+      "follow_redirects": true
+    },
+    {
+      "op": "extract_regex",
+      "pattern": "class=\"dwnl-btn\"[^>]*href=\"(https?://[^\"]+)",
+      "group": 1,
+      "field": "target"
+    }
+  ],
+  "output": {
+    "url": "${target}"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "decrypter:GermanTVChannelMediathek",
+  "type": "decrypter",
+  "name": "GermanTVChannelMediathek",
+  "display_name": "GermanTVChannelMediathek",
+  "version": "1.0.0",
+  "api_version": 1,
+  "entry": {
+    "kind": "declarative",
+    "file": "plugin.decl.json",
+    "sha256": "d3e9256a85081d948a7934224eb1a405a95b73151a2246782fe41799d3fa6c10"
+  },
+  "url_patterns": [
+    "https?://(?:[a-z0-9]+\\.)?frankenfernsehen\\.tv/mediathek/video/([^/]*-[0-9]{2}-[0-9]{2}-[0-9]{4}|[^/]*-[0-9]+|[^/]+$|[^/]+/)",
+    "https?://(?:[a-z0-9]+\\.)?baden-tv\\.com/mediathek/video/([^/]*-[0-9]{2}-[0-9]{2}-[0-9]{4}|[^/]*-[0-9]+|[^/]+$|[^/]+/)",
+    "https?://(?:[a-z0-9]+\\.)?muenchen\\.tv/mediathek/video/([^/]*-[0-9]{2}-[0-9]{2}-[0-9]{4}|[^/]*-[0-9]+|[^/]+$|[^/]+/)",
+    "https?://(?:[a-z0-9]+\\.)?tvingolstadt\\.de/mediathek/video/([^/]*-[0-9]{2}-[0-9]{2}-[0-9]{4}|[^/]*-[0-9]+|[^/]+$|[^/]+/)",
+    "https?://(?:[a-z0-9]+\\.)?niederbayerntv\\.de/mediathek/video/([^/]*-[0-9]{2}-[0-9]{2}-[0-9]{4}|[^/]*-[0-9]+|[^/]+$|[^/]+/)"
+  ],
+  "features": [],
+  "x-legacy-class": "jd.plugins.decrypter.GermanTVChannelMediathek",
+  "x-legacy-revision": 52783
+}

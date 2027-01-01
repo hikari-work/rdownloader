@@ -1,0 +1,19 @@
+{
+  "id": "decrypter:Invidious",
+  "type": "decrypter",
+  "name": "Invidious",
+  "display_name": "Invidious",
+  "version": "1.0.0",
+  "api_version": 1,
+  "entry": {
+    "kind": "declarative",
+    "file": "plugin.decl.json",
+    "sha256": "3fc87605c07de85f2bd6db95abe72568c4da461e68085ce9da9719e819a32c52"
+  },
+  "url_patterns": [
+    "https?://(?:[a-z0-9.-]+\\.)?(?:invidious\\.snopyta\\.org|invidious\\.kavin\\.rocks|invidious\\.zapashcanon\\.fr|invidious\\.fdn\\.fr|yewtu\\.be|invidious\\.tube|invidious\\.xyz|invidiou\\.site|invidious\\.site|invidious\\.mservice\\.ru\\.com|tube\\.connect\\.cafe|vid\\.mint\\.lgbt)/watch\\?v=[A-Za-z0-9_-]+"
+  ],
+  "features": [],
+  "x-legacy-class": "jd.plugins.decrypter.Invidious",
+  "x-legacy-revision": 51405
+}

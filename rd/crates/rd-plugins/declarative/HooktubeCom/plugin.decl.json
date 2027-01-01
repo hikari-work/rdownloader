@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "steps": [
+    {
+      "op": "extract_regex",
+      "pattern": "watch\\?v=([A-Za-z0-9_-]{11})(?:[^A-Za-z0-9_-]|$)",
+      "group": 1,
+      "field": "video_id",
+      "source": "${url}"
+    }
+  ],
+  "output": {
+    "url": "https://www.youtube.com/watch?v=${video_id}"
+  }
+}

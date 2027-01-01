@@ -1,0 +1,19 @@
+{
+  "id": "decrypter:VimeoComDecrypterPlay",
+  "type": "decrypter",
+  "name": "VimeoComDecrypterPlay",
+  "display_name": "VimeoComDecrypterPlay",
+  "version": "1.0.0",
+  "api_version": 1,
+  "entry": {
+    "kind": "declarative",
+    "file": "plugin.decl.json",
+    "sha256": "49a19b3327e30f1216216611070e308b48403161f9e04b397956880a97758933"
+  },
+  "url_patterns": [
+    "https?://player\\.vimeo\\.com/play/[0-9]+\\?s=[0-9]+(_[0-9]+_[a-f0-9]+)?"
+  ],
+  "features": [],
+  "x-legacy-class": "jd.plugins.decrypter.VimeoComDecrypterPlay",
+  "x-legacy-revision": 41283
+}

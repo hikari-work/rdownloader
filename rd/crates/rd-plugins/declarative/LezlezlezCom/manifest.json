@@ -1,0 +1,19 @@
+{
+  "id": "decrypter:LezlezlezCom",
+  "type": "decrypter",
+  "name": "LezlezlezCom",
+  "display_name": "LezlezlezCom",
+  "version": "1.0.0",
+  "api_version": 1,
+  "entry": {
+    "kind": "declarative",
+    "file": "plugin.decl.json",
+    "sha256": "06038e05405f24f9e07ded05a4b33adf7106b4a4f6c9a58193114bd8ce22628a"
+  },
+  "url_patterns": [
+    "https?://(?:www\\.)?lezlezlez\\.com/mediaswf\\.php\\?type=vid&name=[^<>\"/]+\\.flv"
+  ],
+  "features": [],
+  "x-legacy-class": "jd.plugins.decrypter.LezlezlezCom",
+  "x-legacy-revision": 49213
+}

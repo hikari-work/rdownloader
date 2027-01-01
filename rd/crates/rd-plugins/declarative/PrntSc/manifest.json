@@ -1,0 +1,19 @@
+{
+  "id": "decrypter:PrntSc",
+  "type": "decrypter",
+  "name": "PrntSc",
+  "display_name": "PrntSc",
+  "version": "1.0.0",
+  "api_version": 1,
+  "entry": {
+    "kind": "declarative",
+    "file": "plugin.decl.json",
+    "sha256": "264fe32e39b3492522c3377e35763e1f89462d08256fc0a98750aa54f2a2b8d2"
+  },
+  "url_patterns": [
+    "https?://(?:www\\.)?prnt\\.sc/(?:[0-9A-Za-fh-ln-z][A-Za-z0-9]*|g(?:$|[^A-Za-z0-9]|(?:[0-9A-Zb-z][A-Za-z0-9]*|a(?:$|[^A-Za-z0-9]|(?:[0-9A-Za-km-z][A-Za-z0-9]*|l(?:$|[^A-Za-z0-9]|(?:[0-9A-Za-km-z][A-Za-z0-9]*|l(?:$|[^A-Za-z0-9]|(?:[0-9A-Za-df-z][A-Za-z0-9]*|e(?:$|[^A-Za-z0-9]|(?:[0-9A-Za-qs-z][A-Za-z0-9]*|r(?:$|[^A-Za-z0-9]|(?:[0-9A-Za-xz][A-Za-z0-9]*))))))))))))|m(?:$|[^A-Za-z0-9]|(?:[0-9A-Zb-z][A-Za-z0-9]*|a(?:$|[^A-Za-z0-9]|(?:[0-9A-Za-hj-mo-z][A-Za-z0-9]*|i(?:$|[^A-Za-z0-9]|(?:[0-9A-Za-km-z][A-Za-z0-9]*|l(?:$|[^A-Za-z0-9]|(?:[0-9A-Za-su-z][A-Za-z0-9]*|t(?:$|[^A-Za-z0-9]|(?:[0-9A-Za-np-z][A-Za-z0-9]*))))))|n(?:$|[^A-Za-z0-9]|(?:[0-9A-Za-hj-z][A-Za-z0-9]*|i(?:$|[^A-Za-z0-9]|(?:[0-9A-Za-eg-z][A-Za-z0-9]*|f(?:$|[^A-Za-z0-9]|(?:[0-9A-Za-df-z][A-Za-z0-9]*|e(?:$|[^A-Za-z0-9]|(?:[0-9A-Za-rt-z][A-Za-z0-9]*|s(?:$|[^A-Za-z0-9]|(?:[0-9A-Za-su-z][A-Za-z0-9]*)))))))))))))))"
+  ],
+  "features": [],
+  "x-legacy-class": "jd.plugins.decrypter.PrntSc",
+  "x-legacy-revision": 48423
+}

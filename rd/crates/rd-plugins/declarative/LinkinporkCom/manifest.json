@@ -1,0 +1,19 @@
+{
+  "id": "decrypter:LinkinporkCom",
+  "type": "decrypter",
+  "name": "LinkinporkCom",
+  "display_name": "LinkinporkCom",
+  "version": "1.0.0",
+  "api_version": 1,
+  "entry": {
+    "kind": "declarative",
+    "file": "plugin.decl.json",
+    "sha256": "261b26bbae85bf9476b7beed5d8fe39a0c0b5b54faec17de048815bee431b195"
+  },
+  "url_patterns": [
+    "https?://(?:www\\.)?linkinpork\\.com/\\?s=.+"
+  ],
+  "features": [],
+  "x-legacy-class": "jd.plugins.decrypter.LinkinporkCom",
+  "x-legacy-revision": 52501
+}

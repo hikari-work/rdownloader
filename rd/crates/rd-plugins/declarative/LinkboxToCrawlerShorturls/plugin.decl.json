@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "steps": [
+    {
+      "op": "extract_regex",
+      "pattern": "https?://(?:www\\.)?(?:lbx\\.to|lbx\\.so)/(d|f|i|s)/([A-Za-z0-9]+)",
+      "group": 1,
+      "field": "info",
+      "source": "${url}"
+    }
+  ],
+  "output": {
+    "url": "https://www.linkbox.to/a/${info:1}/${info:2}"
+  }
+}

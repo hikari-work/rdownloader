@@ -1,0 +1,19 @@
+{
+  "id": "decrypter:SwrMediathekDeDecrypter",
+  "type": "decrypter",
+  "name": "SwrMediathekDeDecrypter",
+  "display_name": "SwrMediathekDeDecrypter",
+  "version": "1.0.0",
+  "api_version": 1,
+  "entry": {
+    "kind": "declarative",
+    "file": "plugin.decl.json",
+    "sha256": "bf6a7839ad7258417cdbfb51c806e279c1911b65e84168fc0b627a9a1656ae7b"
+  },
+  "url_patterns": [
+    "https?://(?:www\\.)?swrmediathek\\.de/player\\.htm\\?show=[a-f0-9-]+"
+  ],
+  "features": [],
+  "x-legacy-class": "jd.plugins.decrypter.SwrMediathekDeDecrypter",
+  "x-legacy-revision": 43973
+}
