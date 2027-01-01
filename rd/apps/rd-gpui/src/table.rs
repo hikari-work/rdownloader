@@ -227,6 +227,12 @@ pub struct SortState {
 }
 
 impl SortState {
+    /// Sort indicator shown on `column`'s header when it is the active sort.
+    pub fn indicator(&self, column: Column) -> Option<SortDirection> {
+        let target = SortColumn::from_column(column)?;
+        (self.column == Some(target)).then_some(self.direction)
+    }
+
     /// Header click cycle: ascending -> descending -> default.
     pub fn click(&mut self, column: SortColumn) {
         match self.column {
@@ -444,6 +450,8 @@ pub struct TableLink {
     pub exception: Option<Arc<str>>,
     /// Link is active while the engine runs.
     pub running: bool,
+    /// Number of connection chunks configured for the link (0 = default).
+    pub chunks: u32,
 }
 
 impl Default for TableLink {
@@ -484,6 +492,7 @@ impl Default for TableLink {
             part: None,
             exception: None,
             running: false,
+            chunks: 0,
         }
     }
 }
@@ -746,6 +755,7 @@ fn table_link_from_download(
             .map(|v| v as u32),
         exception: prop_str("exception"),
         running: running_engine && AppState::is_link_active(link),
+        chunks: link.chunks,
     }
 }
 
@@ -801,6 +811,7 @@ fn table_link_from_crawled(link: &CrawledLink, pkg: &CrawledPackage, index: usiz
             .map(|v| v as u32),
         exception: prop_str("exception"),
         running: false,
+        chunks: 0,
     }
 }
 
@@ -2727,6 +2738,74 @@ mod tests {
     }
 
     #[test]
+    fn sort_indicator_tracks_active_column_and_direction() {
+        let mut p = TableProjection::build(small_snapshot());
+        assert_eq!(p.sort().indicator(Column::Size), None);
+        p.click_sort(Column::Size);
+        assert_eq!(p.sort().indicator(Column::Size), Some(SortDirection::Asc));
+        assert_eq!(p.sort().indicator(Column::Hoster), None);
+        p.click_sort(Column::Size);
+        assert_eq!(p.sort().indicator(Column::Size), Some(SortDirection::Desc));
+        p.click_sort(Column::Size);
+        assert_eq!(p.sort().indicator(Column::Size), None);
+        assert_eq!(p.sort().indicator(Column::Variant), None);
+    }
+
+    #[test]
+    fn select_and_reveal_after_rebuild_and_collapsed_package() {
+        let mut p = TableProjection::build(small_snapshot());
+        p.set_viewport(0, 0.0, 5);
+        p.select_and_reveal(NodeId::Link(LinkId(11)));
+        assert_eq!(p.selection().lead(), Some(NodeId::Link(LinkId(11))));
+        assert_eq!(p.selection().len(), 1);
+        let scroll = p.take_pending_scroll().expect("reveal scroll target");
+        assert_eq!(scroll.first_row, 2);
+        assert_eq!(scroll.offset_px, 0.0);
+        // Hidden child of a collapsed package reveals its package row without expanding.
+        p.set_expanded(PackageId(2), false);
+        p.select_and_reveal(NodeId::Link(LinkId(21)));
+        assert!(!p.is_expanded(PackageId(2)));
+        assert_eq!(p.selection().lead(), Some(NodeId::Package(PackageId(2))));
+        let scroll = p.take_pending_scroll().expect("package reveal scroll");
+        assert_eq!(scroll.first_row, 4);
+        // Structural rebuild removing a selected node drops it and keeps survivors.
+        let mut next = small_snapshot();
+        let map = Arc::make_mut(&mut next);
+        map.content_version = 2;
+        map.links.remove(&LinkId(11));
+        if let Some(pkg) = map.packages.first_mut() {
+            pkg.links.retain(|id| *id != LinkId(11));
+        }
+        p.select_click(NodeId::Link(LinkId(11)), SelectMode::Replace);
+        p.select_click(NodeId::Package(PackageId(1)), SelectMode::Toggle);
+        p.apply_structural(next);
+        assert!(p.selection().contains(NodeId::Package(PackageId(1))));
+        assert!(!p.selection().contains(NodeId::Link(LinkId(11))));
+    }
+
+    #[test]
+    fn quick_filter_keeps_search_snapshot_when_selection_survives() {
+        let mut p = TableProjection::build(small_snapshot());
+        p.set_viewport(0, 0.0, 5);
+        p.select_click(NodeId::Link(LinkId(11)), SelectMode::Replace);
+        p.set_search(SearchQuery {
+            category: SearchCategory::Filename,
+            mode: MatchMode::Plain,
+            text: "mkv".into(),
+        })
+        .unwrap();
+        assert!(p.has_search_snapshot());
+        p.set_quick_filter(QuickFilter {
+            hoster: Some("host-a.com".into()),
+            ..QuickFilter::default()
+        });
+        assert!(p.selection().contains(NodeId::Link(LinkId(11))));
+        assert!(p.has_search_snapshot());
+        p.set_search(SearchQuery::default()).unwrap();
+        assert!(!p.has_search_snapshot());
+    }
+
+    #[test]
     fn quick_filter_switch_preserves_selection_and_lead_row() {
         let s = small_snapshot();
         let mut p = TableProjection::build(s);
@@ -2744,6 +2823,28 @@ mod tests {
         // Lead stays at the same viewport height: index 1 -> first_row 0.
         assert_eq!(scroll.first_row, 0);
         assert_eq!(p.index_of(NodeId::Link(LinkId(11))), Some(1));
+    }
+
+    #[test]
+    fn table_link_carries_chunks_from_download_snapshot() {
+        let mut state = AppState::empty();
+        state
+            .packages
+            .push(DownloadPackage::new(PackageId(1), "Pack", "", 0, 0));
+        let mut link = DownloadLink::new(
+            LinkId(1),
+            PackageId(1),
+            "https://h/file.bin",
+            rd_core::PluginId::parse("hoster:directhttp").expect("plugin id"),
+            0,
+        );
+        link.name = "file.bin".into();
+        link.hoster = "h".into();
+        link.chunks = 8;
+        link.enabled = true;
+        state.links.insert(LinkId(1), link);
+        let snap = TableSnapshot::from_downloads(&state);
+        assert_eq!(snap.links.get(&LinkId(1)).unwrap().chunks, 8);
     }
 
     #[test]

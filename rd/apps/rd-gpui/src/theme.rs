@@ -69,6 +69,25 @@ impl UiTheme {
     pub fn fg_on_surface_contrast(&self) -> f64 {
         self.tokens.fg_on_surface_contrast()
     }
+
+    /// Contrast of the disabled foreground token on `surface`.
+    pub fn disabled_on_surface_contrast(&self) -> f64 {
+        self.tokens.disabled_on_surface_contrast()
+    }
+
+    /// Resolves a row background token name from `views::downloads::row_visual`.
+    pub fn row_color(&self, token: &str) -> rd_theme::Rgba {
+        use crate::views::downloads::{
+            ROW_BG_ALTERNATE, ROW_BG_DROP, ROW_BG_HIGHLIGHT, ROW_BG_SURFACE,
+        };
+        match token {
+            ROW_BG_ALTERNATE => self.tokens.row_alternate,
+            ROW_BG_HIGHLIGHT => self.tokens.package_row,
+            ROW_BG_DROP => self.tokens.drop_highlight,
+            ROW_BG_SURFACE => self.tokens.surface,
+            _ => self.tokens.surface,
+        }
+    }
 }
 
 #[cfg(test)]
@@ -79,6 +98,10 @@ mod tests {
     fn both_variants_meet_text_contrast() {
         assert!(UiTheme::light().fg_on_surface_contrast() >= 4.5);
         assert!(UiTheme::dark().fg_on_surface_contrast() >= 4.5);
+        assert!(
+            UiTheme::light().disabled_on_surface_contrast() >= 2.0,
+            "disabled token must remain visible"
+        );
     }
 
     #[test]
@@ -99,5 +122,20 @@ mod tests {
             .config
             .insert("gui.icon_set".into(), serde_json::json!("unknown"));
         assert_eq!(UiTheme::from_state(&state).icon_set, IconSet::Standard);
+    }
+
+    #[test]
+    fn row_tokens_resolve_to_theme_colors() {
+        use crate::views::downloads::{
+            ROW_BG_ALTERNATE, ROW_BG_DROP, ROW_BG_HIGHLIGHT, ROW_BG_SURFACE,
+        };
+        let light = UiTheme::light();
+        assert_eq!(light.row_color(ROW_BG_SURFACE), light.tokens.surface);
+        assert_eq!(
+            light.row_color(ROW_BG_ALTERNATE),
+            light.tokens.row_alternate
+        );
+        assert_eq!(light.row_color(ROW_BG_HIGHLIGHT), light.tokens.package_row);
+        assert_eq!(light.row_color(ROW_BG_DROP), light.tokens.drop_highlight);
     }
 }

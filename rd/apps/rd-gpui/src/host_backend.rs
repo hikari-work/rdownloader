@@ -97,10 +97,20 @@ pub fn project_host_snapshot(snapshot: &HostSnapshot) -> AppState {
             .config_value("gui", "ClipboardMonitored")
             .and_then(Value::as_bool)
             .unwrap_or(false),
-        silent_mode: false,
-        speed_limiter_active: watchdog.speed_limit > 0,
+        silent_mode: state
+            .config_value("gui", "silent_mode")
+            .and_then(Value::as_bool)
+            .unwrap_or(false),
+        speed_limiter_active: watchdog.speed_limit > 0
+            || state
+                .config_value("general", "DownloadSpeedLimitEnabled")
+                .and_then(Value::as_bool)
+                .unwrap_or(false),
         global_premium: snapshot.accounts.use_available_accounts,
-        always_on_top: false,
+        always_on_top: state
+            .config_value("gui", "always_on_top")
+            .and_then(Value::as_bool)
+            .unwrap_or(false),
         update_available: false,
     };
     state.has_tray = false;

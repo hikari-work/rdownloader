@@ -1,5 +1,6 @@
 //! Theme tokens (light/dark), icon set resolution and optional SVG rasterization.
 
+mod bundled;
 mod color;
 mod icon;
 mod tokens;
@@ -9,13 +10,16 @@ pub mod raster;
 
 pub use color::Rgba;
 pub use icon::{
-    ColorRole, IconAsset, IconCacheKey, IconFormat, IconResolver, IconSet, ScaleFactor, ICON_SETS,
-    PLACEHOLDER_KEY,
+    BundledIcon, BundledIcons, ColorRole, IconAsset, IconCacheKey, IconFormat, IconResolver,
+    IconSet, ScaleFactor, BUNDLED_ICONS, ICON_SETS, PLACEHOLDER_KEY,
 };
-pub use tokens::{ThemeTokens, ThemeVariant};
+pub use tokens::{ThemeTokens, ThemeVariant, MIN_TEXT_CONTRAST};
 
 #[cfg(feature = "raster")]
-pub use raster::{placeholder_rgba, rasterize_svg, RasterImage};
+pub use raster::{
+    placeholder_rgba, rasterize_svg, rasterize_svg_with_tint, IconCache, RasterImage,
+    DEFAULT_ICON_CACHE_CAPACITY,
+};
 
 /// Errors raised by optional theme operations.
 #[derive(Debug, thiserror::Error)]

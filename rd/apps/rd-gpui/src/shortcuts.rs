@@ -7,7 +7,7 @@ use std::fmt;
 use serde::{Deserialize, Serialize};
 
 use crate::bridge::{MoveDelta, UiCommand};
-use crate::state::Tab;
+use crate::state::{AppState, Tab};
 use crate::table::NodeId;
 
 /// Logical keys used by the shortcut table.
@@ -71,6 +71,10 @@ pub enum Key {
     Home,
     /// End key.
     End,
+    /// Page Up key.
+    PageUp,
+    /// Page Down key.
+    PageDown,
 }
 
 impl Key {
@@ -107,6 +111,8 @@ impl Key {
             "right" => Self::Right,
             "home" => Self::Home,
             "end" => Self::End,
+            "pageup" | "pgup" => Self::PageUp,
+            "pagedown" | "pgdn" => Self::PageDown,
             _ => return Err(ShortcutError::InvalidAccelerator(token.to_owned())),
         };
         Ok(key)
@@ -144,6 +150,8 @@ impl Key {
             Self::Right => "Right",
             Self::Home => "Home",
             Self::End => "End",
+            Self::PageUp => "PageUp",
+            Self::PageDown => "PageDown",
         }
     }
 }
@@ -316,6 +324,14 @@ pub enum ShortcutAction {
     SelectUp,
     /// Select the row below.
     SelectDown,
+    /// Select one page up.
+    SelectPageUp,
+    /// Select one page down.
+    SelectPageDown,
+    /// Select the first row.
+    SelectHome,
+    /// Select the last row.
+    SelectEnd,
     /// Switch to tab by one-based index.
     SelectTab(u8),
     /// Remove selected search history entry.
@@ -347,7 +363,11 @@ impl ShortcutAction {
             | Self::MoveBottom
             | Self::Space
             | Self::SelectUp
-            | Self::SelectDown => ShortcutContext::Table,
+            | Self::SelectDown
+            | Self::SelectPageUp
+            | Self::SelectPageDown
+            | Self::SelectHome
+            | Self::SelectEnd => ShortcutContext::Table,
             Self::DeleteHistoryEntry => ShortcutContext::Search,
             Self::CaptchaRotateRight | Self::CaptchaRotateLeft | Self::CaptchaGreyscale => {
                 ShortcutContext::CaptchaImage
@@ -382,6 +402,10 @@ impl ShortcutAction {
             Self::Enter => "action.accept",
             Self::SelectUp => "action.select_up",
             Self::SelectDown => "action.select_down",
+            Self::SelectPageUp => "action.select_page_up",
+            Self::SelectPageDown => "action.select_page_down",
+            Self::SelectHome => "action.select_home",
+            Self::SelectEnd => "action.select_end",
             Self::SelectTab(_) => "action.select_tab",
             Self::DeleteHistoryEntry => "action.delete_history_entry",
             Self::CaptchaRotateRight => "action.rotate_right",
@@ -689,6 +713,30 @@ impl ShortcutTable {
             M::NONE,
             ShortcutContext::Table,
         );
+        add(
+            ShortcutAction::SelectHome,
+            Home,
+            M::NONE,
+            ShortcutContext::Table,
+        );
+        add(
+            ShortcutAction::SelectEnd,
+            End,
+            M::NONE,
+            ShortcutContext::Table,
+        );
+        add(
+            ShortcutAction::SelectPageUp,
+            PageUp,
+            M::NONE,
+            ShortcutContext::Table,
+        );
+        add(
+            ShortcutAction::SelectPageDown,
+            PageDown,
+            M::NONE,
+            ShortcutContext::Table,
+        );
         // Search field.
         add(
             ShortcutAction::DeleteHistoryEntry,
@@ -933,6 +981,21 @@ pub enum LocalAction {
     ResetWindowGeometry,
 }
 
+/// Selection movement produced by a navigation shortcut when a viewport row
+/// count is needed by the view (PageUp/PageDown) or an absolute edge is
+/// requested (Home/End).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum SelectionStep {
+    /// Move the lead one page up.
+    PageUp,
+    /// Move the lead one page down.
+    PageDown,
+    /// Move the lead to the first visible row.
+    First,
+    /// Move the lead to the last visible row.
+    Last,
+}
+
 /// Context used to map an action to a command.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct DispatchContext {
@@ -953,6 +1016,8 @@ pub struct DispatchOutput {
     pub command: Option<UiCommand>,
     /// Local UI behavior.
     pub local: Option<LocalAction>,
+    /// Viewport-dependent selection movement (PageUp/PageDown/Home/End).
+    pub selection_step: Option<SelectionStep>,
 }
 
 impl DispatchOutput {
@@ -960,6 +1025,7 @@ impl DispatchOutput {
         Self {
             command: None,
             local: Some(local),
+            selection_step: None,
         }
     }
 
@@ -967,6 +1033,15 @@ impl DispatchOutput {
         Self {
             command: Some(command),
             local: None,
+            selection_step: None,
+        }
+    }
+
+    fn selection_step(selection_step: SelectionStep) -> Self {
+        Self {
+            command: None,
+            local: None,
+            selection_step: Some(selection_step),
         }
     }
 }
@@ -1067,6 +1142,10 @@ pub fn dispatch_action(action: ShortcutAction, ctx: &DispatchContext) -> Dispatc
             delta: 1,
             extend: false,
         }),
+        ShortcutAction::SelectPageUp => DispatchOutput::selection_step(SelectionStep::PageUp),
+        ShortcutAction::SelectPageDown => DispatchOutput::selection_step(SelectionStep::PageDown),
+        ShortcutAction::SelectHome => DispatchOutput::selection_step(SelectionStep::First),
+        ShortcutAction::SelectEnd => DispatchOutput::selection_step(SelectionStep::Last),
         ShortcutAction::SelectTab(index) => {
             if (1..=4).contains(&index) {
                 DispatchOutput::local(LocalAction::SwitchTab(Tab::from_index(index as usize - 1)))
@@ -1091,11 +1170,37 @@ pub fn handle_chord(
 ) -> Option<DispatchOutput> {
     let action = table.resolve(chord, focus)?;
     let output = dispatch_action(action, ctx);
-    if output.command.is_none() && output.local.is_none() {
+    if output.command.is_none() && output.local.is_none() && output.selection_step.is_none() {
         None
     } else {
         Some(output)
     }
+}
+
+/// Dialog id used for the "do not ask again" delete confirmation flag.
+pub const CONFIRM_DELETE_DIALOG_ID: &str = "confirm_delete_links";
+
+/// True when the user disabled the delete confirmation prompt via
+/// `gui.dont_show_again` (object map or id array keyed by dialog id).
+pub fn delete_confirm_dismissed(state: &AppState) -> bool {
+    match state.config_value("gui", "dont_show_again") {
+        Some(serde_json::Value::Object(map)) => map
+            .get(CONFIRM_DELETE_DIALOG_ID)
+            .and_then(serde_json::Value::as_bool)
+            .unwrap_or(false),
+        Some(serde_json::Value::Array(items)) => items
+            .iter()
+            .any(|v| v.as_str() == Some(CONFIRM_DELETE_DIALOG_ID)),
+        _ => false,
+    }
+}
+
+/// True when a delete shortcut should open the confirmation dialog.
+pub fn delete_confirmation_required(state: &AppState, action: ShortcutAction) -> bool {
+    matches!(
+        action,
+        ShortcutAction::Delete | ShortcutAction::DeleteFinal | ShortcutAction::DeleteFinalShift
+    ) && !delete_confirm_dismissed(state)
 }
 
 /// Validates a chart of accelerator strings for duplicate chords in one context.
@@ -1464,5 +1569,138 @@ mod tests {
             validate_accelerators(&entries),
             Err(ShortcutError::Duplicate { .. })
         ));
+    }
+
+    #[test]
+    fn page_home_end_and_enter_bindings_dispatch() {
+        let table = ShortcutTable::default_for(Platform::WindowsLinux);
+        let ctx = DispatchContext::default();
+        let step = |key: Key| {
+            handle_chord(
+                &table,
+                KeyChord::new(key, Modifiers::NONE),
+                FocusTarget::Table,
+                &ctx,
+            )
+            .and_then(|out| out.selection_step)
+        };
+        assert_eq!(step(Key::PageUp), Some(SelectionStep::PageUp));
+        assert_eq!(step(Key::PageDown), Some(SelectionStep::PageDown));
+        assert_eq!(step(Key::Home), Some(SelectionStep::First));
+        assert_eq!(step(Key::End), Some(SelectionStep::Last));
+        // Alt+Home/End remain reorder actions, not selection edges.
+        assert_eq!(
+            table.resolve(KeyChord::new(Key::Home, Modifiers::ALT), FocusTarget::Table),
+            Some(ShortcutAction::MoveTop)
+        );
+        assert_eq!(
+            table.resolve(KeyChord::new(Key::End, Modifiers::ALT), FocusTarget::Table),
+            Some(ShortcutAction::MoveBottom)
+        );
+        assert_eq!(
+            table.resolve(
+                KeyChord::new(Key::PageUp, Modifiers::NONE),
+                FocusTarget::TextInput
+            ),
+            None
+        );
+        // Enter keeps its global accept binding and dispatches locally.
+        assert_eq!(
+            table.resolve(
+                KeyChord::new(Key::Enter, Modifiers::NONE),
+                FocusTarget::Table
+            ),
+            Some(ShortcutAction::Enter)
+        );
+        let out = dispatch_action(ShortcutAction::Enter, &ctx);
+        assert_eq!(out.local, Some(LocalAction::AcceptDefault));
+        assert_eq!(
+            KeyChord::parse("PageUp").unwrap(),
+            KeyChord::new(Key::PageUp, Modifiers::NONE)
+        );
+        assert_eq!(
+            KeyChord::parse("Ctrl+PgDn").unwrap(),
+            KeyChord::new(Key::PageDown, Modifiers::CTRL)
+        );
+    }
+
+    #[test]
+    fn delete_variants_and_alt_reorder_map() {
+        let table = ShortcutTable::default_for(Platform::WindowsLinux);
+        let table_focus = FocusTarget::Table;
+        assert_eq!(
+            table.resolve(KeyChord::new(Key::Delete, Modifiers::NONE), table_focus),
+            Some(ShortcutAction::Delete)
+        );
+        assert_eq!(
+            table.resolve(KeyChord::new(Key::Delete, Modifiers::CTRL), table_focus),
+            Some(ShortcutAction::DeleteFinal)
+        );
+        assert_eq!(
+            table.resolve(
+                KeyChord::new(Key::Delete, Modifiers::CTRL_SHIFT),
+                table_focus
+            ),
+            Some(ShortcutAction::DeleteFinalShift)
+        );
+        assert_eq!(
+            table.resolve(KeyChord::new(Key::Down, Modifiers::ALT), table_focus),
+            Some(ShortcutAction::MoveDown)
+        );
+        let ctx = DispatchContext {
+            selection: vec![NodeId::Link(rd_core::LinkId(1))],
+            ..DispatchContext::default()
+        };
+        assert_eq!(
+            dispatch_action(ShortcutAction::DeleteFinalShift, &ctx).command,
+            Some(UiCommand::DeleteSelection {
+                nodes: ctx.selection.clone(),
+                delete_files: true,
+                final_selection: true,
+            })
+        );
+        assert_eq!(
+            dispatch_action(ShortcutAction::MoveBottom, &ctx).command,
+            Some(UiCommand::MoveRows {
+                nodes: ctx.selection.clone(),
+                delta: MoveDelta::Bottom,
+            })
+        );
+    }
+
+    #[test]
+    fn delete_confirmation_gate_reads_dont_show_again() {
+        let state = AppState::empty();
+        assert!(delete_confirmation_required(&state, ShortcutAction::Delete));
+        assert!(delete_confirmation_required(
+            &state,
+            ShortcutAction::DeleteFinal
+        ));
+        assert!(!delete_confirmation_required(&state, ShortcutAction::Copy));
+        let mut dismissed = AppState::empty();
+        dismissed.config.insert(
+            "gui.dont_show_again".into(),
+            serde_json::json!({ CONFIRM_DELETE_DIALOG_ID: true }),
+        );
+        assert!(!delete_confirmation_required(
+            &dismissed,
+            ShortcutAction::Delete
+        ));
+        assert!(delete_confirm_dismissed(&dismissed));
+        let mut array = AppState::empty();
+        array.config.insert(
+            "gui.dont_show_again".into(),
+            serde_json::json!([CONFIRM_DELETE_DIALOG_ID]),
+        );
+        assert!(!delete_confirmation_required(
+            &array,
+            ShortcutAction::DeleteFinalShift
+        ));
+        let mut other = AppState::empty();
+        other.config.insert(
+            "gui.dont_show_again".into(),
+            serde_json::json!({ "other_dialog": true }),
+        );
+        assert!(delete_confirmation_required(&other, ShortcutAction::Delete));
     }
 }

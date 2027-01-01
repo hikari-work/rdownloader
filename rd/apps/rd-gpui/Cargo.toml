@@ -11,8 +11,11 @@ path = "src/main.rs"
 [dependencies]
 rd-core = { workspace = true }
 rd-i18n = { workspace = true }
-rd-theme = { workspace = true }
+rd-theme = { workspace = true, features = ["raster"] }
 rd-host = { workspace = true }
+rd-security = { workspace = true }
+sha2 = { workspace = true }
+hex = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 tokio = { workspace = true }

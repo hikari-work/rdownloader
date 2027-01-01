@@ -278,19 +278,41 @@ impl SearchHistory {
         None
     }
 
-    /// Serializes the history as a JSON array for `cfg/gui.json`.
+    /// Serializes the history as a JSON array value for `gui.search_history`.
+    pub fn to_value(&self) -> serde_json::Value {
+        serde_json::Value::Array(
+            self.entries
+                .iter()
+                .cloned()
+                .map(serde_json::Value::String)
+                .collect(),
+        )
+    }
+
+    /// Restores a history from the `gui.search_history` value, capped at `max_len`.
+    pub fn from_value(value: &serde_json::Value, max_len: usize) -> Self {
+        let entries: Vec<&str> = value
+            .as_array()
+            .map(|items| items.iter().filter_map(|v| v.as_str()).collect())
+            .unwrap_or_default();
+        let mut history = Self::new(max_len);
+        for entry in entries.into_iter().rev() {
+            history.add(entry);
+        }
+        history
+    }
+
+    /// Serializes the history as a JSON array string for `cfg/gui.json`.
     pub fn to_json(&self) -> String {
-        serde_json::to_string(&self.entries).unwrap_or_else(|_| "[]".to_owned())
+        self.to_value().to_string()
     }
 
     /// Restores a history from a JSON array, capped at `max_len`.
     pub fn from_json(json: &str, max_len: usize) -> Self {
-        let entries: Vec<String> = serde_json::from_str(json).unwrap_or_default();
-        let mut history = Self::new(max_len);
-        for entry in entries.into_iter().rev() {
-            history.add(&entry);
+        match serde_json::from_str::<serde_json::Value>(json) {
+            Ok(value) => Self::from_value(&value, max_len),
+            Err(_) => Self::new(max_len),
         }
-        history
     }
 }
 
@@ -391,9 +413,21 @@ impl SearchField {
         }
     }
 
-    /// Sets the history capacity.
+    /// Sets the history capacity; excess entries are dropped.
     pub fn set_history_capacity(&mut self, max_len: usize) {
-        self.history.max_len = max_len.min(250);
+        let cap = max_len.min(250);
+        self.history.max_len = cap;
+        self.history.entries.truncate(cap);
+    }
+
+    /// Replaces the history (e.g. after loading `gui.search_history`).
+    pub fn set_history(&mut self, history: SearchHistory) {
+        self.history = history;
+    }
+
+    /// Current history serialized for the `gui.search_history` config value.
+    pub fn history_value(&self) -> serde_json::Value {
+        self.history.to_value()
     }
 
     /// Installs a callback invoked whenever the history changes (persistence hook).
@@ -463,6 +497,17 @@ impl SearchField {
     /// Suggestion rows for the popup, newest first, max 10.
     pub fn suggestions(&self) -> Vec<&str> {
         self.history.suggestions(&self.text, SEARCH_POPUP_MAX_ROWS)
+    }
+
+    /// Popup rows in top-to-bottom visual order for the fixed field direction.
+    /// Upward fields put the oldest row at the top and the newest at the
+    /// bottom; downward fields keep newest at the top.
+    pub fn popup_rows(&self) -> Vec<&str> {
+        let mut rows = self.suggestions();
+        if self.direction == PopupDirection::Up {
+            rows.reverse();
+        }
+        rows
     }
 
     /// Replaces the text as typed by the user and schedules the debounce.
@@ -590,10 +635,7 @@ impl SearchField {
         let next = match self.popup_selected {
             None => 0,
             Some(mut i) => {
-                let mut step = older;
-                if self.direction == PopupDirection::Down {
-                    step = -step;
-                }
+                let step = older;
                 if step >= 0 {
                     i += 1;
                     if i >= len {
@@ -945,5 +987,75 @@ mod tests {
         let outcome = field.handle_key(SearchKey::Delete, 10);
         assert_eq!(outcome, SearchOutcome::TextChanged);
         assert_eq!(field.text(), "ab");
+    }
+
+    #[test]
+    fn history_config_value_roundtrip_and_capacity_truncation() {
+        let mut h = SearchHistory::new(25);
+        for term in ["one", "two", "one"] {
+            h.add(term);
+        }
+        let value = h.to_value();
+        assert_eq!(value, serde_json::json!(["one", "two"]));
+        let restored = SearchHistory::from_value(&value, 25);
+        assert_eq!(restored.entries().collect::<Vec<_>>(), vec!["one", "two"]);
+        // Invalid or non-array values fall back to an empty history.
+        assert!(SearchHistory::from_value(&serde_json::json!({"x": 1}), 25).is_empty());
+        assert!(SearchHistory::from_json("{", 25).is_empty());
+        // Disabled history keeps nothing.
+        assert!(SearchHistory::from_value(&value, 0).is_empty());
+        // Shrinking capacity drops the oldest entries.
+        let mut field = SearchField::new(PopupDirection::Up);
+        field.set_history(h);
+        field.set_history_capacity(1);
+        assert_eq!(field.history().entries().collect::<Vec<_>>(), vec!["one"]);
+        assert_eq!(field.history_value(), serde_json::json!(["one"]));
+    }
+
+    #[test]
+    fn temporary_focus_loss_keeps_state_and_permanent_loss_drops_completion() {
+        let mut field = SearchField::new(PopupDirection::Up);
+        field.set_text("report.pdf", 0);
+        field.handle_key(SearchKey::Enter, 0);
+        field.set_text("rep", 10);
+        assert_eq!(field.completion(), "ort.pdf");
+        field.focus_lost(false);
+        assert_eq!(field.completion(), "ort.pdf");
+        assert_eq!(field.history().len(), 1);
+        field.focus_lost(true);
+        assert!(field.completion().is_empty());
+        assert_eq!(field.text(), "rep");
+        let entries: Vec<&str> = field.history().entries().collect();
+        assert_eq!(entries, vec!["rep", "report.pdf"]);
+    }
+
+    #[test]
+    fn popup_rows_order_follows_fixed_direction() {
+        let mut up = SearchField::new(PopupDirection::Up);
+        for term in ["one", "two", "three"] {
+            up.set_text(term, 0);
+            up.handle_key(SearchKey::Enter, 0);
+        }
+        up.set_text("", 10);
+        assert_eq!(up.popup_rows(), vec!["one", "two", "three"]);
+        // First Down press in an upward popup opens it and selects newest.
+        up.handle_key(SearchKey::Down, 20);
+        assert!(up.popup_open());
+        assert_eq!(up.popup_selected(), Some(0));
+        let mut down = SearchField::new(PopupDirection::Down);
+        for term in ["one", "two", "three"] {
+            down.set_text(term, 0);
+            down.handle_key(SearchKey::Enter, 0);
+        }
+        down.set_text("", 10);
+        assert_eq!(down.popup_rows(), vec!["three", "two", "one"]);
+        down.handle_key(SearchKey::Down, 20);
+        assert_eq!(down.popup_selected(), Some(0));
+        down.handle_key(SearchKey::Down, 20);
+        assert_eq!(down.popup_selected(), Some(1));
+        down.handle_key(SearchKey::Up, 20);
+        assert_eq!(down.popup_selected(), Some(0));
+        down.handle_key(SearchKey::Up, 20);
+        assert_eq!(down.popup_selected(), None);
     }
 }

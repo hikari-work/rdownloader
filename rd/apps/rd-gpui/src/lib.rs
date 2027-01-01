@@ -7,6 +7,7 @@
 pub mod bridge;
 pub mod host_backend;
 pub mod i18n_keys;
+pub mod icons;
 pub mod search;
 pub mod shortcuts;
 pub mod state;
