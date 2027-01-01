@@ -1,0 +1,19 @@
+{
+  "id": "decrypter:ClictuneCom",
+  "type": "decrypter",
+  "name": "ClictuneCom",
+  "display_name": "ClictuneCom",
+  "version": "1.0.0",
+  "api_version": 1,
+  "entry": {
+    "kind": "declarative",
+    "file": "plugin.decl.json",
+    "sha256": "1a218dc19768ed4cc669eac49503657a334acccf1c43747ebd131c65b48cf7da"
+  },
+  "url_patterns": [
+    "https?://(?:www\\.)?(?:clictune\\.com|mylinks\\.xyz|dlink4\\.com|dlink8\\.com)/([A-Za-z0-9]+)"
+  ],
+  "features": [],
+  "x-legacy-class": "jd.plugins.decrypter.ClictuneCom",
+  "x-legacy-revision": 52640
+}

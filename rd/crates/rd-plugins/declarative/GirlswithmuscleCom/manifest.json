@@ -1,0 +1,19 @@
+{
+  "id": "decrypter:GirlswithmuscleCom",
+  "type": "decrypter",
+  "name": "GirlswithmuscleCom",
+  "display_name": "GirlswithmuscleCom",
+  "version": "1.0.0",
+  "api_version": 1,
+  "entry": {
+    "kind": "declarative",
+    "file": "plugin.decl.json",
+    "sha256": "c53e8c45d09536af4861a163695a84fac527bd1d6cbf63df88a62d16004b26b0"
+  },
+  "url_patterns": [
+    "https?://(www.)?girlswithmuscle\\.com/[0-9]+/?"
+  ],
+  "features": [],
+  "x-legacy-class": "jd.plugins.decrypter.GirlswithmuscleCom",
+  "x-legacy-revision": 54120
+}

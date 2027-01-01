@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "steps": [
+    {
+      "op": "request",
+      "method": "GET",
+      "url": "${url}",
+      "follow_redirects": true
+    },
+    {
+      "op": "extract_regex",
+      "pattern": "\"application/ld\\+json\"\\s*>\\s*(\\{.*?\\})\\s*</script>",
+      "group": 1,
+      "field": "json"
+    },
+    {
+      "op": "extract_json",
+      "pointer": "/contentUrl",
+      "field": "target",
+      "source": "${json}"
+    },
+    {
+      "op": "extract_json",
+      "pointer": "/name",
+      "field": "raw_name",
+      "source": "${json}"
+    },
+    {
+      "op": "regex_replace",
+      "source": "${raw_name}",
+      "pattern": "&amp;",
+      "replacement": "&",
+      "field": "name_decoded"
+    },
+    {
+      "op": "regex_replace",
+      "source": "${name_decoded}",
+      "pattern": "^\\s+|\\s+$",
+      "replacement": "",
+      "field": "title"
+    },
+    {
+      "op": "extract_regex",
+      "pattern": "(?i)^https?://(?:www\\.)?([^/:?#]+)",
+      "group": 1,
+      "field": "custom_host",
+      "source": "${response_url}"
+    },
+    {
+      "op": "set_property",
+      "name": "PROPERTY_CUSTOM_HOST",
+      "value": "${custom_host}"
+    },
+    {
+      "op": "set_property",
+      "name": "requestType",
+      "value": "HEAD"
+    }
+  ],
+  "output": {
+    "url": "${target}",
+    "filename": "${title}.mp4"
+  }
+}

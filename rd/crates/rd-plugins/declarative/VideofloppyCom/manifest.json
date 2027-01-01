@@ -1,0 +1,19 @@
+{
+  "id": "decrypter:VideofloppyCom",
+  "type": "decrypter",
+  "name": "VideofloppyCom",
+  "display_name": "VideofloppyCom",
+  "version": "1.0.0",
+  "api_version": 1,
+  "entry": {
+    "kind": "declarative",
+    "file": "plugin.decl.json",
+    "sha256": "b74016a42cc0a811dd02e10645205c9df7e03bbea7a3eb6a43b535387f2bdaaa"
+  },
+  "url_patterns": [
+    "https?://(?:www\\.)?videofloppy\\.com/Video/([a-f0-9-]+)"
+  ],
+  "features": [],
+  "x-legacy-class": "jd.plugins.decrypter.VideofloppyCom",
+  "x-legacy-revision": 48711
+}

@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "steps": [
+    {
+      "op": "extract_regex",
+      "pattern": "[?&]name=([^&<>\"/]+)",
+      "group": 1,
+      "field": "name",
+      "source": "${url}"
+    },
+    {
+      "op": "regex_replace",
+      "source": "${name}",
+      "pattern": "\\.flv",
+      "replacement": ".mp4",
+      "field": "url_name"
+    },
+    {
+      "op": "regex_replace",
+      "source": "${name}",
+      "pattern": "\\.flv$",
+      "replacement": ".mp4",
+      "field": "file_name"
+    }
+  ],
+  "output": {
+    "url": "https://www.lezlezlez.com/vidz/${url_name}",
+    "filename": "${file_name}"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "steps": [
+    {
+      "op": "extract_regex",
+      "pattern": "(?i)/([A-Za-z0-9_-]+/video/[A-Za-z0-9_-]+)",
+      "group": 1,
+      "field": "relative",
+      "source": "${url}"
+    }
+  ],
+  "output": {
+    "url": "https://www.sex.com/en/shorts/${relative}"
+  }
+}

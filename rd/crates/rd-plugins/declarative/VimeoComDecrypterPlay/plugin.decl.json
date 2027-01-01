@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "steps": [
+    {
+      "op": "extract_regex",
+      "pattern": "https?://[^/]+/play/[0-9]+\\?s=([0-9]+)",
+      "group": 1,
+      "field": "video_id",
+      "source": "${url}"
+    }
+  ],
+  "output": {
+    "url": "https://vimeo.com/${video_id}"
+  }
+}

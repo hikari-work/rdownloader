@@ -14,13 +14,16 @@ struct Case {
     class: &'static str,
     input_url: &'static str,
     near_miss: &'static str,
-    method: Method,
-    request_url: &'static str,
+    method: Option<Method>,
+    request_url: Option<&'static str>,
     status: u16,
     location: Option<&'static str>,
     body: &'static str,
+    follow_up_url: Option<&'static str>,
     expected_url: &'static str,
     expected_body: Option<&'static str>,
+    expected_filename: Option<&'static str>,
+    expected_properties: &'static [(&'static str, &'static str)],
 }
 
 fn redirect_case(
@@ -34,13 +37,65 @@ fn redirect_case(
         class,
         input_url,
         near_miss,
-        method: Method::Get,
-        request_url,
+        method: Some(Method::Get),
+        request_url: Some(request_url),
         status: 302,
         location: Some(target),
         body: "",
+        follow_up_url: None,
         expected_url: target,
         expected_body: None,
+        expected_filename: None,
+        expected_properties: &[],
+    }
+}
+
+fn request_case(
+    class: &'static str,
+    input_url: &'static str,
+    near_miss: &'static str,
+    request_url: &'static str,
+    status: u16,
+    body: &'static str,
+    expected_url: &'static str,
+) -> Case {
+    Case {
+        class,
+        input_url,
+        near_miss,
+        method: Some(Method::Get),
+        request_url: Some(request_url),
+        status,
+        location: None,
+        body,
+        follow_up_url: None,
+        expected_url,
+        expected_body: None,
+        expected_filename: None,
+        expected_properties: &[],
+    }
+}
+
+fn no_request_case(
+    class: &'static str,
+    input_url: &'static str,
+    near_miss: &'static str,
+    expected_url: &'static str,
+) -> Case {
+    Case {
+        class,
+        input_url,
+        near_miss,
+        method: None,
+        request_url: None,
+        status: 0,
+        location: None,
+        body: "",
+        follow_up_url: None,
+        expected_url,
+        expected_body: None,
+        expected_filename: None,
+        expected_properties: &[],
     }
 }
 
@@ -99,25 +154,31 @@ fn cases() -> Vec<Case> {
             class: "StayonlinePro",
             input_url: "https://stayonline.pro/l/abc123",
             near_miss: "https://stayonline.pro/x/abc123",
-            method: Method::Post,
-            request_url: "https://stayonline.pro/ajax/linkView.php",
+            method: Some(Method::Post),
+            request_url: Some("https://stayonline.pro/ajax/linkView.php"),
             status: 200,
             location: None,
             body: r#"{"status":"ok","value":"https://cdn.stayonline.example/file.zip"}"#,
+            follow_up_url: None,
             expected_url: "https://cdn.stayonline.example/file.zip",
             expected_body: Some("id=abc123&ref="),
+            expected_filename: None,
+            expected_properties: &[],
         },
         Case {
             class: "TopDocumentaryFilmsCom",
             input_url: "https://topdocumentaryfilms.com/demo-doc/",
             near_miss: "https://topdocumentaryfilms.com/tag",
-            method: Method::Get,
-            request_url: "https://topdocumentaryfilms.com/demo-doc/",
+            method: Some(Method::Get),
+            request_url: Some("https://topdocumentaryfilms.com/demo-doc/"),
             status: 200,
             location: None,
             body: r#"<html><body><meta itemprop="embedUrl" content="https://player.example.test/embed/42?x=1&amp;y=2"></body></html>"#,
+            follow_up_url: None,
             expected_url: "https://player.example.test/embed/42?x=1&y=2",
             expected_body: None,
+            expected_filename: None,
+            expected_properties: &[],
         },
         redirect_case(
             "ClickaCc",
@@ -182,6 +243,154 @@ fn cases() -> Vec<Case> {
             "https://nfile.cc/AbC123",
             "https://cdn.nfile.example/file.zip",
         ),
+        redirect_case(
+            "TinyCc",
+            "https://tiny.cc/abc123",
+            "https://tiny.cc/",
+            "https://tiny.cc/abc123",
+            "https://target.example.test/tinycc",
+        ),
+        redirect_case(
+            "Sex3ComCrawler",
+            "http://www.sex3.com/go?vx=AbC123",
+            "https://www.sex3.com/go?vx=",
+            "https://www.sex3.com/go?vx=AbC123",
+            "https://cdn.example.test/v.mp4",
+        ),
+        redirect_case(
+            "XhamsterShorturls",
+            "http://xh.video/x/AbC123",
+            "https://xh.video/xy/AbC123",
+            "https://xh.video/x/AbC123",
+            "https://www.xhamster.example/videos/1",
+        ),
+        Case {
+            class: "SwrMediathekDeDecrypter",
+            input_url: "https://www.swrmediathek.de/player.htm?show=abc123-456",
+            near_miss: "https://www.swrmediathek.de/player.htm?show=XYZ",
+            method: Some(Method::Get),
+            request_url: Some("https://www.swrmediathek.de/player.htm?show=abc123-456"),
+            status: 302,
+            location: Some("https://www.ardmediathek.de/video/demo"),
+            body: "",
+            follow_up_url: Some("https://www.ardmediathek.de/video/demo"),
+            expected_url: "https://www.ardmediathek.de/video/demo",
+            expected_body: None,
+            expected_filename: None,
+            expected_properties: &[],
+        },
+        request_case(
+            "ClictuneCom",
+            "https://clictune.com/abc123",
+            "https://clictune.com/",
+            "https://clictune.com/abc123",
+            200,
+            r#"<a href="/redirect/?url=https://cdn.example.test/embed/42.html">go</a>"#,
+            "https://cdn.example.test/embed/42.html",
+        ),
+        request_case(
+            "LinkinporkCom",
+            "https://linkinpork.com/?s=abc123",
+            "https://linkinpork.com/?t=abc123",
+            "https://linkinpork.com/?s=abc123",
+            200,
+            r#"<a class="dwnl-btn" href="https://cdn.example.test/file.zip">Download</a>"#,
+            "https://cdn.example.test/file.zip",
+        ),
+        request_case(
+            "VideofloppyCom",
+            "https://videofloppy.com/Video/abc-123",
+            "https://videofloppy.com/Video/xyz",
+            "https://videofloppy.com/Video/abc-123",
+            200,
+            r#"<iframe src="https://player.example.test/e//abc123"></iframe>"#,
+            "https://player.example.test/e/abc123",
+        ),
+        Case {
+            class: "GirlswithmuscleCom",
+            input_url: "https://girlswithmuscle.com/12345",
+            near_miss: "https://girlswithmuscle.com/abc",
+            method: Some(Method::Get),
+            request_url: Some("https://girlswithmuscle.com/12345/"),
+            status: 200,
+            location: None,
+            body: r#"<html><head><title>Demo &amp; Title</title></head><body><a href="https://cdn.example.test/img/123.jpg">Link to full-size</a></body></html>"#,
+            follow_up_url: None,
+            expected_url: "https://cdn.example.test/img/123.jpg",
+            expected_body: None,
+            expected_filename: Some("12345 Demo & Title.jpg"),
+            expected_properties: &[],
+        },
+        request_case(
+            "PrntSc",
+            "https://prnt.sc/abc123",
+            "https://prnt.sc/gallery",
+            "https://prnt.sc/abc123",
+            200,
+            r#"<meta name="twitter:image:src" content="https://i.imgur.example/abc.png">"#,
+            "https://i.imgur.example/abc.png",
+        ),
+        no_request_case(
+            "ReddxxxCom",
+            "https://www.reddxxx.com/r/test/comments/1",
+            "https://reddxxx.com/",
+            "https://www.reddit.com/r/test/comments/1",
+        ),
+        no_request_case(
+            "SexComShortsCrawler",
+            "https://shorts.sex.com/stellasedona/video/oceans-are-cool",
+            "https://shorts.sex.com/stellasedona/clip/oceans-are-cool",
+            "https://www.sex.com/en/shorts/stellasedona/video/oceans-are-cool",
+        ),
+        Case {
+            expected_filename: Some("demo-video.mp4"),
+            ..no_request_case(
+                "LezlezlezCom",
+                "https://www.lezlezlez.com/mediaswf.php?type=vid&name=demo-video.flv",
+                "https://www.lezlezlez.com/mediaswf.php?type=vid&name=demo-video.mp4",
+                "https://www.lezlezlez.com/vidz/demo-video.mp4",
+            )
+        },
+        no_request_case(
+            "VimeoComDecrypterPlay",
+            "https://player.vimeo.com/play/12345?s=67890_1_abc123",
+            "https://player.vimeo.com/play/12345?s=abc",
+            "https://vimeo.com/67890",
+        ),
+        no_request_case(
+            "LinkboxToCrawlerShorturls",
+            "https://www.lbx.to/f/AbC123",
+            "https://lbx.to/x/AbC123",
+            "https://www.linkbox.to/a/f/AbC123",
+        ),
+        no_request_case(
+            "HooktubeCom",
+            "https://www.hooktube.com/watch?v=dQw4w9WgXcQ",
+            "https://hooktube.com/",
+            "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        ),
+        no_request_case(
+            "Invidious",
+            "https://yewtu.be/watch?v=dQw4w9WgXcQ",
+            "https://yewtu.be/embed/dQw4w9WgXcQ",
+            "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        ),
+        Case {
+            expected_filename: Some("Demo & Test.mp4"),
+            expected_properties: &[
+                ("PROPERTY_CUSTOM_HOST", "muenchen.tv"),
+                ("requestType", "HEAD"),
+            ],
+            ..request_case(
+                "GermanTVChannelMediathek",
+                "https://muenchen.tv/mediathek/video/demo-sendung-01-02-2027",
+                "https://muenchen.tv/mediathek/other/abc",
+                "https://muenchen.tv/mediathek/video/demo-sendung-01-02-2027",
+                200,
+                r#"<html><head><script type="application/ld+json">{"contentUrl":"https://cdn.example.test/video.mp4","name":" Demo &amp; Test "}</script></head></html>"#,
+                "https://cdn.example.test/video.mp4",
+            )
+        },
     ]
 }
 
@@ -253,14 +462,23 @@ async fn embedded_declarative_decrypters_run_fixture_flows() {
             .find(|(manifest, _)| manifest.id == id)
             .unwrap_or_else(|| panic!("missing builtin plugin {id}"));
         let harness = CrawlHarness::new(plugin.id().clone());
-        let mut response = FixtureResponse::new(case.status);
-        if let Some(location) = case.location {
-            response = response.location(location);
+        if let (Some(method), Some(request_url)) = (case.method.clone(), case.request_url) {
+            let mut response = FixtureResponse::new(case.status);
+            if let Some(location) = case.location {
+                response = response.location(location);
+            }
+            if !case.body.is_empty() {
+                response = response.text(case.body);
+            }
+            harness.expect(method, request_url, response);
+            if let Some(follow_up_url) = case.follow_up_url {
+                harness.expect(
+                    Method::Get,
+                    follow_up_url,
+                    FixtureResponse::new(200).text("<html>ok</html>"),
+                );
+            }
         }
-        if !case.body.is_empty() {
-            response = response.text(case.body);
-        }
-        harness.expect(case.method.clone(), case.request_url, response);
         let mut cx = harness.context();
         plugin
             .decrypt(CryptedLink::new(case.input_url), &mut cx)
@@ -273,26 +491,55 @@ async fn embedded_declarative_decrypters_run_fixture_flows() {
             "{} emitted url",
             case.class
         );
+        if let Some(expected_filename) = case.expected_filename {
+            assert_eq!(
+                links[0].name, expected_filename,
+                "{} emitted filename",
+                case.class
+            );
+        }
+        for (key, value) in case.expected_properties {
+            assert_eq!(
+                links[0].properties.get(*key).and_then(|v| v.as_str()),
+                Some(*value),
+                "{} property {key}",
+                case.class
+            );
+        }
         assert_eq!(
             links[0].plugin_id.to_string(),
             id,
             "{} emitted plugin",
             case.class
         );
+        let mut expected_requests: Vec<(Method, &str)> = Vec::new();
+        if let (Some(method), Some(request_url)) = (case.method.clone(), case.request_url) {
+            expected_requests.push((method, request_url));
+            if let Some(follow_up_url) = case.follow_up_url {
+                expected_requests.push((Method::Get, follow_up_url));
+            }
+        }
         let recorded = harness.recorded();
-        assert_eq!(recorded.len(), 1, "{} request count", case.class);
         assert_eq!(
-            recorded[0].method.as_str(),
-            case.method.as_str(),
-            "{} method",
+            recorded.len(),
+            expected_requests.len(),
+            "{} request count",
             case.class
         );
-        assert_eq!(
-            recorded[0].url.as_str(),
-            case.request_url,
-            "{} request url",
-            case.class
-        );
+        for (index, (method, url)) in expected_requests.iter().enumerate() {
+            assert_eq!(
+                recorded[index].method.as_str(),
+                method.as_str(),
+                "{} request {index} method",
+                case.class
+            );
+            assert_eq!(
+                recorded[index].url.as_str(),
+                *url,
+                "{} request {index} url",
+                case.class
+            );
+        }
         if let Some(expected_body) = case.expected_body {
             assert_eq!(
                 recorded[0].body.as_deref(),

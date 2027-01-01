@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "steps": [
+    {
+      "op": "regex_replace",
+      "source": "${url}",
+      "pattern": "(?i)^http://",
+      "replacement": "https://",
+      "field": "target_url"
+    },
+    {
+      "op": "request",
+      "method": "GET",
+      "url": "${target_url}",
+      "follow_redirects": true
+    },
+    {
+      "op": "extract_regex",
+      "pattern": "name=\"twitter:image:src\"\\s*content=\"(https?://[^\"]+)\"",
+      "group": 1,
+      "field": "target"
+    }
+  ],
+  "output": {
+    "url": "${target}"
+  }
+}

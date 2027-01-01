@@ -1,0 +1,19 @@
+{
+  "id": "decrypter:TinyCc",
+  "type": "decrypter",
+  "name": "TinyCc",
+  "display_name": "TinyCc",
+  "version": "1.0.0",
+  "api_version": 1,
+  "entry": {
+    "kind": "declarative",
+    "file": "plugin.decl.json",
+    "sha256": "d698c051f3156526a7feec470fe978f80f209f37d4a18b607702622f36a6341a"
+  },
+  "url_patterns": [
+    "https?://(www\\.)?tiny\\.cc/[0-9a-zA-Z]+"
+  ],
+  "features": [],
+  "x-legacy-class": "jd.plugins.decrypter.TinyCc",
+  "x-legacy-revision": 53504
+}

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "steps": [
+    {
+      "op": "regex_replace",
+      "source": "${url}",
+      "pattern": "^(https?://(?:www\\.)?)reddxxx\\.com",
+      "replacement": "${1}reddit.com",
+      "field": "target"
+    }
+  ],
+  "output": {
+    "url": "${target}"
+  }
+}

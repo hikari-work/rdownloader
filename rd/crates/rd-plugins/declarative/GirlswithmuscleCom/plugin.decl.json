@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "steps": [
+    {
+      "op": "regex_replace",
+      "source": "${url}",
+      "pattern": "([^/])$",
+      "replacement": "$1/",
+      "field": "url_slash"
+    },
+    {
+      "op": "extract_regex",
+      "pattern": "([0-9+]+)/?$",
+      "group": 1,
+      "field": "fuid",
+      "source": "${url}"
+    },
+    {
+      "op": "request",
+      "method": "GET",
+      "url": "${url_slash}",
+      "follow_redirects": true
+    },
+    {
+      "op": "extract_regex",
+      "pattern": "<a href=\"([^\"]+)\">Link to full-size",
+      "group": 1,
+      "field": "raw"
+    },
+    {
+      "op": "extract_regex",
+      "pattern": "(\\.[a-z0-9]+$)",
+      "group": 1,
+      "field": "ext",
+      "source": "${raw}"
+    },
+    {
+      "op": "extract_regex",
+      "pattern": "<title>([^<>]+)</title>",
+      "group": 1,
+      "field": "title"
+    },
+    {
+      "op": "regex_replace",
+      "source": "${raw}",
+      "pattern": "&amp;",
+      "replacement": "&",
+      "field": "target"
+    },
+    {
+      "op": "regex_replace",
+      "source": "${title}",
+      "pattern": "&amp;",
+      "replacement": "&",
+      "field": "title_decoded"
+    }
+  ],
+  "output": {
+    "url": "${target}",
+    "filename": "${fuid} ${title_decoded}${ext}"
+  }
+}

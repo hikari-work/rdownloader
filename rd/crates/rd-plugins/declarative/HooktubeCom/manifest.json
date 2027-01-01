@@ -1,0 +1,19 @@
+{
+  "id": "decrypter:HooktubeCom",
+  "type": "decrypter",
+  "name": "HooktubeCom",
+  "display_name": "HooktubeCom",
+  "version": "1.0.0",
+  "api_version": 1,
+  "entry": {
+    "kind": "declarative",
+    "file": "plugin.decl.json",
+    "sha256": "8e3de1b5f09fe205fb9fed7aad5c9cb38963a9cc2b5bcd663337040e43517025"
+  },
+  "url_patterns": [
+    "https?://(?:www\\.)?(?:hooktube\\.com|cinemaphile\\.com)/watch\\?v=[A-Za-z0-9_-]+"
+  ],
+  "features": [],
+  "x-legacy-class": "jd.plugins.decrypter.HooktubeCom",
+  "x-legacy-revision": 51405
+}

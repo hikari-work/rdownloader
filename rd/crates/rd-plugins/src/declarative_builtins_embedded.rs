@@ -98,4 +98,89 @@ pub const EMBEDDED_DECLARATIVES: &[EmbeddedDeclarative] = &[
         manifest_json: include_str!("../declarative/NfileCc/manifest.json"),
         program_json: include_str!("../declarative/NfileCc/plugin.decl.json"),
     },
+    EmbeddedDeclarative {
+        class: "TinyCc",
+        manifest_json: include_str!("../declarative/TinyCc/manifest.json"),
+        program_json: include_str!("../declarative/TinyCc/plugin.decl.json"),
+    },
+    EmbeddedDeclarative {
+        class: "Sex3ComCrawler",
+        manifest_json: include_str!("../declarative/Sex3ComCrawler/manifest.json"),
+        program_json: include_str!("../declarative/Sex3ComCrawler/plugin.decl.json"),
+    },
+    EmbeddedDeclarative {
+        class: "XhamsterShorturls",
+        manifest_json: include_str!("../declarative/XhamsterShorturls/manifest.json"),
+        program_json: include_str!("../declarative/XhamsterShorturls/plugin.decl.json"),
+    },
+    EmbeddedDeclarative {
+        class: "SwrMediathekDeDecrypter",
+        manifest_json: include_str!("../declarative/SwrMediathekDeDecrypter/manifest.json"),
+        program_json: include_str!("../declarative/SwrMediathekDeDecrypter/plugin.decl.json"),
+    },
+    EmbeddedDeclarative {
+        class: "ClictuneCom",
+        manifest_json: include_str!("../declarative/ClictuneCom/manifest.json"),
+        program_json: include_str!("../declarative/ClictuneCom/plugin.decl.json"),
+    },
+    EmbeddedDeclarative {
+        class: "LinkinporkCom",
+        manifest_json: include_str!("../declarative/LinkinporkCom/manifest.json"),
+        program_json: include_str!("../declarative/LinkinporkCom/plugin.decl.json"),
+    },
+    EmbeddedDeclarative {
+        class: "VideofloppyCom",
+        manifest_json: include_str!("../declarative/VideofloppyCom/manifest.json"),
+        program_json: include_str!("../declarative/VideofloppyCom/plugin.decl.json"),
+    },
+    EmbeddedDeclarative {
+        class: "GirlswithmuscleCom",
+        manifest_json: include_str!("../declarative/GirlswithmuscleCom/manifest.json"),
+        program_json: include_str!("../declarative/GirlswithmuscleCom/plugin.decl.json"),
+    },
+    EmbeddedDeclarative {
+        class: "PrntSc",
+        manifest_json: include_str!("../declarative/PrntSc/manifest.json"),
+        program_json: include_str!("../declarative/PrntSc/plugin.decl.json"),
+    },
+    EmbeddedDeclarative {
+        class: "ReddxxxCom",
+        manifest_json: include_str!("../declarative/ReddxxxCom/manifest.json"),
+        program_json: include_str!("../declarative/ReddxxxCom/plugin.decl.json"),
+    },
+    EmbeddedDeclarative {
+        class: "SexComShortsCrawler",
+        manifest_json: include_str!("../declarative/SexComShortsCrawler/manifest.json"),
+        program_json: include_str!("../declarative/SexComShortsCrawler/plugin.decl.json"),
+    },
+    EmbeddedDeclarative {
+        class: "LezlezlezCom",
+        manifest_json: include_str!("../declarative/LezlezlezCom/manifest.json"),
+        program_json: include_str!("../declarative/LezlezlezCom/plugin.decl.json"),
+    },
+    EmbeddedDeclarative {
+        class: "VimeoComDecrypterPlay",
+        manifest_json: include_str!("../declarative/VimeoComDecrypterPlay/manifest.json"),
+        program_json: include_str!("../declarative/VimeoComDecrypterPlay/plugin.decl.json"),
+    },
+    EmbeddedDeclarative {
+        class: "LinkboxToCrawlerShorturls",
+        manifest_json: include_str!("../declarative/LinkboxToCrawlerShorturls/manifest.json"),
+        program_json: include_str!("../declarative/LinkboxToCrawlerShorturls/plugin.decl.json"),
+    },
+    EmbeddedDeclarative {
+        class: "HooktubeCom",
+        manifest_json: include_str!("../declarative/HooktubeCom/manifest.json"),
+        program_json: include_str!("../declarative/HooktubeCom/plugin.decl.json"),
+    },
+    EmbeddedDeclarative {
+        class: "Invidious",
+        manifest_json: include_str!("../declarative/Invidious/manifest.json"),
+        program_json: include_str!("../declarative/Invidious/plugin.decl.json"),
+    },
+    EmbeddedDeclarative {
+        class: "GermanTVChannelMediathek",
+        manifest_json: include_str!("../declarative/GermanTVChannelMediathek/manifest.json"),
+        program_json: include_str!("../declarative/GermanTVChannelMediathek/plugin.decl.json"),
+    },
 ];

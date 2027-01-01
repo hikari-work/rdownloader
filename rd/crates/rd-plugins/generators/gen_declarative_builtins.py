@@ -102,6 +102,59 @@ TOP_DOCUMENTARY_PROGRAM = {
 }
 
 
+ALNUM = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+
+
+def _alnum_class(chars: str) -> str:
+    """Render sorted ASCII alnum chars as a regex character class."""
+    if not chars:
+        raise ValueError("empty character class")
+    ordered = sorted(chars)
+    parts = []
+    start = prev = ordered[0]
+    for char in ordered[1:]:
+        if ord(char) == ord(prev) + 1:
+            prev = char
+            continue
+        parts.append(start if start == prev else f"{start}-{prev}")
+        start = prev = char
+    parts.append(start if start == prev else f"{start}-{prev}")
+    return "[" + "".join(parts) + "]"
+
+
+def _avoid_prefix_node(node: dict) -> str:
+    """Build a Rust-regex pattern for alnum tokens not prefixed by any trie word."""
+    branches = []
+    child_chars = set(node)
+    rest = "".join(char for char in ALNUM if char not in child_chars)
+    if rest:
+        branches.append(_alnum_class(rest) + "[A-Za-z0-9]*")
+    for char, child in sorted(node.items()):
+        if child.get("terminal"):
+            continue
+        branches.append(
+            re.escape(char) + "(?:$|[^A-Za-z0-9]|" + _avoid_prefix_node(child) + ")"
+        )
+    return "(?:" + "|".join(branches) + ")"
+
+
+def alnum_not_starting_with(words) -> str:
+    """Expand a legacy alnum negative lookahead `(?!w1|w2)` without lookaround."""
+    root = {}
+    for word in words:
+        node = root
+        for char in word:
+            node = node.setdefault(char, {})
+        node["terminal"] = True
+    return _avoid_prefix_node(root)
+
+
+# Rust-regex rewrite: PrntSc legacy annotation uses `(?!gallery|mailto|manifest)`.
+# The lookahead is expanded into an equivalent alnum token pattern by
+# `alnum_not_starting_with`, keeping matches identical without lookaround.
+PRNT_SC_PATH = alnum_not_starting_with(["gallery", "mailto", "manifest"])
+
+
 SPECS = [
     {
         "class": "TinyurlCom",
@@ -216,6 +269,398 @@ SPECS = [
         "patterns": [r"https?://(?:www\.)?nfile\.cc/[A-Za-z0-9]+(?:/[^/]*)?"],
         "program": redirect_program(http_to_https=True),
         "evidence": ['"nfile.cc"', 'getPluginDomains', 'setFollowRedirects(false)'],
+    },
+    {
+        "class": "TinyCc",
+        "patterns": [r"https?://(www\.)?tiny\.cc/[0-9a-zA-Z]+"],
+        "program": redirect_program(),
+        "evidence": ['"tiny.cc"', "INVALIDLINKS", "setFollowRedirects(false)", "getRedirectLocation"],
+    },
+    {
+        "class": "Sex3ComCrawler",
+        "patterns": [r"https?://(?:www\.)?sex3\.com/go\?vx=[a-zA-Z0-9]+"],
+        "program": redirect_program(http_to_https=True),
+        "evidence": ['"sex3.com"', "setFollowRedirects(false)", 'replaceFirst("(?i)http://", "https://")', "getRedirectLocation"],
+    },
+    {
+        "class": "XhamsterShorturls",
+        "patterns": [r"https?://(?:www\.)?xh\.video/(embed/[a-zA-Z0-9]+|[A-Za-z]/[A-Za-z0-9]+)"],
+        "program": redirect_program(http_to_https=True),
+        "evidence": ['"xh.video"', "setFollowRedirects(false)", 'replaceFirst("^http://", "https://")', "getRedirectLocation"],
+    },
+    {
+        "class": "SwrMediathekDeDecrypter",
+        "patterns": [r"https?://(?:www\.)?swrmediathek\.de/player\.htm\?show=[a-f0-9-]+"],
+        "program": {
+            "schema_version": 1,
+            "steps": [
+                {"op": "request", "method": "GET", "url": "${url}", "follow_redirects": True},
+            ],
+            "output": {"url": "${response_url}"},
+        },
+        "evidence": ['"swrmediathek.de"', "setFollowRedirects(true)", "createDownloadlink(this.br.getURL())"],
+    },
+    {
+        "class": "ClictuneCom",
+        "patterns": [r"https?://(?:www\.)?(?:clictune\.com|mylinks\.xyz|dlink4\.com|dlink8\.com)/([A-Za-z0-9]+)"],
+        "program": {
+            "schema_version": 1,
+            "steps": [
+                {"op": "request", "method": "GET", "url": "${url}", "follow_redirects": True},
+                {
+                    "op": "extract_regex",
+                    "pattern": r'redirect/\?url=(http[^"]+)"',
+                    "group": 1,
+                    "field": "target",
+                },
+            ],
+            "output": {"url": "${target}"},
+        },
+        "evidence": ['"clictune.com"', "redirect/", "setFollowRedirects(true)"],
+    },
+    {
+        "class": "LinkinporkCom",
+        "patterns": [r"https?://(?:www\.)?linkinpork\.com/\?s=.+"],
+        "program": {
+            "schema_version": 1,
+            "steps": [
+                {"op": "request", "method": "GET", "url": "${url}", "follow_redirects": True},
+                {
+                    "op": "extract_regex",
+                    "pattern": r'class="dwnl-btn"[^>]*href="(https?://[^"]+)',
+                    "group": 1,
+                    "field": "target",
+                },
+            ],
+            "output": {"url": "${target}"},
+        },
+        "evidence": ['"linkinpork.com"', "dwnl-btn", "setFollowRedirects(true)"],
+    },
+    {
+        "class": "VideofloppyCom",
+        "patterns": [r"https?://(?:www\.)?videofloppy\.com/Video/([a-f0-9-]+)"],
+        "program": {
+            "schema_version": 1,
+            "steps": [
+                {"op": "request", "method": "GET", "url": "${url}", "follow_redirects": True},
+                {
+                    "op": "extract_regex",
+                    "pattern": r'src="(https?://[^"]+)"[^>]*>\s*</iframe>',
+                    "group": 1,
+                    "field": "embed",
+                },
+                {
+                    "op": "regex_replace",
+                    "source": "${embed}",
+                    "pattern": "/e//",
+                    "replacement": "/e/",
+                    "field": "target",
+                },
+            ],
+            "output": {"url": "${target}"},
+        },
+        "evidence": ['"videofloppy.com"', "/Video/", "/e//", "setAllowedResponseCodes(500)"],
+    },
+    {
+        "class": "GirlswithmuscleCom",
+        "patterns": [r"https?://(www.)?girlswithmuscle\.com/[0-9]+/?"],
+        "program": {
+            "schema_version": 1,
+            "steps": [
+                {
+                    "op": "regex_replace",
+                    "source": "${url}",
+                    "pattern": "([^/])$",
+                    "replacement": "$1/",
+                    "field": "url_slash",
+                },
+                {
+                    "op": "extract_regex",
+                    "pattern": "([0-9+]+)/?$",
+                    "group": 1,
+                    "field": "fuid",
+                    "source": "${url}",
+                },
+                {
+                    "op": "request",
+                    "method": "GET",
+                    "url": "${url_slash}",
+                    "follow_redirects": True,
+                },
+                {
+                    "op": "extract_regex",
+                    "pattern": r'<a href="([^"]+)">Link to full-size',
+                    "group": 1,
+                    "field": "raw",
+                },
+                {
+                    "op": "extract_regex",
+                    "pattern": r"(\.[a-z0-9]+$)",
+                    "group": 1,
+                    "field": "ext",
+                    "source": "${raw}",
+                },
+                {
+                    "op": "extract_regex",
+                    "pattern": r"<title>([^<>]+)</title>",
+                    "group": 1,
+                    "field": "title",
+                },
+                {
+                    "op": "regex_replace",
+                    "source": "${raw}",
+                    "pattern": "&amp;",
+                    "replacement": "&",
+                    "field": "target",
+                },
+                {
+                    "op": "regex_replace",
+                    "source": "${title}",
+                    "pattern": "&amp;",
+                    "replacement": "&",
+                    "field": "title_decoded",
+                },
+            ],
+            "output": {"url": "${target}", "filename": "${fuid} ${title_decoded}${ext}"},
+        },
+        "evidence": ["girlswithmuscle.com", "Link to full-size", "setFollowRedirects(true)", "DirectHTTP.createURLForThisPlugin"],
+    },
+    {
+        "class": "PrntSc",
+        "patterns": [r"https?://(?:www\.)?prnt\.sc/" + PRNT_SC_PATH],
+        "program": {
+            "schema_version": 1,
+            "steps": [
+                {
+                    "op": "regex_replace",
+                    "source": "${url}",
+                    "pattern": "(?i)^http://",
+                    "replacement": "https://",
+                    "field": "target_url",
+                },
+                {
+                    "op": "request",
+                    "method": "GET",
+                    "url": "${target_url}",
+                    "follow_redirects": True,
+                },
+                {
+                    "op": "extract_regex",
+                    "pattern": r'name="twitter:image:src"\s*content="(https?://[^"]+)"',
+                    "group": 1,
+                    "field": "target",
+                },
+            ],
+            "output": {"url": "${target}"},
+        },
+        "evidence": ['"prnt.sc"', "twitter:image:src", "setFollowRedirects(true)", "gallery|mailto|manifest"],
+    },
+    {
+        "class": "ReddxxxCom",
+        "patterns": [r"https?://(?:www\.)?reddxxx\.com/.+"],
+        "program": {
+            "schema_version": 1,
+            "steps": [
+                {
+                    "op": "regex_replace",
+                    "source": "${url}",
+                    "pattern": r"^(https?://(?:www\.)?)reddxxx\.com",
+                    "replacement": "${1}reddit.com",
+                    "field": "target",
+                },
+            ],
+            "output": {"url": "${target}"},
+        },
+        "evidence": ['"reddxxx.com"', 'replaceFirst(Pattern.quote(getHost()), "reddit.com")'],
+    },
+    {
+        "class": "SexComShortsCrawler",
+        "patterns": [r"https?://shorts\.sex\.com(?i)/([A-Za-z0-9_-]+/video/[A-Za-z0-9_-]+)"],
+        "program": {
+            "schema_version": 1,
+            "steps": [
+                {
+                    "op": "extract_regex",
+                    "pattern": r"(?i)/([A-Za-z0-9_-]+/video/[A-Za-z0-9_-]+)",
+                    "group": 1,
+                    "field": "relative",
+                    "source": "${url}",
+                },
+            ],
+            "output": {"url": "https://www.sex.com/en/shorts/${relative}"},
+        },
+        "evidence": ['"shorts.sex.com"', "PATTERN_RELATIVE_SHORT", "https://www.sex.com/en/shorts/"],
+    },
+    {
+        "class": "LezlezlezCom",
+        "patterns": [r'https?://(?:www\.)?lezlezlez\.com/mediaswf\.php\?type=vid&name=[^<>"/]+\.flv'],
+        "program": {
+            "schema_version": 1,
+            "steps": [
+                {
+                    "op": "extract_regex",
+                    "pattern": r'[?&]name=([^&<>"/]+)',
+                    "group": 1,
+                    "field": "name",
+                    "source": "${url}",
+                },
+                {
+                    "op": "regex_replace",
+                    "source": "${name}",
+                    "pattern": r"\.flv",
+                    "replacement": ".mp4",
+                    "field": "url_name",
+                },
+                {
+                    "op": "regex_replace",
+                    "source": "${name}",
+                    "pattern": r"\.flv$",
+                    "replacement": ".mp4",
+                    "field": "file_name",
+                },
+            ],
+            "output": {"url": "https://www.lezlezlez.com/vidz/${url_name}", "filename": "${file_name}"},
+        },
+        "evidence": ['"lezlezlez.com"', 'replace(".flv", ".mp4")', "applyFilenameExtension"],
+    },
+    {
+        "class": "VimeoComDecrypterPlay",
+        "patterns": [r"https?://player\.vimeo\.com/play/[0-9]+\?s=[0-9]+(_[0-9]+_[a-f0-9]+)?"],
+        "program": {
+            "schema_version": 1,
+            "steps": [
+                {
+                    "op": "extract_regex",
+                    "pattern": r"https?://[^/]+/play/[0-9]+\?s=([0-9]+)",
+                    "group": 1,
+                    "field": "video_id",
+                    "source": "${url}",
+                },
+            ],
+            "output": {"url": "https://vimeo.com/${video_id}"},
+        },
+        "evidence": ['"vimeo.com"', "getVideoidFromURL", "https://vimeo.com/"],
+    },
+    {
+        "class": "LinkboxToCrawlerShorturls",
+        "patterns": [r"https?://(?:www\.)?(?:lbx\.to|lbx\.so)/(d|f|i|s)/([A-Za-z0-9]+)"],
+        "program": {
+            "schema_version": 1,
+            "steps": [
+                {
+                    "op": "extract_regex",
+                    "pattern": r"https?://(?:www\.)?(?:lbx\.to|lbx\.so)/(d|f|i|s)/([A-Za-z0-9]+)",
+                    "group": 1,
+                    "field": "info",
+                    "source": "${url}",
+                },
+            ],
+            "output": {"url": "https://www.linkbox.to/a/${info:1}/${info:2}"},
+        },
+        "evidence": ['"lbx.to"', '"lbx.so"', "createFolderURL", "/a/f/"],
+    },
+    {
+        "class": "HooktubeCom",
+        "patterns": [r"https?://(?:www\.)?(?:hooktube\.com|cinemaphile\.com)/watch\?v=[A-Za-z0-9_-]+"],
+        "program": {
+            "schema_version": 1,
+            "steps": [
+                {
+                    "op": "extract_regex",
+                    "pattern": r"watch\?v=([A-Za-z0-9_-]{11})(?:[^A-Za-z0-9_-]|$)",
+                    "group": 1,
+                    "field": "video_id",
+                    "source": "${url}",
+                },
+            ],
+            "output": {"url": "https://www.youtube.com/watch?v=${video_id}"},
+        },
+        "evidence": ['"hooktube.com"', '"cinemaphile.com"', "isValidVideoID", "generateSingleVideoContentURL"],
+    },
+    {
+        "class": "Invidious",
+        "patterns": [r"https?://(?:[a-z0-9.-]+\.)?(?:invidious\.snopyta\.org|invidious\.kavin\.rocks|invidious\.zapashcanon\.fr|invidious\.fdn\.fr|yewtu\.be|invidious\.tube|invidious\.xyz|invidiou\.site|invidious\.site|invidious\.mservice\.ru\.com|tube\.connect\.cafe|vid\.mint\.lgbt)/watch\?v=[A-Za-z0-9_-]+"],
+        "program": {
+            "schema_version": 1,
+            "steps": [
+                {
+                    "op": "extract_regex",
+                    "pattern": r"[?&]v=([A-Za-z0-9_-]+)",
+                    "group": 1,
+                    "field": "video_id",
+                    "source": "${url}",
+                },
+            ],
+            "output": {"url": "https://www.youtube.com/watch?v=${video_id}"},
+        },
+        "evidence": ['"yewtu.be"', "UrlQuery.parse", "generateSingleVideoContentURL"],
+    },
+    {
+        "class": "GermanTVChannelMediathek",
+        "patterns": [
+            r"https?://(?:[a-z0-9]+\.)?frankenfernsehen\.tv/mediathek/video/([^/]*-[0-9]{2}-[0-9]{2}-[0-9]{4}|[^/]*-[0-9]+|[^/]+$|[^/]+/)",
+            r"https?://(?:[a-z0-9]+\.)?baden-tv\.com/mediathek/video/([^/]*-[0-9]{2}-[0-9]{2}-[0-9]{4}|[^/]*-[0-9]+|[^/]+$|[^/]+/)",
+            r"https?://(?:[a-z0-9]+\.)?muenchen\.tv/mediathek/video/([^/]*-[0-9]{2}-[0-9]{2}-[0-9]{4}|[^/]*-[0-9]+|[^/]+$|[^/]+/)",
+            r"https?://(?:[a-z0-9]+\.)?tvingolstadt\.de/mediathek/video/([^/]*-[0-9]{2}-[0-9]{2}-[0-9]{4}|[^/]*-[0-9]+|[^/]+$|[^/]+/)",
+            r"https?://(?:[a-z0-9]+\.)?niederbayerntv\.de/mediathek/video/([^/]*-[0-9]{2}-[0-9]{2}-[0-9]{4}|[^/]*-[0-9]+|[^/]+$|[^/]+/)",
+        ],
+        "program": {
+            "schema_version": 1,
+            "steps": [
+                {"op": "request", "method": "GET", "url": "${url}", "follow_redirects": True},
+                {
+                    "op": "extract_regex",
+                    "pattern": r'"application/ld\+json"\s*>\s*(\{.*?\})\s*</script>',
+                    "group": 1,
+                    "field": "json",
+                },
+                {
+                    "op": "extract_json",
+                    "pointer": "/contentUrl",
+                    "field": "target",
+                    "source": "${json}",
+                },
+                {
+                    "op": "extract_json",
+                    "pointer": "/name",
+                    "field": "raw_name",
+                    "source": "${json}",
+                },
+                {
+                    "op": "regex_replace",
+                    "source": "${raw_name}",
+                    "pattern": "&amp;",
+                    "replacement": "&",
+                    "field": "name_decoded",
+                },
+                {
+                    "op": "regex_replace",
+                    "source": "${name_decoded}",
+                    "pattern": r"^\s+|\s+$",
+                    "replacement": "",
+                    "field": "title",
+                },
+                {
+                    "op": "extract_regex",
+                    "pattern": r"(?i)^https?://(?:www\.)?([^/:?#]+)",
+                    "group": 1,
+                    "field": "custom_host",
+                    "source": "${response_url}",
+                },
+                {
+                    "op": "set_property",
+                    "name": "PROPERTY_CUSTOM_HOST",
+                    "value": "${custom_host}",
+                },
+                {
+                    "op": "set_property",
+                    "name": "requestType",
+                    "value": "HEAD",
+                },
+            ],
+            "output": {"url": "${target}", "filename": "${title}.mp4"},
+        },
+        "evidence": ["application/ld", "contentUrl", "PROPERTY_CUSTOM_HOST", "PROPERTY_REQUEST_TYPE", "setFollowRedirects(true)"],
     },
 ]
 

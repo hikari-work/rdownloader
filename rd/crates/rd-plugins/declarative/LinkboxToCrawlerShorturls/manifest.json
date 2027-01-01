@@ -1,0 +1,19 @@
+{
+  "id": "decrypter:LinkboxToCrawlerShorturls",
+  "type": "decrypter",
+  "name": "LinkboxToCrawlerShorturls",
+  "display_name": "LinkboxToCrawlerShorturls",
+  "version": "1.0.0",
+  "api_version": 1,
+  "entry": {
+    "kind": "declarative",
+    "file": "plugin.decl.json",
+    "sha256": "98640adb2ef77c155e88ea5351b39525121ce8531bbbadef2bbcd01f53e6825a"
+  },
+  "url_patterns": [
+    "https?://(?:www\\.)?(?:lbx\\.to|lbx\\.so)/(d|f|i|s)/([A-Za-z0-9]+)"
+  ],
+  "features": [],
+  "x-legacy-class": "jd.plugins.decrypter.LinkboxToCrawlerShorturls",
+  "x-legacy-revision": 51117
+}
