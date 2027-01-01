@@ -22,11 +22,25 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
+      - name: Install Linux GUI build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config \
+            libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libx11-dev \
+            libxcb1-dev libxcb-xkb-dev libxcb-render0-dev libxcb-shape0-dev \
+            libxcb-xfixes0-dev libxcb-randr0-dev libxcb-keysyms1-dev \
+            libxcb-icccm4-dev libxcb-image0-dev libvulkan-dev \
+            libfontconfig1-dev libfreetype-dev libssl-dev
       - name: fmt
         run: cargo fmt --all -- --check
       - name: clippy
         run: cargo clippy --workspace --all-targets -- -D warnings
       - name: check no-default-features
         run: cargo check --workspace --no-default-features
+      - name: build desktop binary
+        run: cargo build -p rd-gpui --features gpui-ui
       - name: test
         run: cargo test --workspace
+      - name: test desktop UI feature
+        run: cargo test -p rd-gpui --features gpui-ui

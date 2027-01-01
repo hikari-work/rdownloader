@@ -28,5 +28,5 @@ rd-crawler = { workspace = true }
 rd-engine = { workspace = true }
 
 [features]
-default = []
+default = ["gpui-ui"]
 gpui-ui = ["dep:gpui", "dep:gpui_platform"]
