@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "steps": [
+    {
+      "op": "extract_regex",
+      "pattern": "^https?://(?:www\\.)?stayonline\\.pro/l/([a-z0-9]+)",
+      "group": 1,
+      "field": "id",
+      "source": "${url}"
+    },
+    {
+      "op": "request",
+      "method": "POST",
+      "url": "https://stayonline.pro/ajax/linkView.php",
+      "headers": {
+        "x-reuested-with": "XMLHttpRequest"
+      },
+      "form": {
+        "id": "${id}",
+        "ref": ""
+      }
+    },
+    {
+      "op": "extract_json",
+      "pointer": "/value",
+      "field": "target"
+    }
+  ],
+  "output": {
+    "url": "${target}"
+  }
+}

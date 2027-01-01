@@ -1,0 +1,19 @@
+{
+  "id": "decrypter:TopDocumentaryFilmsCom",
+  "type": "decrypter",
+  "name": "TopDocumentaryFilmsCom",
+  "display_name": "TopDocumentaryFilmsCom",
+  "version": "1.0.0",
+  "api_version": 1,
+  "entry": {
+    "kind": "declarative",
+    "file": "plugin.decl.json",
+    "sha256": "217a92f607fd9a41d9b99dac74df4b2393d98548a92c6060ab7d99ae263a4138"
+  },
+  "url_patterns": [
+    "https?://(?:www\\.)?topdocumentaryfilms\\.com/([^/]+)/"
+  ],
+  "features": [],
+  "x-legacy-class": "jd.plugins.decrypter.TopDocumentaryFilmsCom",
+  "x-legacy-revision": 54120
+}

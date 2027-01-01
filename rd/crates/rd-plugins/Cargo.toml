@@ -8,6 +8,7 @@ license.workspace = true
 rd-core = { workspace = true }
 rd-http = { workspace = true }
 rd-plugin-api = { workspace = true }
+rd-plugin-decl = { workspace = true }
 async-trait = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }

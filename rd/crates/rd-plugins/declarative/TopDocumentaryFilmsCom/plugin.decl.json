@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "steps": [
+    {
+      "op": "request",
+      "method": "GET",
+      "url": "${url}",
+      "follow_redirects": true
+    },
+    {
+      "op": "extract_regex",
+      "pattern": "itemprop=\"embedUrl\"\\s*content=\"([^\"]+)\"",
+      "group": 1,
+      "field": "embed"
+    },
+    {
+      "op": "regex_replace",
+      "source": "${embed}",
+      "pattern": "&amp;",
+      "replacement": "&",
+      "field": "target"
+    }
+  ],
+  "output": {
+    "url": "${target}"
+  }
+}

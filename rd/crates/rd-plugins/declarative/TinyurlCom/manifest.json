@@ -1,0 +1,19 @@
+{
+  "id": "decrypter:TinyurlCom",
+  "type": "decrypter",
+  "name": "TinyurlCom",
+  "display_name": "TinyurlCom",
+  "version": "1.0.0",
+  "api_version": 1,
+  "entry": {
+    "kind": "declarative",
+    "file": "plugin.decl.json",
+    "sha256": "fb96c1115bac0a3cfebe51e7d783cf33e6a7c671e18efbe340e07bb83df063e9"
+  },
+  "url_patterns": [
+    "https?://(?:www\\.)?tinyurl\\.com/[a-z0-9]+(?:/[^/]+)*"
+  ],
+  "features": [],
+  "x-legacy-class": "jd.plugins.decrypter.TinyurlCom",
+  "x-legacy-revision": 48505
+}

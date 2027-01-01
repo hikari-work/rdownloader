@@ -5260,6 +5260,7 @@ dependencies = [
  "rd-core",
  "rd-http",
  "rd-plugin-api",
+ "rd-plugin-decl",
  "regex",
  "serde",
  "serde_json",
