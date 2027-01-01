@@ -97,7 +97,7 @@ const NATIVE_DECRYPTERS: &[(&str, &str)] = &[
     ),
     (
         "jd.plugins.decrypter.GenericAutoContainer",
-        "native built-in decrypter:GenericAutoContainer; extension matching/config gate implemented; crawler remote-container import hook remains a reported gap",
+        "native built-in decrypter:GenericAutoContainer; extension matching/config gate plus rd-crawler remote-container import hook implemented",
     ),
     (
         "jd.plugins.decrypter.GenericHTTPDirectoryIndexCrawler",

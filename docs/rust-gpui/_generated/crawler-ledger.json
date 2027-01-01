@@ -2089,7 +2089,7 @@
       "plugin_id": "decrypter:GenericAutoContainer",
       "tier": 0,
       "state": "native",
-      "reason": "native built-in decrypter:GenericAutoContainer; extension matching/config gate implemented; crawler remote-container import hook remains a reported gap",
+      "reason": "native built-in decrypter:GenericAutoContainer; extension matching/config gate plus rd-crawler remote-container import hook implemented",
       "evidence": "jd/plugins/decrypter/GenericAutoContainer.java:27; extends PluginForDecrypt",
       "url_source": "annotation"
     },
