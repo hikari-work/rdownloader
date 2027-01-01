@@ -596,6 +596,10 @@ mod tests {
                 url_builder: Some("getAnnotationUrls".to_string()),
                 dependencies: Vec::new(),
                 script_indicators: Vec::new(),
+                captcha_indicators: Vec::new(),
+                login_indicators: Vec::new(),
+                drm_indicators: Vec::new(),
+                password_indicators: Vec::new(),
                 uses_br_get_page: false,
                 instance_count: 1,
                 fixture_note: None,
@@ -666,7 +670,7 @@ mod tests {
         assert!(report.is_valid(), "{:?}", report.failures);
         assert_eq!(report.scanned, EXPECTED_DECRYPTER_CLASSES);
         assert_eq!(report.fixtures, EXPECTED_DECRYPTER_CLASSES);
-        assert_eq!(report.pending, EXPECTED_DECRYPTER_CLASSES);
+        assert_eq!(report.pending, 0);
 
         // Corrupt one fixture valid URL so gate (c) must fail.
         let fixture = rd_root.join("tests/fixtures/plugin_urls/decrypter%3ASynthetic0.json");

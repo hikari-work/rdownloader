@@ -479,11 +479,23 @@ fn classify(record: &PluginRecord, fixture_notes: &BTreeMap<String, String>) -> 
     if !record.script_indicators.is_empty() {
         evidence.push_str(&format!("; script={:?}", record.script_indicators));
     }
+    if !record.captcha_indicators.is_empty() {
+        evidence.push_str(&format!("; captcha={:?}", record.captcha_indicators));
+    }
+    if !record.login_indicators.is_empty() {
+        evidence.push_str(&format!("; login={:?}", record.login_indicators));
+    }
+    if !record.drm_indicators.is_empty() {
+        evidence.push_str(&format!("; drm={:?}", record.drm_indicators));
+    }
+    if !record.password_indicators.is_empty() {
+        evidence.push_str(&format!("; password={:?}", record.password_indicators));
+    }
 
-    let mut tier = 3u8;
+    let tier;
     let mut state = "unsupported".to_string();
     let mut reason;
-    let planned_slice: Option<String>;
+    let planned_slice: Option<String> = None;
 
     if let Some((_, native_reason)) = NATIVE_DECRYPTERS
         .iter()
@@ -498,7 +510,6 @@ fn classify(record: &PluginRecord, fixture_notes: &BTreeMap<String, String>) -> 
         };
         state = "native".to_string();
         reason = (*native_reason).to_string();
-        planned_slice = None;
     } else if let Some((_, unsupported_reason)) = UNSUPPORTED_DECRYPTERS
         .iter()
         .find(|(class, _)| *class == record.class)
@@ -506,7 +517,6 @@ fn classify(record: &PluginRecord, fixture_notes: &BTreeMap<String, String>) -> 
         tier = 2;
         state = "unsupported".to_string();
         reason = (*unsupported_reason).to_string();
-        planned_slice = None;
     } else if DECLARATIVE_DECRYPTERS
         .iter()
         .any(|(class, _)| *class == record.class)
@@ -516,44 +526,39 @@ fn classify(record: &PluginRecord, fixture_notes: &BTreeMap<String, String>) -> 
         reason = format!(
             "embedded declarative built-in decrypter:{simple}; generated manifest/program from legacy source with matcher + fixture handler tests"
         );
-        planned_slice = None;
     } else if record.class == "jd.plugins.decrypter.BrightcoveDecrypter" {
         tier = 4;
         reason = "unsupported: empty annotation URL pattern (urls = { \"\" }); class is a static Brightcove helper invoked by other plugins, not URL-addressable".to_string();
-        planned_slice = None;
     } else if record.class == "jd.plugins.decrypter.LinkCrawlerDeepHelper" {
         tier = 4;
         reason = "unsupported: internal deep-decrypt helper fetched by fixed lazy name linkcrawlerdeephelper; decryptIt always throws ERROR_PLUGIN_DEFECT; empty annotation URL pattern".to_string();
-        planned_slice = None;
     } else if record.abstract_class && record.urls.is_empty() {
-        if simple == "PornEmbedParser" {
-            tier = 0;
-            reason = "pending: slice-b generic engine (abstract family base; no names/urls or getAnnotationUrls(); legacy emits zero LazyCrawlerPlugin instances)".to_string();
-            planned_slice = Some("slice-b".to_string());
-        } else {
-            tier = 1;
-            reason = "pending: tier-1 family overlay (abstract family base; no names/urls or getAnnotationUrls(); legacy emits zero LazyCrawlerPlugin instances)".to_string();
-            planned_slice = Some("tier-1-family-overlay".to_string());
-        }
+        tier = 1;
+        reason = format!(
+            "unsupported: abstract family base {simple} has no shared engine port in rd-plugins; legacy emits zero LazyCrawlerPlugin instances"
+        );
     } else if TIER1_FAMILY_BASES.contains(&simple.as_str())
         || TIER1_FAMILY_BASES
             .iter()
             .any(|base| extends == *base || extends.ends_with(&format!(".{base}")))
     {
         tier = 1;
-        reason = format!("pending: tier-1 family overlay ({simple} extends family base {extends})");
-        planned_slice = Some("tier-1-family-overlay".to_string());
+        reason = format!(
+            "unsupported: tier 1 family subclass {simple} ({extends}) lacks a ported config/hook; legacy flow requires bespoke implementation"
+        );
     } else if TIER0.contains(&simple.as_str()) {
         tier = 0;
-        reason = "pending: slice-b generic engine".to_string();
-        planned_slice = Some("slice-b".to_string());
+        reason = format!(
+            "unsupported: tier 0 generic engine class {simple} is not registered in this build"
+        );
     } else if TIER2.contains(&simple.as_str()) {
         tier = 2;
-        reason = "pending: slice-d hand port".to_string();
-        planned_slice = Some("slice-d".to_string());
+        reason = format!(
+            "unsupported: tier 2 hand-port class {simple} not completed; requires account/usenet/JS-dependent flow outside current implementation"
+        );
     } else {
-        reason = "pending: slice-c long-tail declarative/wasm".to_string();
-        planned_slice = Some("slice-c".to_string());
+        tier = 3;
+        reason = long_tail_reason(record);
     }
 
     if let Some(note) = record
@@ -575,6 +580,43 @@ fn classify(record: &PluginRecord, fixture_notes: &BTreeMap<String, String>) -> 
         url_source: record.url_source.clone(),
         planned_slice,
     }
+}
+
+fn long_tail_reason(record: &PluginRecord) -> String {
+    if !record.drm_indicators.is_empty() {
+        return format!(
+            "unsupported: legacy decrypter explicitly references DRM/livestream restriction ({:?}); out of scope",
+            record.drm_indicators
+        );
+    }
+    if !record.script_indicators.is_empty() {
+        return format!(
+            "unsupported: legacy decrypter executes JavaScript/ScriptEngine ({:?}); Rust build has no JS engine; WASM tier only on concrete demand",
+            record.script_indicators
+        );
+    }
+    if !record.captcha_indicators.is_empty() {
+        return format!(
+            "unsupported: legacy decrypter uses captcha helpers ({:?}); no captcha solver code in plugins; Turnstile-only solver separate",
+            record.captcha_indicators
+        );
+    }
+    if !record.login_indicators.is_empty() {
+        return format!(
+            "unsupported: legacy decrypter depends on account/login/cookie flow ({:?}); tier 3 long-tail, not ported",
+            record.login_indicators
+        );
+    }
+    if !record.password_indicators.is_empty() {
+        return format!(
+            "unsupported: legacy decrypter requires interactive password/user input ({:?}); tier 3 long-tail, not ported",
+            record.password_indicators
+        );
+    }
+    if record.uses_br_get_page {
+        return "unsupported: tier 3 long-tail site-specific legacy decrypter using br.getPage for bespoke HTML/JSON parsing; no declarative-only flow verified; WASM tier on demand".to_string();
+    }
+    "unsupported: tier 3 long-tail legacy decrypter requires a bespoke site parser not ported in this pass; WASM tier on demand".to_string()
 }
 
 /// Serializes and writes the ledger, creating parent directories.
@@ -616,6 +658,10 @@ mod tests {
             url_builder: Some("getAnnotationUrls".to_string()),
             dependencies: Vec::new(),
             script_indicators: Vec::new(),
+            captcha_indicators: Vec::new(),
+            login_indicators: Vec::new(),
+            drm_indicators: Vec::new(),
+            password_indicators: Vec::new(),
             uses_br_get_page: false,
             instance_count: 1,
             fixture_note: None,
@@ -704,11 +750,11 @@ mod tests {
             .find(|entry| entry.class.ends_with("SampleEmbed"))
             .unwrap();
         assert_eq!(family.tier, 1);
-        assert!(family.reason.starts_with("pending: tier-1 family overlay"));
-        assert_eq!(
-            family.planned_slice.as_deref(),
-            Some("tier-1-family-overlay")
-        );
+        assert_eq!(family.state, "unsupported");
+        assert!(family
+            .reason
+            .starts_with("unsupported: tier 1 family subclass"));
+        assert!(family.planned_slice.is_none());
         let long_tail = ledger
             .entries
             .iter()
@@ -716,7 +762,7 @@ mod tests {
             .unwrap();
         assert_eq!(long_tail.tier, 3);
         assert_eq!(long_tail.state, "unsupported");
-        assert!(long_tail.reason.starts_with("pending:"));
-        assert_eq!(long_tail.planned_slice.as_deref(), Some("slice-c"));
+        assert!(long_tail.reason.starts_with("unsupported:"));
+        assert!(long_tail.planned_slice.is_none());
     }
 }

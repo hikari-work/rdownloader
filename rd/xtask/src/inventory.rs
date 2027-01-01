@@ -101,6 +101,18 @@ pub struct PluginRecord {
     /// Script/crypto indicators found in the class source.
     #[serde(default)]
     pub script_indicators: Vec<String>,
+    /// Captcha helper indicators found in the class source.
+    #[serde(default)]
+    pub captcha_indicators: Vec<String>,
+    /// Account/login flow indicators found in the class source.
+    #[serde(default)]
+    pub login_indicators: Vec<String>,
+    /// DRM/livestream retry indicators found in the class source.
+    #[serde(default)]
+    pub drm_indicators: Vec<String>,
+    /// Interactive password/user-input indicators found in the class source.
+    #[serde(default)]
+    pub password_indicators: Vec<String>,
     /// True when the class source calls `br.getPage`.
     #[serde(default)]
     pub uses_br_get_page: bool,
@@ -469,12 +481,39 @@ fn build_record(
         ));
     }
 
-    let mut script_indicators = Vec::new();
-    for token in ["ScriptEngine", "JSContext", "Rhino", "CryptoJS"] {
-        if contains_word(clean, token) {
-            script_indicators.push(token.to_string());
-        }
-    }
+    let script_indicators =
+        collect_indicators(clean, &["ScriptEngine", "JSContext", "Rhino", "CryptoJS"]);
+    let captcha_indicators = collect_indicators(
+        clean,
+        &[
+            "CaptchaHelper",
+            "ERROR_CAPTCHA",
+            "CloudflareTurnstile",
+            "RecaptchaV2",
+            "HCaptcha",
+        ],
+    );
+    let login_indicators = collect_indicators(
+        clean,
+        &[
+            "AccountRequiredException",
+            "getValidAccount",
+            "loginWebsite",
+            "AccountController",
+            "isLoggedin",
+            "AccountInvalidException",
+        ],
+    );
+    let drm_indicators = collect_indicators(clean, &["UNSUPPORTED_DRM", "UNSUPPORTED_LIVESTREAM"]);
+    let password_indicators = collect_indicators(
+        clean,
+        &[
+            "getUserInput",
+            "getPassword",
+            "requestPassword",
+            "setPassword",
+        ],
+    );
     let uses_br_get_page = BR_GET_PAGE_RE.is_match(clean);
 
     PluginRecord {
@@ -492,12 +531,24 @@ fn build_record(
         url_builder,
         dependencies: annotation.dependencies.clone(),
         script_indicators,
+        captcha_indicators,
+        login_indicators,
+        drm_indicators,
+        password_indicators,
         uses_br_get_page,
         instance_count: names_len,
         fixture_note,
         family,
         url_rewrites,
     }
+}
+
+fn collect_indicators(clean: &str, tokens: &[&str]) -> Vec<String> {
+    tokens
+        .iter()
+        .filter(|token| clean.contains(**token))
+        .map(|token| (*token).to_string())
+        .collect()
 }
 
 static PACKAGE_RE: LazyLock<Regex> = LazyLock::new(|| {
@@ -922,22 +973,6 @@ fn first_number(text: &str) -> Option<u64> {
         .take_while(|c| c.is_ascii_digit())
         .collect();
     digits.parse().ok()
-}
-
-fn contains_word(haystack: &str, word: &str) -> bool {
-    let bytes = haystack.as_bytes();
-    let mut pos = 0usize;
-    while let Some(found) = haystack[pos..].find(word) {
-        let start = pos + found;
-        let end = start + word.len();
-        let before_ok = start == 0 || !is_ident_byte(bytes[start - 1]);
-        let after_ok = end >= bytes.len() || !is_ident_byte(bytes[end]);
-        if before_ok && after_ok {
-            return true;
-        }
-        pos = end;
-    }
-    false
 }
 
 /// Serializes an inventory as pretty JSON with a trailing newline.
