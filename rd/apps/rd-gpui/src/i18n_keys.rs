@@ -255,6 +255,26 @@ pub const EXTRA_EN: &[(&str, &str)] = &[
     ("if_file_exists.skip", "Skip"),
     ("if_file_exists.auto_rename", "Auto rename"),
     ("if_file_exists.ask", "Ask for each file"),
+    // Source JDownloader settings section labels and tray/bubble panels.
+    ("settings.section.proxy", "Connection Manager"),
+    ("settings.section.hoster", "Account Manager"),
+    ("settings.section.captcha", "Captchas"),
+    ("settings.section.gui", "User Interface"),
+    ("settings.section.bubble", "Bubble Notify"),
+    ("settings.section.myjd", "My.JDownloader"),
+    ("settings.section.linkgrabber", "Linkgrabber Filter"),
+    ("settings.section.tray", "Tray Icon"),
+    ("settings.section.extensions", "Extension Modules"),
+    ("settings.gui.tray_grey_icon", "Grey icon when idle"),
+    ("settings.gui.tray_tooltip_enabled", "Tooltip enabled"),
+    (
+        "settings.gui.tray_single_click_toggle",
+        "Single click toggles window",
+    ),
+    (
+        "settings.gui.tray_clipboard_indicator",
+        "Clipboard monitor indicator",
+    ),
     // MyJD.
     ("myjd.email", "Email"),
     ("myjd.password", "Password"),

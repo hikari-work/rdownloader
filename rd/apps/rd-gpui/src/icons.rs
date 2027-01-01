@@ -18,7 +18,7 @@ pub mod keys {
     /// Settings tab and toolbar entry.
     pub const SETTINGS: &str = "settings";
     /// MyJD tab.
-    pub const MYJD: &str = "logins";
+    pub const MYJD: &str = "logo/myjdownloader";
 
     // Toolbar
     /// Start / resume.
@@ -125,8 +125,10 @@ enum IconLookup {
 }
 
 fn lookup_icon(theme: &UiTheme, key: &str) -> IconLookup {
-    let key = alias_key(key).unwrap_or(key);
-    match bundled_icon(theme, key) {
+    if let Some(asset) = bundled_icon(theme, key) {
+        return IconLookup::Asset(asset);
+    }
+    match alias_key(key).and_then(|alias| bundled_icon(theme, alias)) {
         Some(asset) => IconLookup::Asset(asset),
         None => IconLookup::Placeholder,
     }
@@ -155,18 +157,10 @@ fn alias_key(key: &str) -> Option<&'static str> {
         "collapse" => keys::PACKAGE_CLOSED,
         "expand" => keys::PACKAGE_OPEN,
         "copy" => keys::PROPERTIES,
-        "menu" => keys::QUICK_SETTINGS,
-        "help" => keys::ABOUT,
-        "log" | "changelog" => keys::PROPERTIES,
-        "exit" => keys::CLOSE,
-        "save" | "backup" => keys::OK,
-        "ocr" | "dialogOCR" | "gui" => keys::QUICK_SETTINGS,
-        "extract" => keys::FOLDER,
-        "packagizer" => keys::FILTER,
-        "plugin" => keys::EXTENSIONS,
-        "proxy_rotate" => keys::RECONNECT,
-        "server" => keys::LINKGRABBER,
-        "logo/myjdownloader" => keys::MYJD,
+        "move_up" => "go-up",
+        "move_down" => "go-down",
+        "move_top" => "go-top",
+        "move_bottom" => "go-bottom",
         "status_finished" => keys::OK,
         "status_failed" => keys::ERROR,
         "status_offline" => keys::ERROR,
@@ -360,6 +354,76 @@ mod tests {
                 } else {
                     assert_eq!(asset.set, set, "set mismatch for {key}");
                 }
+            }
+        }
+    }
+
+    const REFERENCED_LEGACY_KEYS: &[&str] = &[
+        "gui",
+        "ocr",
+        "dialogOCR",
+        "extract",
+        "packagizer",
+        "plugin",
+        "proxy_rotate",
+        "backup",
+        "server",
+        "logo/myjdownloader",
+        "home",
+        "basicauth",
+        "bubble",
+        "extensionmanager",
+        "minimize",
+        "menu",
+        "exit",
+        "save",
+        "package_new",
+        "log",
+        "help",
+        "changelog",
+        "chunks",
+        "paralell",
+        "batch",
+        "trash",
+        "edit",
+        "browse",
+        "split_packages",
+        "skipped",
+        "sort",
+        "copy",
+        "restart",
+        "load",
+        "resume",
+        "reset",
+        "undo",
+        "remove_disabled",
+        "remove_failed",
+        "remove_ok",
+        "remove_offline",
+        "prio_2",
+        "true",
+        "false",
+        "link",
+        "folder",
+        "go-up",
+        "go-down",
+        "go-top",
+        "go-bottom",
+    ];
+
+    #[test]
+    fn referenced_legacy_icons_are_vendored() {
+        for set in [IconSet::Standard, IconSet::Flat, IconSet::Simple] {
+            let mut theme = UiTheme::light();
+            theme.icon_set = set;
+            for key in REFERENCED_LEGACY_KEYS {
+                let asset = bundled_icon(&theme, key)
+                    .unwrap_or_else(|| panic!("missing legacy icon {set:?}/{key}"));
+                assert_eq!(asset.set, set, "set mismatch for {key}");
+                assert!(
+                    matches!(lookup_icon(&theme, key), IconLookup::Asset(_)),
+                    "lookup dropped {key}"
+                );
             }
         }
     }

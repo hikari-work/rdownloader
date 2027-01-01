@@ -940,6 +940,54 @@ pub mod gui {
         false,
         &["GraphicalUserInterfaceSettings.ClipboardMonitored"]
     );
+
+    simple_key!(
+        TRAY_GREY_ICON,
+        bool,
+        "gui",
+        "tray_grey_icon",
+        false,
+        "dim the tray icon when downloads are idle",
+        &["tray", "icon", "grey", "idle"],
+        false,
+        &["TrayConfig.greyIcon"]
+    );
+
+    simple_key!(
+        TRAY_TOOLTIP_ENABLED,
+        bool,
+        "gui",
+        "tray_tooltip_enabled",
+        true,
+        "show the tray icon tooltip",
+        &["tray", "tooltip"],
+        false,
+        &["TrayConfig.tooltipEnabled"]
+    );
+
+    simple_key!(
+        TRAY_SINGLE_CLICK_TOGGLE,
+        bool,
+        "gui",
+        "tray_single_click_toggle",
+        false,
+        "single click on the tray icon toggles the main window",
+        &["tray", "click", "window"],
+        false,
+        &["TrayConfig.singleClickToggleWindow"]
+    );
+
+    simple_key!(
+        TRAY_CLIPBOARD_INDICATOR,
+        bool,
+        "gui",
+        "tray_clipboard_indicator",
+        false,
+        "show the clipboard monitor indicator on the tray icon",
+        &["tray", "clipboard", "indicator"],
+        false,
+        &["TrayConfig.clipboardIndicator"]
+    );
 }
 
 /// `linkgrabber` namespace entries (`LinkgrabberSettings`).
@@ -1600,6 +1648,10 @@ pub static ALL_KEYS: &[&dyn ConfigKeyDef] = &[
     &gui::MENU_STRUCTURES,
     &gui::SEARCH_HISTORY_MAX_LENGTH,
     &gui::CLIPBOARD_MONITORED,
+    &gui::TRAY_GREY_ICON,
+    &gui::TRAY_TOOLTIP_ENABLED,
+    &gui::TRAY_SINGLE_CLICK_TOGGLE,
+    &gui::TRAY_CLIPBOARD_INDICATOR,
     &linkgrabber::AUTO_CONFIRM_ENABLED,
     &linkgrabber::AUTO_START_ENABLED,
     &linkgrabber::ADD_AT_TOP,

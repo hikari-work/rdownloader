@@ -28,34 +28,14 @@ pub const SETTINGS_SECTIONS: &[SettingsSection] = &[
         icon_key: "settings",
     },
     SettingsSection {
-        id: "gui",
-        title_key: "settings.section.gui",
-        icon_key: "gui",
-    },
-    SettingsSection {
-        id: "captcha",
-        title_key: "settings.section.captcha",
-        icon_key: "ocr",
-    },
-    SettingsSection {
         id: "reconnect",
         title_key: "settings.section.reconnect",
         icon_key: "reconnect",
     },
     SettingsSection {
-        id: "extraction",
-        title_key: "settings.section.extraction",
-        icon_key: "extract",
-    },
-    SettingsSection {
-        id: "linkgrabber",
-        title_key: "settings.section.linkgrabber",
-        icon_key: "linkgrabber",
-    },
-    SettingsSection {
-        id: "packagizer",
-        title_key: "settings.section.packagizer",
-        icon_key: "packagizer",
+        id: "proxy",
+        title_key: "settings.section.proxy",
+        icon_key: "proxy_rotate",
     },
     SettingsSection {
         id: "hoster",
@@ -68,19 +48,19 @@ pub const SETTINGS_SECTIONS: &[SettingsSection] = &[
         icon_key: "plugin",
     },
     SettingsSection {
-        id: "proxy",
-        title_key: "settings.section.proxy",
-        icon_key: "proxy_rotate",
+        id: "captcha",
+        title_key: "settings.section.captcha",
+        icon_key: "ocr",
     },
     SettingsSection {
-        id: "advanced",
-        title_key: "settings.section.advanced",
-        icon_key: "advancedConfig",
+        id: "gui",
+        title_key: "settings.section.gui",
+        icon_key: "gui",
     },
     SettingsSection {
-        id: "backup",
-        title_key: "settings.section.backup",
-        icon_key: "backup",
+        id: "bubble",
+        title_key: "settings.section.bubble",
+        icon_key: "bubble",
     },
     SettingsSection {
         id: "myjd",
@@ -88,14 +68,44 @@ pub const SETTINGS_SECTIONS: &[SettingsSection] = &[
         icon_key: "logo/myjdownloader",
     },
     SettingsSection {
-        id: "api",
-        title_key: "settings.section.api",
-        icon_key: "server",
+        id: "linkgrabber",
+        title_key: "settings.section.linkgrabber",
+        icon_key: "linkgrabber",
+    },
+    SettingsSection {
+        id: "packagizer",
+        title_key: "settings.section.packagizer",
+        icon_key: "packagizer",
+    },
+    SettingsSection {
+        id: "extraction",
+        title_key: "settings.section.extraction",
+        icon_key: "extract",
+    },
+    SettingsSection {
+        id: "tray",
+        title_key: "settings.section.tray",
+        icon_key: "minimize",
+    },
+    SettingsSection {
+        id: "advanced",
+        title_key: "settings.section.advanced",
+        icon_key: "advancedConfig",
     },
     SettingsSection {
         id: "extensions",
         title_key: "settings.section.extensions",
         icon_key: "extension",
+    },
+    SettingsSection {
+        id: "backup",
+        title_key: "settings.section.backup",
+        icon_key: "backup",
+    },
+    SettingsSection {
+        id: "api",
+        title_key: "settings.section.api",
+        icon_key: "server",
     },
 ];
 
@@ -623,20 +633,22 @@ const fn field(
 /// Stable section ids in sidebar order.
 pub const SECTION_IDS: &[&str] = &[
     "general",
-    "gui",
-    "captcha",
     "reconnect",
-    "extraction",
-    "linkgrabber",
-    "packagizer",
+    "proxy",
     "hoster",
     "plugins",
-    "proxy",
-    "advanced",
-    "backup",
+    "captcha",
+    "gui",
+    "bubble",
     "myjd",
-    "api",
+    "linkgrabber",
+    "packagizer",
+    "extraction",
+    "tray",
+    "advanced",
     "extensions",
+    "backup",
+    "api",
 ];
 
 const THEME_OPTIONS: &[&str] = &["light", "dark"];
@@ -677,16 +689,6 @@ const GUI_FIELDS: &[SettingsFieldDef] = &[
         false,
         EditorKind::Enum,
         &["icon", "icons", "set", "theme"],
-    ),
-    field(
-        "gui",
-        "silent_mode",
-        "settings.gui.silent_mode",
-        SettingsFieldKind::Toggle,
-        FieldDefault::Bool(false),
-        false,
-        EditorKind::Toggle,
-        &["silent", "quiet", "mode"],
     ),
     field(
         "gui",
@@ -850,16 +852,6 @@ const GUI_FIELDS: &[SettingsFieldDef] = &[
     ),
     field(
         "gui",
-        "bubble_notify",
-        "settings.gui.bubble_notify",
-        SettingsFieldKind::Value,
-        FieldDefault::Json("{}"),
-        false,
-        EditorKind::Value,
-        &["bubble", "notify", "notification", "toast"],
-    ),
-    field(
-        "gui",
         "new_links_action",
         "settings.gui.new_links_action",
         SettingsFieldKind::Enum(NEW_LINKS_OPTIONS),
@@ -957,6 +949,72 @@ const GUI_FIELDS: &[SettingsFieldDef] = &[
         false,
         EditorKind::Toggle,
         &["clipboard", "monitor", "links"],
+    ),
+];
+
+const BUBBLE_FIELDS: &[SettingsFieldDef] = &[
+    field(
+        "gui",
+        "silent_mode",
+        "settings.gui.silent_mode",
+        SettingsFieldKind::Toggle,
+        FieldDefault::Bool(false),
+        false,
+        EditorKind::Toggle,
+        &["silent", "quiet", "mode"],
+    ),
+    field(
+        "gui",
+        "bubble_notify",
+        "settings.gui.bubble_notify",
+        SettingsFieldKind::Value,
+        FieldDefault::Json("{}"),
+        false,
+        EditorKind::Value,
+        &["bubble", "notify", "notification", "toast"],
+    ),
+];
+
+const TRAY_FIELDS: &[SettingsFieldDef] = &[
+    field(
+        "gui",
+        "tray_grey_icon",
+        "settings.gui.tray_grey_icon",
+        SettingsFieldKind::Toggle,
+        FieldDefault::Bool(false),
+        false,
+        EditorKind::Toggle,
+        &["tray", "icon", "grey", "idle"],
+    ),
+    field(
+        "gui",
+        "tray_tooltip_enabled",
+        "settings.gui.tray_tooltip_enabled",
+        SettingsFieldKind::Toggle,
+        FieldDefault::Bool(true),
+        false,
+        EditorKind::Toggle,
+        &["tray", "tooltip"],
+    ),
+    field(
+        "gui",
+        "tray_single_click_toggle",
+        "settings.gui.tray_single_click_toggle",
+        SettingsFieldKind::Toggle,
+        FieldDefault::Bool(false),
+        false,
+        EditorKind::Toggle,
+        &["tray", "click", "window", "toggle"],
+    ),
+    field(
+        "gui",
+        "tray_clipboard_indicator",
+        "settings.gui.tray_clipboard_indicator",
+        SettingsFieldKind::Toggle,
+        FieldDefault::Bool(false),
+        false,
+        EditorKind::Toggle,
+        &["tray", "clipboard", "indicator"],
     ),
 ];
 
@@ -1478,6 +1536,8 @@ fn general_def(def: &ConfigFieldDef) -> SettingsFieldDef {
 fn static_section_fields(section: &str) -> Option<&'static [SettingsFieldDef]> {
     match section {
         "gui" => Some(GUI_FIELDS),
+        "bubble" => Some(BUBBLE_FIELDS),
+        "tray" => Some(TRAY_FIELDS),
         "captcha" => Some(CAPTCHA_FIELDS),
         "reconnect" => Some(RECONNECT_FIELDS),
         "extraction" => Some(EXTRACTION_FIELDS),
@@ -1515,6 +1575,8 @@ pub fn field_def(namespace: &str, key: &str) -> Option<SettingsFieldDef> {
     }
     [
         GUI_FIELDS,
+        BUBBLE_FIELDS,
+        TRAY_FIELDS,
         CAPTCHA_FIELDS,
         RECONNECT_FIELDS,
         EXTRACTION_FIELDS,
@@ -1640,20 +1702,22 @@ mod tests {
             ids,
             vec![
                 "general",
-                "gui",
-                "captcha",
                 "reconnect",
-                "extraction",
-                "linkgrabber",
-                "packagizer",
+                "proxy",
                 "hoster",
                 "plugins",
-                "proxy",
-                "advanced",
-                "backup",
+                "captcha",
+                "gui",
+                "bubble",
                 "myjd",
-                "api",
+                "linkgrabber",
+                "packagizer",
+                "extraction",
+                "tray",
+                "advanced",
                 "extensions",
+                "backup",
+                "api",
             ]
         );
         for section in SETTINGS_SECTIONS {
@@ -1780,20 +1844,22 @@ mod tests {
             icons,
             vec![
                 "settings",
-                "gui",
-                "ocr",
                 "reconnect",
-                "extract",
-                "linkgrabber",
-                "packagizer",
+                "proxy_rotate",
                 "premium",
                 "plugin",
-                "proxy_rotate",
-                "advancedConfig",
-                "backup",
+                "ocr",
+                "gui",
+                "bubble",
                 "logo/myjdownloader",
-                "server",
+                "linkgrabber",
+                "packagizer",
+                "extract",
+                "minimize",
+                "advancedConfig",
                 "extension",
+                "backup",
+                "server",
             ]
         );
         for section in SETTINGS_SECTIONS {
@@ -1825,7 +1891,9 @@ mod tests {
         }
         // All 30 GUI keys from the shared config contract are present.
         let gui = section_fields("gui");
-        assert_eq!(gui.len(), 30);
+        assert_eq!(gui.len(), 28);
+        assert_eq!(section_fields("bubble").len(), 2);
+        assert_eq!(section_fields("tray").len(), 4);
         assert_eq!(section_fields("general").len(), GENERAL_FIELDS.len());
         assert_eq!(section_fields("captcha").len(), 7);
         assert_eq!(section_fields("reconnect").len(), 7);
@@ -1877,7 +1945,9 @@ mod tests {
         );
         assert_eq!(model.value("gui", "missing"), None);
         let gui = model.panel_values("gui");
-        assert_eq!(gui.len(), 30);
+        assert_eq!(gui.len(), 28);
+        assert_eq!(model.panel_values("bubble").len(), 2);
+        assert_eq!(model.panel_values("tray").len(), 4);
         assert_eq!(
             gui.iter().find(|(d, _)| d.key == "theme").map(|(_, v)| v),
             Some(&Value::from("dark"))
