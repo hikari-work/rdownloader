@@ -13,9 +13,9 @@ use rd_crawler::{
     normalize_url_key, parse_retry_placeholder_url, rule_from_core, strip_archive_suffix,
     CrawlDelayPolicy, CrawledLinkFlags, CrawledStore, DeepClass, DeepInspector, DeepLimits,
     DeepOutcome, DirectHttpPermission, DlcContainer, DlcKeyError, DlcKeyProvider,
-    InternetShortcutContainer, JobStatus, LinkChecker, LinkGrabberDeps, LinkGrabberHandle,
-    LinkGrabberService, LinkGrabberSnapshot, MediaKind, NzbContainer, SfdlContainer, RETRY_HOST,
-    ROUND_SIZE,
+    InternetShortcutContainer, JobStatus, LinkChecker, LinkGrabberConfig, LinkGrabberDeps,
+    LinkGrabberHandle, LinkGrabberService, LinkGrabberSnapshot, MediaKind, NzbContainer,
+    SfdlContainer, RETRY_HOST, ROUND_SIZE,
 };
 use rd_http::testkit::{fixture_engine, FixtureResponse, FixtureTransport};
 use rd_http::{BrowserProfile, HttpClient, Method, Response, ResponseBody};
@@ -2253,6 +2253,279 @@ fn normalize_url_key_normalizes_percent_escaped_paths() {
         normalize_url_key("https://example.test/a/b"),
         normalize_url_key("https://example.test/a?b")
     );
+}
+
+struct GenericDefectDecrypter {
+    calls: Arc<AtomicUsize>,
+}
+
+#[async_trait]
+impl DecrypterPlugin for GenericDefectDecrypter {
+    fn id(&self) -> &PluginId {
+        static ID: std::sync::LazyLock<PluginId> =
+            std::sync::LazyLock::new(|| PluginId::decrypter("GenericDefectFake"));
+        &ID
+    }
+    fn features(&self) -> PluginFeatures {
+        PluginFeatures::GENERIC
+    }
+    async fn decrypt(
+        &self,
+        _input: CryptedLink,
+        _cx: &mut CrawlContext,
+    ) -> Result<(), PluginError> {
+        self.calls.fetch_add(1, Ordering::SeqCst);
+        Err(PluginError::decrypter(
+            DecrypterRetryReason::PluginDefect,
+            "generic plugin cannot import remote container",
+        ))
+    }
+}
+
+fn registry_with_directhttp_and_decrypter(decrypter: Arc<dyn DecrypterPlugin>) -> PluginRegistry {
+    let hoster: Arc<dyn HostPlugin> = Arc::new(rd_plugins::DirectHttp::new());
+    let id = decrypter.id().clone();
+    PluginRegistryBuilder::new()
+        .add_host(rd_plugins::direct_http::manifest(), hoster)
+        .expect("directhttp manifest")
+        .add_decrypter(
+            manifest(
+                id.as_str(),
+                PluginKind::Decrypter,
+                id.name(),
+                Vec::new(),
+                vec![r"^https://container\.test/.*".to_string()],
+            ),
+            decrypter,
+        )
+        .expect("decrypter manifest")
+        .build()
+}
+
+#[tokio::test]
+async fn remote_container_auto_import_runs_before_generic_decrypter() {
+    assert!(LinkGrabberConfig::default().auto_import_container);
+    let calls = Arc::new(AtomicUsize::new(0));
+    let decrypter: Arc<dyn DecrypterPlugin> = Arc::new(GenericDefectDecrypter {
+        calls: calls.clone(),
+    });
+    let registry = registry_with_directhttp_and_decrypter(decrypter);
+    let (transport, _events, deps) = base_env(registry);
+    transport.expect(
+        Method::Get,
+        "https://container.test/remote.nzb",
+        FixtureResponse::ok()
+            .header(
+                "Content-Disposition",
+                "attachment; filename=\"remote.nzb\"",
+            )
+            .text(
+                "<?xml version=\"1.0\"?><nzb xmlns=\"http://www.newzbin.com/DTD/2003/nzb\"><file subject=\"Remote.File.mkv\"><groups><group>alt.binaries.test</group></groups></file></nzb>",
+            ),
+    );
+    let (handle, _task) = LinkGrabberService::new(deps);
+    handle
+        .add_job(job(1, "https://container.test/remote.nzb"))
+        .await
+        .expect("add");
+    let snapshot = wait_job_done(&handle, JobId(1)).await;
+    assert_eq!(calls.load(Ordering::SeqCst), 0);
+    assert_eq!(snapshot.links.len(), 1);
+    assert!(snapshot.links[0].url.starts_with("nzb://"));
+    assert_eq!(
+        transport
+            .recorded()
+            .iter()
+            .filter(|req| req.method == Method::Get)
+            .count(),
+        1
+    );
+}
+
+#[tokio::test]
+async fn remote_container_auto_import_can_be_disabled() {
+    let transport = Arc::new(FixtureTransport::new());
+    transport.always(
+        Method::Head,
+        "https://container.test/remote.nzb",
+        FixtureResponse::ok()
+            .header("Content-Disposition", "attachment; filename=\"remote.nzb\"")
+            .header("Content-Length", "10"),
+    );
+    let events = EventBus::new(64);
+    let http: Arc<dyn HttpClient> = Arc::new(fixture_engine(&transport));
+    let clock: Arc<dyn Clock> = Arc::new(FixedClock::new(EPOCH));
+    let ids: Arc<dyn IdGen> = SeqIdGen::at(1);
+    let mut deps = LinkGrabberDeps::new(Arc::new(rd_plugins::registry()), http, events, clock, ids);
+    deps.config.auto_import_container = false;
+    let (handle, _task) = LinkGrabberService::new(deps);
+    handle
+        .add_job(job(1, "https://container.test/remote.nzb"))
+        .await
+        .expect("add");
+    let snapshot = wait_job_done(&handle, JobId(1)).await;
+    assert_eq!(snapshot.links.len(), 1);
+    assert_eq!(snapshot.links[0].url, "https://container.test/remote.nzb");
+    assert_eq!(snapshot.links[0].plugin_id, PluginId::hoster("directhttp"));
+    assert_eq!(
+        transport
+            .recorded()
+            .iter()
+            .filter(|req| req.method == Method::Get)
+            .count(),
+        0
+    );
+
+    // Per-plugin config can also disable auto-import while the global flag stays default.
+    let transport2 = Arc::new(FixtureTransport::new());
+    transport2.always(
+        Method::Head,
+        "https://container.test/remote.nzb",
+        FixtureResponse::ok()
+            .header("Content-Disposition", "attachment; filename=\"remote.nzb\"")
+            .header("Content-Length", "10"),
+    );
+    let events2 = EventBus::new(64);
+    let http2: Arc<dyn HttpClient> = Arc::new(fixture_engine(&transport2));
+    let clock2: Arc<dyn Clock> = Arc::new(FixedClock::new(EPOCH));
+    let ids2: Arc<dyn IdGen> = SeqIdGen::at(1);
+    let mut deps2 = LinkGrabberDeps::new(
+        Arc::new(rd_plugins::registry()),
+        http2,
+        events2,
+        clock2,
+        ids2,
+    );
+    let store = MemoryPluginConfigStore::new();
+    store
+        .set("auto_import_container", serde_json::json!(false))
+        .expect("set plugin auto import");
+    deps2.plugin_config = Some(Arc::new(store));
+    let (handle2, _task2) = LinkGrabberService::new(deps2);
+    handle2
+        .add_job(job(2, "https://container.test/remote.nzb"))
+        .await
+        .expect("add 2");
+    let snapshot2 = wait_job_done(&handle2, JobId(2)).await;
+    assert_eq!(snapshot2.links.len(), 1);
+    assert_eq!(snapshot2.links[0].plugin_id, PluginId::hoster("directhttp"));
+}
+
+#[tokio::test]
+async fn remote_container_auto_import_uses_length_and_type_signal() {
+    let body = format!(
+        "<sfdl><container><download><url>https://sfdl.test/remote.bin</url></download></container></sfdl>{}",
+        " ".repeat(30)
+    );
+    let transport = Arc::new(FixtureTransport::new());
+    transport.expect(
+        Method::Get,
+        "https://container.test/big.sfdl",
+        FixtureResponse::ok()
+            .header("Content-Type", "application/octet-stream")
+            .header("Content-Length", body.len().to_string())
+            .text(&body),
+    );
+    let events = EventBus::new(64);
+    let http: Arc<dyn HttpClient> = Arc::new(fixture_engine(&transport));
+    let clock: Arc<dyn Clock> = Arc::new(FixedClock::new(EPOCH));
+    let ids: Arc<dyn IdGen> = SeqIdGen::at(1);
+    let deps = LinkGrabberDeps::new(Arc::new(rd_plugins::registry()), http, events, clock, ids);
+    let (handle, _task) = LinkGrabberService::new(deps);
+    handle
+        .add_job(job(1, "https://container.test/big.sfdl"))
+        .await
+        .expect("add");
+    let snapshot = wait_job_done(&handle, JobId(1)).await;
+    assert_eq!(snapshot.links.len(), 1);
+    assert_eq!(snapshot.links[0].url, "https://sfdl.test/remote.bin");
+}
+
+#[tokio::test]
+async fn directhttp_virtual_url_normalizes_and_skips_other_plugins() {
+    let transport = Arc::new(FixtureTransport::new());
+    transport.expect(
+        Method::Head,
+        "https://files.test/direct.bin",
+        FixtureResponse::ok()
+            .header("Content-Disposition", "attachment; filename=\"direct.bin\"")
+            .header("Content-Length", "4")
+            .header("Accept-Ranges", "bytes"),
+    );
+    transport.expect(
+        Method::Head,
+        "http://files.test/plain.bin",
+        FixtureResponse::ok()
+            .header("Content-Disposition", "attachment; filename=\"plain.bin\"")
+            .header("Content-Length", "3"),
+    );
+    let called = Arc::new(Mutex::new(Vec::new()));
+    let decrypter: Arc<dyn DecrypterPlugin> = Arc::new(NamedDecrypter {
+        id: PluginId::decrypter("FileDecrypter"),
+        features: PluginFeatures::empty(),
+        called: called.clone(),
+    });
+    let id = decrypter.id().clone();
+    let hoster: Arc<dyn HostPlugin> = Arc::new(FilesHoster);
+    let direct: Arc<dyn HostPlugin> = Arc::new(rd_plugins::DirectHttp::new());
+    let registry = PluginRegistryBuilder::new()
+        .add_host(rd_plugins::direct_http::manifest(), direct)
+        .expect("directhttp manifest")
+        .add_host(
+            manifest(
+                hoster.id().as_str(),
+                PluginKind::Host,
+                hoster.id().name(),
+                vec![hoster.id().name().to_string()],
+                Vec::new(),
+            ),
+            hoster,
+        )
+        .expect("files host manifest")
+        .add_decrypter(
+            manifest(
+                id.as_str(),
+                PluginKind::Decrypter,
+                id.name(),
+                Vec::new(),
+                vec![r"^https://files\.test/.*".to_string()],
+            ),
+            decrypter,
+        )
+        .expect("decrypter manifest")
+        .build();
+    let events = EventBus::new(64);
+    let http: Arc<dyn HttpClient> = Arc::new(fixture_engine(&transport));
+    let clock: Arc<dyn Clock> = Arc::new(FixedClock::new(EPOCH));
+    let ids: Arc<dyn IdGen> = SeqIdGen::at(1);
+    let deps = LinkGrabberDeps::new(Arc::new(registry), http, events, clock, ids);
+    let (handle, _task) = LinkGrabberService::new(deps);
+    handle
+        .add_job(job(1, "directhttp://https://files.test/direct.bin"))
+        .await
+        .expect("add 1");
+    let _ = wait_job_done(&handle, JobId(1)).await;
+    handle
+        .add_job(job(2, "directhttp://files.test/plain.bin"))
+        .await
+        .expect("add 2");
+    let _ = wait_job_done(&handle, JobId(2)).await;
+    assert!(called.lock().expect("called lock").is_empty());
+    let snapshot = handle.query().await.expect("query");
+    let mut by_url: std::collections::BTreeMap<String, PluginId> = snapshot
+        .links
+        .iter()
+        .map(|link| (link.url.clone(), link.plugin_id.clone()))
+        .collect();
+    assert_eq!(
+        by_url.remove("https://files.test/direct.bin"),
+        Some(PluginId::hoster("directhttp"))
+    );
+    assert_eq!(
+        by_url.remove("http://files.test/plain.bin"),
+        Some(PluginId::hoster("directhttp"))
+    );
+    assert!(by_url.is_empty());
 }
 
 #[tokio::test]
