@@ -1,0 +1,18 @@
+[package]
+name = "rd-config"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rd-core = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+dirs = { workspace = true }
+
+[dev-dependencies]
+rd-core = { workspace = true, features = ["testkit"] }
+tempfile = { workspace = true }
