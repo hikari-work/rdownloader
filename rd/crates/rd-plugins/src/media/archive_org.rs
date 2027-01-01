@@ -15,7 +15,7 @@ use rd_plugin_api::{
     PluginManifest,
 };
 use regex::Regex;
-use serde_json::{json, Value};
+use serde_json::Value;
 use url::Url;
 
 use super::common::{
@@ -785,6 +785,7 @@ mod tests {
     use rd_http::Method;
     use rd_plugin_api::testkit::{CrawlHarness, FixtureResponse};
     use rd_plugin_api::PluginErrorKind;
+    use serde_json::json;
 
     use super::*;
 

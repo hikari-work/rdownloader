@@ -135,6 +135,62 @@ const NATIVE_DECRYPTERS: &[(&str, &str)] = &[
         "jd.plugins.decrypter.AbstractPastebinCrawler",
         "native shared family engine (abstract base; legacy emits zero instances); registered in rd-plugins for overlays",
     ),
+    (
+        "jd.plugins.decrypter.ArchiveOrgCrawler",
+        "native built-in decrypter:ArchiveOrgCrawler; archive.org metadata/listing parsing with offline fixture tests; book-reader/playlist enrichment remains a reported gap",
+    ),
+    (
+        "jd.plugins.decrypter.WebArchiveOrg",
+        "native built-in decrypter:WebArchiveOrg; web.archive.org /web/ iframe fetch and direct-link handling with offline fixture tests",
+    ),
+    (
+        "jd.plugins.decrypter.RedditComCrawler",
+        "native built-in decrypter:RedditComCrawler; public JSON media extraction; 401/403 map to NoAccount",
+    ),
+    (
+        "jd.plugins.decrypter.RedditComCrawlerRedditMedia",
+        "native built-in decrypter:RedditComCrawlerRedditMedia; mediaembed iframe/preview/HLS extraction with offline fixture tests",
+    ),
+    (
+        "jd.plugins.decrypter.SoundCloudComDecrypter",
+        "native built-in decrypter:SoundCloudComDecrypter; public API/client_id flow with offline fixture tests",
+    ),
+    (
+        "jd.plugins.decrypter.SoundCloudComDecrypterShorturls",
+        "native built-in decrypter:SoundCloudComDecrypterShorturls; snd.sc redirect resolution with offline fixture tests",
+    ),
+    (
+        "jd.plugins.decrypter.BilibiliComDecrypter",
+        "native built-in decrypter:BilibiliComDecrypter; public API JSON flow and legacy hash handling with offline fixture tests",
+    ),
+    (
+        "jd.plugins.decrypter.TwitterComShorturls",
+        "native built-in decrypter:TwitterComShorturls; t.co no-follow Location/meta-refresh resolution with offline fixture tests",
+    ),
+    (
+        "jd.plugins.decrypter.VKontakteRuShorturls",
+        "native built-in decrypter:VKontakteRuShorturls; vk.cc redirect chain decoding with offline fixture tests",
+    ),
+];
+
+/// Decrypters explicitly unsupported after source evidence review (not pending).
+const UNSUPPORTED_DECRYPTERS: &[(&str, &str)] = &[
+    (
+        "jd.plugins.decrypter.TwitterComCrawler",
+        "unsupported: legacy crawler depends on Twitter guest-token/GraphQL auth flows and login state; decrypter-side port not completed and no offline-honest native path exists without those flows",
+    ),
+    (
+        "jd.plugins.decrypter.InstaGramComDecrypter",
+        "unsupported: legacy crawler requires Instagram login/cookie session and private API endpoints; no honest native port without account/JS flow",
+    ),
+    (
+        "jd.plugins.decrypter.TiktokComCrawler",
+        "unsupported: legacy crawler requires signed TikTok API parameters and bot-protection flows; no JS engine in Rust",
+    ),
+    (
+        "jd.plugins.decrypter.VKontakteRu",
+        "unsupported: legacy VK crawler spans login/cookie flows and multiple service APIs; not ported in Slice D2",
+    ),
 ];
 
 /// Decrypters implemented as embedded declarative built-ins in this tree.
@@ -315,11 +371,21 @@ fn classify(record: &PluginRecord, fixture_notes: &BTreeMap<String, String>) -> 
     {
         tier = if TIER0.contains(&simple.as_str()) {
             0
+        } else if TIER2.contains(&simple.as_str()) {
+            2
         } else {
             1
         };
         state = "native".to_string();
         reason = (*native_reason).to_string();
+        planned_slice = None;
+    } else if let Some((_, unsupported_reason)) = UNSUPPORTED_DECRYPTERS
+        .iter()
+        .find(|(class, _)| *class == record.class)
+    {
+        tier = 2;
+        state = "unsupported".to_string();
+        reason = (*unsupported_reason).to_string();
         planned_slice = None;
     } else if DECLARATIVE_DECRYPTERS
         .iter()

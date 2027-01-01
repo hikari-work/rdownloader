@@ -12,6 +12,7 @@ mod fallback;
 mod html;
 mod http_util;
 pub mod inventory;
+pub mod media;
 pub mod pastebin;
 pub mod porn_embed;
 pub mod safe_linking;
@@ -52,6 +53,7 @@ fn decrypter_plugins() -> Vec<(PluginManifest, Arc<dyn DecrypterPlugin>)> {
     plugins.extend(xfs_folder::builtin_decrypters());
     plugins.extend(yeti_folder::builtin_decrypters());
     plugins.extend(safe_linking::builtin_decrypters());
+    plugins.extend(media::builtin_decrypters());
     plugins.extend(declarative_builtins::builtin_decrypters());
     plugins
 }
@@ -119,7 +121,17 @@ mod tests {
         assert!(registry
             .decrypter_by_id(&PluginId::decrypter("GenericRedirectors"))
             .is_some());
-        for id in ["TinyurlCom", "StayonlinePro", "TopDocumentaryFilmsCom"] {
+        for id in [
+            "TinyurlCom",
+            "StayonlinePro",
+            "TopDocumentaryFilmsCom",
+            "ArchiveOrgCrawler",
+            "WebArchiveOrg",
+            "RedditComCrawler",
+            "SoundCloudComDecrypter",
+            "BilibiliComDecrypter",
+            "TwitterComShorturls",
+        ] {
             assert!(registry.decrypter_by_id(&PluginId::decrypter(id)).is_some());
         }
         for id in [

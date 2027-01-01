@@ -2,16 +2,16 @@
   "schema": 1,
   "totals": {
     "classes": 662,
-    "native": 12,
+    "native": 21,
     "declarative": 18,
     "wasm": 0,
-    "unsupported": 632,
-    "pending": 630,
+    "unsupported": 623,
+    "pending": 617,
     "by_tier": {
       "0": 10,
-      "1": 48,
+      "1": 50,
       "2": 19,
-      "3": 583,
+      "3": 581,
       "4": 2
     }
   },
@@ -289,11 +289,10 @@
       "class": "jd.plugins.decrypter.ArchiveOrgCrawler",
       "plugin_id": "decrypter:ArchiveOrgCrawler",
       "tier": 2,
-      "state": "unsupported",
-      "reason": "pending: slice-d hand port",
+      "state": "native",
+      "reason": "native built-in decrypter:ArchiveOrgCrawler; archive.org metadata/listing parsing with offline fixture tests; book-reader/playlist enrichment remains a reported gap",
       "evidence": "jd/plugins/decrypter/ArchiveOrgCrawler.java:72; extends PluginForDecrypt; br.getPage=true",
-      "url_source": "annotation",
-      "planned_slice": "slice-d"
+      "url_source": "annotation"
     },
     {
       "class": "jd.plugins.decrypter.ArchivebateComCrawler",
@@ -548,11 +547,10 @@
       "class": "jd.plugins.decrypter.BilibiliComDecrypter",
       "plugin_id": "decrypter:BilibiliComDecrypter",
       "tier": 2,
-      "state": "unsupported",
-      "reason": "pending: slice-d hand port",
+      "state": "native",
+      "reason": "native built-in decrypter:BilibiliComDecrypter; public API JSON flow and legacy hash handling with offline fixture tests",
       "evidence": "jd/plugins/decrypter/BilibiliComDecrypter.java:37; extends PluginForDecrypt; br.getPage=true",
-      "url_source": "annotation",
-      "planned_slice": "slice-d"
+      "url_source": "annotation"
     },
     {
       "class": "jd.plugins.decrypter.BiqleRuCrawler",
@@ -2893,10 +2891,9 @@
       "plugin_id": "decrypter:InstaGramComDecrypter",
       "tier": 2,
       "state": "unsupported",
-      "reason": "pending: slice-d hand port",
+      "reason": "unsupported: legacy crawler requires Instagram login/cookie session and private API endpoints; no honest native port without account/JS flow",
       "evidence": "jd/plugins/decrypter/InstaGramComDecrypter.java:78; extends PluginForDecrypt; br.getPage=true",
-      "url_source": "generated",
-      "planned_slice": "slice-d"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.Invidious",
@@ -4754,22 +4751,20 @@
     {
       "class": "jd.plugins.decrypter.RedditComCrawler",
       "plugin_id": "decrypter:RedditComCrawler",
-      "tier": 3,
-      "state": "unsupported",
-      "reason": "pending: slice-c long-tail declarative/wasm",
+      "tier": 1,
+      "state": "native",
+      "reason": "native built-in decrypter:RedditComCrawler; public JSON media extraction; 401/403 map to NoAccount",
       "evidence": "jd/plugins/decrypter/RedditComCrawler.java:79; extends PluginForDecrypt; dependencies=[\"RedditCom\"]; br.getPage=true",
-      "url_source": "generated",
-      "planned_slice": "slice-c"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.RedditComCrawlerRedditMedia",
       "plugin_id": "decrypter:RedditComCrawlerRedditMedia",
-      "tier": 3,
-      "state": "unsupported",
-      "reason": "pending: slice-c long-tail declarative/wasm",
+      "tier": 1,
+      "state": "native",
+      "reason": "native built-in decrypter:RedditComCrawlerRedditMedia; mediaembed iframe/preview/HLS extraction with offline fixture tests",
       "evidence": "jd/plugins/decrypter/RedditComCrawlerRedditMedia.java:32; extends PluginForDecrypt; br.getPage=true",
-      "url_source": "generated",
-      "planned_slice": "slice-c"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.ReddxxxCom",
@@ -5315,21 +5310,19 @@
       "class": "jd.plugins.decrypter.SoundCloudComDecrypter",
       "plugin_id": "decrypter:SoundCloudComDecrypter",
       "tier": 2,
-      "state": "unsupported",
-      "reason": "pending: slice-d hand port",
+      "state": "native",
+      "reason": "native built-in decrypter:SoundCloudComDecrypter; public API/client_id flow with offline fixture tests",
       "evidence": "jd/plugins/decrypter/SoundCloudComDecrypter.java:53; extends PluginForDecrypt; br.getPage=true",
-      "url_source": "annotation",
-      "planned_slice": "slice-d"
+      "url_source": "annotation"
     },
     {
       "class": "jd.plugins.decrypter.SoundCloudComDecrypterShorturls",
       "plugin_id": "decrypter:SoundCloudComDecrypterShorturls",
       "tier": 2,
-      "state": "unsupported",
-      "reason": "pending: slice-d hand port",
+      "state": "native",
+      "reason": "native built-in decrypter:SoundCloudComDecrypterShorturls; snd.sc redirect resolution with offline fixture tests",
       "evidence": "jd/plugins/decrypter/SoundCloudComDecrypterShorturls.java:30; extends PluginForDecrypt; br.getPage=true",
-      "url_source": "generated",
-      "planned_slice": "slice-d"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.SoundSnapComCrawler",
@@ -5704,10 +5697,9 @@
       "plugin_id": "decrypter:TiktokComCrawler",
       "tier": 2,
       "state": "unsupported",
-      "reason": "pending: slice-d hand port",
+      "reason": "unsupported: legacy crawler requires signed TikTok API parameters and bot-protection flows; no JS engine in Rust",
       "evidence": "jd/plugins/decrypter/TiktokComCrawler.java:64; extends PluginForDecrypt; dependencies=[\"TiktokCom\"]; br.getPage=true",
-      "url_source": "generated",
-      "planned_slice": "slice-d"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.TinyCc",
@@ -5881,20 +5873,18 @@
       "plugin_id": "decrypter:TwitterComCrawler",
       "tier": 2,
       "state": "unsupported",
-      "reason": "pending: slice-d hand port",
+      "reason": "unsupported: legacy crawler depends on Twitter guest-token/GraphQL auth flows and login state; decrypter-side port not completed and no offline-honest native path exists without those flows",
       "evidence": "jd/plugins/decrypter/TwitterComCrawler.java:81; extends PluginForDecrypt; br.getPage=true",
-      "url_source": "generated",
-      "planned_slice": "slice-d"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.TwitterComShorturls",
       "plugin_id": "decrypter:TwitterComShorturls",
       "tier": 2,
-      "state": "unsupported",
-      "reason": "pending: slice-d hand port",
+      "state": "native",
+      "reason": "native built-in decrypter:TwitterComShorturls; t.co no-follow Location/meta-refresh resolution with offline fixture tests",
       "evidence": "jd/plugins/decrypter/TwitterComShorturls.java:29; extends PluginForDecrypt; br.getPage=true",
-      "url_source": "annotation",
-      "planned_slice": "slice-d"
+      "url_source": "annotation"
     },
     {
       "class": "jd.plugins.decrypter.TwntnMmbrsCm",
@@ -6031,20 +6021,18 @@
       "plugin_id": "decrypter:VKontakteRu",
       "tier": 2,
       "state": "unsupported",
-      "reason": "pending: slice-d hand port",
+      "reason": "unsupported: legacy VK crawler spans login/cookie flows and multiple service APIs; not ported in Slice D2",
       "evidence": "jd/plugins/decrypter/VKontakteRu.java:76; extends PluginForDecrypt; br.getPage=true",
-      "url_source": "generated",
-      "planned_slice": "slice-d"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.VKontakteRuShorturls",
       "plugin_id": "decrypter:VKontakteRuShorturls",
       "tier": 2,
-      "state": "unsupported",
-      "reason": "pending: slice-d hand port",
+      "state": "native",
+      "reason": "native built-in decrypter:VKontakteRuShorturls; vk.cc redirect chain decoding with offline fixture tests",
       "evidence": "jd/plugins/decrypter/VKontakteRuShorturls.java:34; extends PluginForDecrypt; br.getPage=true",
-      "url_source": "generated",
-      "planned_slice": "slice-d"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.VidbasicTop",
@@ -6270,11 +6258,10 @@
       "class": "jd.plugins.decrypter.WebArchiveOrg",
       "plugin_id": "decrypter:WebArchiveOrg",
       "tier": 2,
-      "state": "unsupported",
-      "reason": "pending: slice-d hand port",
+      "state": "native",
+      "reason": "native built-in decrypter:WebArchiveOrg; web.archive.org /web/ iframe fetch and direct-link handling with offline fixture tests",
       "evidence": "jd/plugins/decrypter/WebArchiveOrg.java:30; extends PluginForDecrypt",
-      "url_source": "generated",
-      "planned_slice": "slice-d"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.WebShareCzFolder",
