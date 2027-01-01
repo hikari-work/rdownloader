@@ -3,10 +3,10 @@
   "totals": {
     "classes": 662,
     "native": 21,
-    "declarative": 18,
+    "declarative": 35,
     "wasm": 0,
-    "unsupported": 623,
-    "pending": 617,
+    "unsupported": 606,
+    "pending": 600,
     "by_tier": {
       "0": 10,
       "1": 50,
@@ -854,11 +854,10 @@
       "class": "jd.plugins.decrypter.ClictuneCom",
       "plugin_id": "decrypter:ClictuneCom",
       "tier": 3,
-      "state": "unsupported",
-      "reason": "pending: slice-c long-tail declarative/wasm",
+      "state": "declarative",
+      "reason": "embedded declarative built-in decrypter:ClictuneCom; generated manifest/program from legacy source with matcher + fixture handler tests",
       "evidence": "jd/plugins/decrypter/ClictuneCom.java:30; extends PluginForDecrypt; br.getPage=true",
-      "url_source": "generated",
-      "planned_slice": "slice-c"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.Cloud1und1De",
@@ -2203,11 +2202,10 @@
       "class": "jd.plugins.decrypter.GermanTVChannelMediathek",
       "plugin_id": "decrypter:GermanTVChannelMediathek",
       "tier": 3,
-      "state": "unsupported",
-      "reason": "pending: slice-c long-tail declarative/wasm",
+      "state": "declarative",
+      "reason": "embedded declarative built-in decrypter:GermanTVChannelMediathek; generated manifest/program from legacy source with matcher + fixture handler tests",
       "evidence": "jd/plugins/decrypter/GermanTVChannelMediathek.java:21; extends PluginForDecrypt; br.getPage=true",
-      "url_source": "generated",
-      "planned_slice": "slice-c"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.GetComicsInfo",
@@ -2282,11 +2280,10 @@
       "class": "jd.plugins.decrypter.GirlswithmuscleCom",
       "plugin_id": "decrypter:GirlswithmuscleCom",
       "tier": 3,
-      "state": "unsupported",
-      "reason": "pending: slice-c long-tail declarative/wasm",
+      "state": "declarative",
+      "reason": "embedded declarative built-in decrypter:GirlswithmuscleCom; generated manifest/program from legacy source with matcher + fixture handler tests",
       "evidence": "jd/plugins/decrypter/GirlswithmuscleCom.java:33; extends PluginForDecrypt; br.getPage=true",
-      "url_source": "annotation",
-      "planned_slice": "slice-c"
+      "url_source": "annotation"
     },
     {
       "class": "jd.plugins.decrypter.GldSlTo",
@@ -2580,11 +2577,10 @@
       "class": "jd.plugins.decrypter.HooktubeCom",
       "plugin_id": "decrypter:HooktubeCom",
       "tier": 3,
-      "state": "unsupported",
-      "reason": "pending: slice-c long-tail declarative/wasm",
+      "state": "declarative",
+      "reason": "embedded declarative built-in decrypter:HooktubeCom; generated manifest/program from legacy source with matcher + fixture handler tests",
       "evidence": "jd/plugins/decrypter/HooktubeCom.java:33; extends PluginForDecrypt",
-      "url_source": "generated",
-      "planned_slice": "slice-c"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.HornOxeComCrawler",
@@ -2899,11 +2895,10 @@
       "class": "jd.plugins.decrypter.Invidious",
       "plugin_id": "decrypter:Invidious",
       "tier": 3,
-      "state": "unsupported",
-      "reason": "pending: slice-c long-tail declarative/wasm",
+      "state": "declarative",
+      "reason": "embedded declarative built-in decrypter:Invidious; generated manifest/program from legacy source with matcher + fixture handler tests",
       "evidence": "jd/plugins/decrypter/Invidious.java:34; extends PluginForDecrypt",
-      "url_source": "generated",
-      "planned_slice": "slice-c"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.IsGd",
@@ -3188,11 +3183,10 @@
       "class": "jd.plugins.decrypter.LezlezlezCom",
       "plugin_id": "decrypter:LezlezlezCom",
       "tier": 3,
-      "state": "unsupported",
-      "reason": "pending: slice-c long-tail declarative/wasm",
+      "state": "declarative",
+      "reason": "embedded declarative built-in decrypter:LezlezlezCom; generated manifest/program from legacy source with matcher + fixture handler tests",
       "evidence": "jd/plugins/decrypter/LezlezlezCom.java:29; extends PluginForDecrypt",
-      "url_source": "annotation",
-      "planned_slice": "slice-c"
+      "url_source": "annotation"
     },
     {
       "class": "jd.plugins.decrypter.Lhtranslation",
@@ -3247,21 +3241,19 @@
       "class": "jd.plugins.decrypter.LinkboxToCrawlerShorturls",
       "plugin_id": "decrypter:LinkboxToCrawlerShorturls",
       "tier": 3,
-      "state": "unsupported",
-      "reason": "pending: slice-c long-tail declarative/wasm",
+      "state": "declarative",
+      "reason": "embedded declarative built-in decrypter:LinkboxToCrawlerShorturls; generated manifest/program from legacy source with matcher + fixture handler tests",
       "evidence": "jd/plugins/decrypter/LinkboxToCrawlerShorturls.java:32; extends PluginForDecrypt",
-      "url_source": "generated",
-      "planned_slice": "slice-c"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.LinkinporkCom",
       "plugin_id": "decrypter:LinkinporkCom",
       "tier": 3,
-      "state": "unsupported",
-      "reason": "pending: slice-c long-tail declarative/wasm",
+      "state": "declarative",
+      "reason": "embedded declarative built-in decrypter:LinkinporkCom; generated manifest/program from legacy source with matcher + fixture handler tests",
       "evidence": "jd/plugins/decrypter/LinkinporkCom.java:31; extends PluginForDecrypt; br.getPage=true",
-      "url_source": "generated",
-      "planned_slice": "slice-c"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.LinkjustCom",
@@ -4582,11 +4574,10 @@
       "class": "jd.plugins.decrypter.PrntSc",
       "plugin_id": "decrypter:PrntSc",
       "tier": 3,
-      "state": "unsupported",
-      "reason": "pending: slice-c long-tail declarative/wasm",
+      "state": "declarative",
+      "reason": "embedded declarative built-in decrypter:PrntSc; generated manifest/program from legacy source with matcher + fixture handler tests",
       "evidence": "jd/plugins/decrypter/PrntSc.java:32; extends PluginForDecrypt; br.getPage=true",
-      "url_source": "generated",
-      "planned_slice": "slice-c"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.ProDjCm",
@@ -4770,11 +4761,10 @@
       "class": "jd.plugins.decrypter.ReddxxxCom",
       "plugin_id": "decrypter:ReddxxxCom",
       "tier": 3,
-      "state": "unsupported",
-      "reason": "pending: slice-c long-tail declarative/wasm",
+      "state": "declarative",
+      "reason": "embedded declarative built-in decrypter:ReddxxxCom; generated manifest/program from legacy source with matcher + fixture handler tests",
       "evidence": "jd/plugins/decrypter/ReddxxxCom.java:30; extends PluginForDecrypt",
-      "url_source": "generated",
-      "planned_slice": "slice-c"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.RedgifsComCrawler",
@@ -5050,11 +5040,10 @@
       "class": "jd.plugins.decrypter.Sex3ComCrawler",
       "plugin_id": "decrypter:Sex3ComCrawler",
       "tier": 3,
-      "state": "unsupported",
-      "reason": "pending: slice-c long-tail declarative/wasm",
+      "state": "declarative",
+      "reason": "embedded declarative built-in decrypter:Sex3ComCrawler; generated manifest/program from legacy source with matcher + fixture handler tests",
       "evidence": "jd/plugins/decrypter/Sex3ComCrawler.java:31; extends PluginForDecrypt; br.getPage=true",
-      "url_source": "generated",
-      "planned_slice": "slice-c"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.SexComCrawler",
@@ -5070,11 +5059,10 @@
       "class": "jd.plugins.decrypter.SexComShortsCrawler",
       "plugin_id": "decrypter:SexComShortsCrawler",
       "tier": 3,
-      "state": "unsupported",
-      "reason": "pending: slice-c long-tail declarative/wasm",
+      "state": "declarative",
+      "reason": "embedded declarative built-in decrypter:SexComShortsCrawler; generated manifest/program from legacy source with matcher + fixture handler tests",
       "evidence": "jd/plugins/decrypter/SexComShortsCrawler.java:32; extends PluginForDecrypt",
-      "url_source": "generated",
-      "planned_slice": "slice-c"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.SexhdPics",
@@ -5517,11 +5505,10 @@
       "class": "jd.plugins.decrypter.SwrMediathekDeDecrypter",
       "plugin_id": "decrypter:SwrMediathekDeDecrypter",
       "tier": 3,
-      "state": "unsupported",
-      "reason": "pending: slice-c long-tail declarative/wasm",
+      "state": "declarative",
+      "reason": "embedded declarative built-in decrypter:SwrMediathekDeDecrypter; generated manifest/program from legacy source with matcher + fixture handler tests",
       "evidence": "jd/plugins/decrypter/SwrMediathekDeDecrypter.java:28; extends PluginForDecrypt; br.getPage=true",
-      "url_source": "annotation",
-      "planned_slice": "slice-c"
+      "url_source": "annotation"
     },
     {
       "class": "jd.plugins.decrypter.SxrNt",
@@ -5705,11 +5692,10 @@
       "class": "jd.plugins.decrypter.TinyCc",
       "plugin_id": "decrypter:TinyCc",
       "tier": 3,
-      "state": "unsupported",
-      "reason": "pending: slice-c long-tail declarative/wasm",
+      "state": "declarative",
+      "reason": "embedded declarative built-in decrypter:TinyCc; generated manifest/program from legacy source with matcher + fixture handler tests",
       "evidence": "jd/plugins/decrypter/TinyCc.java:29; extends PluginForDecrypt; br.getPage=true",
-      "url_source": "annotation",
-      "planned_slice": "slice-c"
+      "url_source": "annotation"
     },
     {
       "class": "jd.plugins.decrypter.TinyurlCom",
@@ -6088,11 +6074,10 @@
       "class": "jd.plugins.decrypter.VideofloppyCom",
       "plugin_id": "decrypter:VideofloppyCom",
       "tier": 3,
-      "state": "unsupported",
-      "reason": "pending: slice-c long-tail declarative/wasm",
+      "state": "declarative",
+      "reason": "embedded declarative built-in decrypter:VideofloppyCom; generated manifest/program from legacy source with matcher + fixture handler tests",
       "evidence": "jd/plugins/decrypter/VideofloppyCom.java:31; extends PluginForDecrypt; br.getPage=true",
-      "url_source": "generated",
-      "planned_slice": "slice-c"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.VidsrcCrawler",
@@ -6128,11 +6113,10 @@
       "class": "jd.plugins.decrypter.VimeoComDecrypterPlay",
       "plugin_id": "decrypter:VimeoComDecrypterPlay",
       "tier": 3,
-      "state": "unsupported",
-      "reason": "pending: slice-c long-tail declarative/wasm",
+      "state": "declarative",
+      "reason": "embedded declarative built-in decrypter:VimeoComDecrypterPlay; generated manifest/program from legacy source with matcher + fixture handler tests",
       "evidence": "jd/plugins/decrypter/VimeoComDecrypterPlay.java:61; extends PluginForDecrypt",
-      "url_source": "annotation",
-      "planned_slice": "slice-c"
+      "url_source": "annotation"
     },
     {
       "class": "jd.plugins.decrypter.VimeoProComDecrypter",
@@ -6427,11 +6411,10 @@
       "class": "jd.plugins.decrypter.XhamsterShorturls",
       "plugin_id": "decrypter:XhamsterShorturls",
       "tier": 3,
-      "state": "unsupported",
-      "reason": "pending: slice-c long-tail declarative/wasm",
+      "state": "declarative",
+      "reason": "embedded declarative built-in decrypter:XhamsterShorturls; generated manifest/program from legacy source with matcher + fixture handler tests",
       "evidence": "jd/plugins/decrypter/XhamsterShorturls.java:32; extends PluginForDecrypt; br.getPage=true",
-      "url_source": "generated",
-      "planned_slice": "slice-c"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.XiaoshenkeNetCrawler",

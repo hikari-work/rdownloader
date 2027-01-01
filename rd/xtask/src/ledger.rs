@@ -246,6 +246,44 @@ const DECLARATIVE_DECRYPTERS: &[(&str, &str)] = &[
         "DeviantartShortlinks",
     ),
     ("jd.plugins.decrypter.NfileCc", "NfileCc"),
+    ("jd.plugins.decrypter.TinyCc", "TinyCc"),
+    ("jd.plugins.decrypter.Sex3ComCrawler", "Sex3ComCrawler"),
+    (
+        "jd.plugins.decrypter.XhamsterShorturls",
+        "XhamsterShorturls",
+    ),
+    (
+        "jd.plugins.decrypter.SwrMediathekDeDecrypter",
+        "SwrMediathekDeDecrypter",
+    ),
+    ("jd.plugins.decrypter.ClictuneCom", "ClictuneCom"),
+    ("jd.plugins.decrypter.LinkinporkCom", "LinkinporkCom"),
+    ("jd.plugins.decrypter.VideofloppyCom", "VideofloppyCom"),
+    (
+        "jd.plugins.decrypter.GirlswithmuscleCom",
+        "GirlswithmuscleCom",
+    ),
+    ("jd.plugins.decrypter.PrntSc", "PrntSc"),
+    ("jd.plugins.decrypter.ReddxxxCom", "ReddxxxCom"),
+    (
+        "jd.plugins.decrypter.SexComShortsCrawler",
+        "SexComShortsCrawler",
+    ),
+    ("jd.plugins.decrypter.LezlezlezCom", "LezlezlezCom"),
+    (
+        "jd.plugins.decrypter.VimeoComDecrypterPlay",
+        "VimeoComDecrypterPlay",
+    ),
+    (
+        "jd.plugins.decrypter.LinkboxToCrawlerShorturls",
+        "LinkboxToCrawlerShorturls",
+    ),
+    ("jd.plugins.decrypter.HooktubeCom", "HooktubeCom"),
+    ("jd.plugins.decrypter.Invidious", "Invidious"),
+    (
+        "jd.plugins.decrypter.GermanTVChannelMediathek",
+        "GermanTVChannelMediathek",
+    ),
 ];
 
 /// Tier 0 generic/core decrypters.
