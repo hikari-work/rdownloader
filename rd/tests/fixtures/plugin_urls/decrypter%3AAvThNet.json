@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:AvThNet",
+  "class": "jd.plugins.decrypter.AvThNet",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:av\\-th\\.co|av\\-th\\.net)/([a-z0-9\\-%]+)/?",
+      "valid": [
+        "http://av-th.co/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

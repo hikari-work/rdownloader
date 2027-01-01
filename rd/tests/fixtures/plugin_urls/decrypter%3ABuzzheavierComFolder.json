@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:BuzzheavierComFolder",
+  "class": "jd.plugins.decrypter.BuzzheavierComFolder",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:buzzheavier\\.com|bzzhr\\.co|bzzhr\\.to)/([a-z0-9]{12})",
+      "valid": [
+        "http://buzzheavier.com/aaaaaaaaaaaa"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 1,
+      "pattern": "https?://(?:www\\.)?(?:fuckingfast\\.net)/([a-z0-9]{12})",
+      "valid": [
+        "http://fuckingfast.net/aaaaaaaaaaaa"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

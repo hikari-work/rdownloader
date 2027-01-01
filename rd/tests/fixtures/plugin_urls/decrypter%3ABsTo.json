@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:BsTo",
+  "class": "jd.plugins.decrypter.BsTo",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:burningseries\\.ac|bs\\.to|burningseries\\.co|burningseries\\.sx|burningseries\\.vc|burningseries\\.cx|burningseries\\.nz|burningseries\\.se|burning\\-series\\.io|burningseries\\.tw|bs\\.cine\\.to|burning\\-series\\.fun|bs\\-to\\.fun)/(serie/.*|out/\\d+)",
+      "valid": [
+        "http://burningseries.ac/serie/"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

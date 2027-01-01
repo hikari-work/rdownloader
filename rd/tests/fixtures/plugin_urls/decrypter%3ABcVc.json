@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:BcVc",
+  "class": "jd.plugins.decrypter.BcVc",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:bc\\.vc|bcvc\\.live|bcvc\\.ink|bcvc\\.xyz|bcvc2\\.com|bcvcgo\\.xyz|bvmbcvc\\.com)/(\\d+/.+|[A-Za-z0-9]{5,7})",
+      "valid": [
+        "http://bc.vc/1/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:LiveDriveComFolder",
+  "class": "jd.plugins.decrypter.LiveDriveComFolder",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:[A-Za-z0-9\\-]+\\.)?(?:livedrive\\.com)/.+",
+      "valid": [
+        "http://livedrive.com/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

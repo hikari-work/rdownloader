@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:VKontakteRuShorturls",
+  "class": "jd.plugins.decrypter.VKontakteRuShorturls",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:vk\\.cc)/([A-Za-z0-9]+)",
+      "valid": [
+        "http://vk.cc/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

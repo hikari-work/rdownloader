@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:FcLc",
+  "class": "jd.plugins.decrypter.FcLc",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:fc\\.lc|fcc\\.lc|short\\.fc\\-lc\\.com|short\\.articlix\\.com|fc\\-lc\\.com|fc\\-lc\\.xyz)/([a-zA-Z0-9]{2,})",
+      "valid": [
+        "http://fc.lc/aa"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

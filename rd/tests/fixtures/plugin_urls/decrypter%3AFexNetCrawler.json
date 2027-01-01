@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:FexNetCrawler",
+  "class": "jd.plugins.decrypter.FexNetCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:fex\\.net)/(?:[a-z]{2}/)?s/([a-z0-9]{3,})(#(\\d+))?",
+      "valid": [
+        "http://fex.net/s/aaa"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

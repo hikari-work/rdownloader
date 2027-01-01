@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:DlcOvhRedirector",
+  "class": "jd.plugins.decrypter.DlcOvhRedirector",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://\\w+\\.(?:dlc\\.ovh)/(enlace/redireccion|online/mostrar)/[^/]+",
+      "valid": [
+        "http://a.dlc.ovh/enlace/redireccion/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

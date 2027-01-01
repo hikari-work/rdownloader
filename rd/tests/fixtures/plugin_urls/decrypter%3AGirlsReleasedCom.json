@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:GirlsReleasedCom",
+  "class": "jd.plugins.decrypter.GirlsReleasedCom",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:girlsreleased\\.com)/(.*#?set/(\\d+)|.*#?sites?/([\\w.\\-]+)|.*#?sites/(\\d+)|.*#?model/(\\d+)(/([^/]+))?|.*#?models/(\\d+)(/([^/]+))?)",
+      "valid": [
+        "http://girlsreleased.com/set/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

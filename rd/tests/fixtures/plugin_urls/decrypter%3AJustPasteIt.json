@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:JustPasteIt",
+  "class": "jd.plugins.decrypter.JustPasteIt",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:justpaste\\.it|jpst\\.it)/([A-Za-z0-9]+)",
+      "valid": [
+        "http://justpaste.it/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

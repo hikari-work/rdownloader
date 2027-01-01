@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:VidcloudStreameeeeee",
+  "class": "jd.plugins.decrypter.VidcloudStreameeeeee",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:streameeeeee\\.site)/(?:embed-1/v3|embed-2/v2)/e-1/([a-zA-Z0-9]+)\\?z=",
+      "valid": [
+        "http://streameeeeee.site/embed-1/v3/e-1/a?z="
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 1,
+      "pattern": "https?://(?:www\\.)?(?:rapid\\-cloud\\.co)/(?:embed-1/v3|embed-2/v2)/e-1/([a-zA-Z0-9]+)\\?z=",
+      "valid": [
+        "http://rapid-cloud.co/embed-1/v3/e-1/a?z="
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

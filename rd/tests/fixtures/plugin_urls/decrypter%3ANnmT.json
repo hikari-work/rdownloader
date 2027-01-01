@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:NnmT",
+  "class": "jd.plugins.decrypter.NnmT",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?2ch\\.io/(.+)",
+      "valid": [
+        "http://2ch.io/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 1,
+      "pattern": "https?://(?:www\\.)?anonym\\.to/\\?(.+)",
+      "valid": [
+        "http://anonym.to/?a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 2,
+      "pattern": "https?://(?:www\\.)?hiderefer\\.com/\\?(.+)",
+      "valid": [
+        "http://hiderefer.com/?a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 3,
+      "pattern": "https?://(?:www\\.)?blankrefer\\.com/\\?(.+)",
+      "valid": [
+        "http://blankrefer.com/?a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 4,
+      "pattern": "https?://(?:www\\.)?anon\\.click/(.+)",
+      "valid": [
+        "http://anon.click/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 5,
+      "pattern": "https?://(?:www\\.)?lolinez\\.com/\\?(.+)",
+      "valid": [
+        "http://lolinez.com/?a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 6,
+      "pattern": "https?://(?:www\\.)?nullrefer\\.com/\\?(.+)",
+      "valid": [
+        "http://nullrefer.com/?a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 7,
+      "pattern": "https?://(?:www\\.)?redirect\\.am/\\?(.+)",
+      "valid": [
+        "http://redirect.am/?a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 8,
+      "pattern": "https?://(?:www\\.)?relinker\\.org/(.+)",
+      "valid": [
+        "http://relinker.org/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 9,
+      "pattern": "https?://(?:www\\.)?href\\.li/\\?(.+)",
+      "valid": [
+        "http://href.li/?a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

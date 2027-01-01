@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:ImdbComCrawler",
+  "class": "jd.plugins.decrypter.ImdbComCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:imdb\\.com)/(?:(?:[a-z]{2}/)?media/index/rg\\d+|(?:[a-z]{2}/)?title/tt\\d+(/mediaindex)?|(?:[a-z]{2}/)?name/nm\\d+(/mediaindex)?|(?:[a-z]{2}/)?(?:name|title)/(?:nm|tt)\\d+/videogallery)",
+      "valid": [
+        "http://imdb.com/media/index/rg1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

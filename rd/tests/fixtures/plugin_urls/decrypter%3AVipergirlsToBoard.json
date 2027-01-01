@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:VipergirlsToBoard",
+  "class": "jd.plugins.decrypter.VipergirlsToBoard",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:vipergirls\\.to|viper\\.to)/threads/(\\d+)([a-z0-9\\-]+).*",
+      "valid": [
+        "http://vipergirls.to/threads/1a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

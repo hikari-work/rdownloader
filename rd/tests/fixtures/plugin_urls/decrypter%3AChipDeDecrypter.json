@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:ChipDeDecrypter",
+  "class": "jd.plugins.decrypter.ChipDeDecrypter",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:[a-z0-9\\-]+\\.)?(?:chip\\.de)/bildergalerie/([^/]+)_(\\d+)\\.html",
+      "valid": [
+        "http://chip.de/bildergalerie/a_1.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 1,
+      "pattern": "https?://(?:[a-z0-9\\-]+\\.)?(?:chip\\.eu|chip\\.asia)/bildergalerie/([^/]+)_(\\d+)\\.html",
+      "valid": [
+        "http://chip.eu/bildergalerie/a_1.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

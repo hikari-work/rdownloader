@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:FileHippoComDecrypter",
+  "class": "jd.plugins.decrypter.FileHippoComDecrypter",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?update\\.filehippo\\.com(/[a-z]{2})?/update/check/[a-z0-9\\-]+/detailed",
+      "valid": [
+        "http://update.filehippo.com/update/check/a/detailed"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

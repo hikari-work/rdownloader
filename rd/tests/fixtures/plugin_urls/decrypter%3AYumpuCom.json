@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:YumpuCom",
+  "class": "jd.plugins.decrypter.YumpuCom",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:yumpu\\.com)(/([a-z]{2})/document/read/(\\d+)/([a-z0-9\\-]+)|/([\\w\\-]+)/([a-z]{2})/issue/(\\d+)-([\\w\\-]+)(/read)?)",
+      "valid": [
+        "http://yumpu.com/aa/document/read/1/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

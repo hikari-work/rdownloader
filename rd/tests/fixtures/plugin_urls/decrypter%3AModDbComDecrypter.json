@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:ModDbComDecrypter",
+  "class": "jd.plugins.decrypter.ModDbComDecrypter",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:moddb\\.com)/(games|mods|engines|groups)/([\\w+\\-]+)(/(addons|downloads)(/page/\\d+|/[\\w\\-]+)?)?",
+      "valid": [
+        "http://moddb.com/games/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

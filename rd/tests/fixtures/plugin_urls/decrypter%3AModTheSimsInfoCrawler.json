@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:ModTheSimsInfoCrawler",
+  "class": "jd.plugins.decrypter.ModTheSimsInfoCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:\\w+\\.)?(?:modthesims\\.info|modthesims\\.com|modthesims2\\.info|modthesims2\\.com)/d/(\\d+)/([\\w\\-]+)\\.html",
+      "valid": [
+        "http://modthesims.info/d/1/a.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

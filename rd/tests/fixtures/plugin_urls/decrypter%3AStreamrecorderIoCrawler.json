@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:StreamrecorderIoCrawler",
+  "class": "jd.plugins.decrypter.StreamrecorderIoCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:streamrecorder\\.io)(/userrecordings(/(recording|playlist)/\\d+)?|/clip/[^/\\?#]+)",
+      "valid": [
+        "http://streamrecorder.io/userrecordings"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

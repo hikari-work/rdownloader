@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:GenericHTTPDirectoryIndexCrawler",
+  "class": "jd.plugins.decrypter.GenericHTTPDirectoryIndexCrawler",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "jd://directoryindex://.+",
+      "valid": [],
+      "invalid": [],
+      "note": "no valid URL sample could be generated from pattern"
+    }
+  ]
+}

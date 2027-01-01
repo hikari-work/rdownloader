@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:Rule34VideoPlaylist",
+  "class": "jd.plugins.decrypter.Rule34VideoPlaylist",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:[a-z0-9]+\\.)?(?:rule34video\\.com|rule34video\\.party)/(playlists/(\\d+)/([^/]+)/?|models/([^/]+)/?)",
+      "valid": [
+        "http://rule34video.com/playlists/1/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 1,
+      "pattern": "https?://(?:[a-z0-9]+\\.)?(?:rule34gen\\.com)/(playlists/(\\d+)/([^/]+)/?|models/([^/]+)/?)",
+      "valid": [
+        "http://rule34gen.com/playlists/1/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

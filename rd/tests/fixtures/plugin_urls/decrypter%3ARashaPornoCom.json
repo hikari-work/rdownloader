@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:RashaPornoCom",
+  "class": "jd.plugins.decrypter.RashaPornoCom",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:rasha\\-porno\\.cc|rasha\\-porno\\.com|rasha\\-porno\\.top)/video/\\d+/?",
+      "valid": [
+        "http://rasha-porno.cc/video/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

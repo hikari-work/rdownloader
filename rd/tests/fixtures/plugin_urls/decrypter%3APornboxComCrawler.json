@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:PornboxComCrawler",
+  "class": "jd.plugins.decrypter.PornboxComCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:pornbox\\.com)/application/watch-page/(\\d+)",
+      "valid": [
+        "http://pornbox.com/application/watch-page/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

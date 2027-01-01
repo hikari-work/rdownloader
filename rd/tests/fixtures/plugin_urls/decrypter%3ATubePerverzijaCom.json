@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:TubePerverzijaCom",
+  "class": "jd.plugins.decrypter.TubePerverzijaCom",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:tube\\.perverzija\\.com)/([\\w\\-]+)/?",
+      "valid": [
+        "http://tube.perverzija.com/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 1,
+      "pattern": "https?://(?:pervtube\\.net)/([\\w\\-]+)/?",
+      "valid": [
+        "http://pervtube.net/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

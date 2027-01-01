@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:Gta5ModsCom",
+  "class": "jd.plugins.decrypter.Gta5ModsCom",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:gta5\\-mods\\.com|www\\.gta5\\-mods\\.com|id\\.gta5\\-mods\\.com|ms\\.gta5\\-mods\\.com|bg\\.gta5\\-mods\\.com|ca\\.gta5\\-mods\\.com|cs\\.gta5\\-mods\\.com|da\\.gta5\\-mods\\.com|de\\.gta5\\-mods\\.com|el\\.gta5\\-mods\\.com|es\\.gta5\\-mods\\.com|fr\\.gta5\\-mods\\.com|gl\\.gta5\\-mods\\.com|ko\\.gta5\\-mods\\.com|hi\\.gta5\\-mods\\.com|it\\.gta5\\-mods\\.com|hu\\.gta5\\-mods\\.com|mk\\.gta5\\-mods\\.com|nl\\.gta5\\-mods\\.com|no\\.gta5\\-mods\\.com|pl\\.gta5\\-mods\\.com|pt\\.gta5\\-mods\\.com|ro\\.gta5\\-mods\\.com|ru\\.gta5\\-mods\\.com|sl\\.gta5\\-mods\\.com|fi\\.gta5\\-mods\\.com|sv\\.gta5\\-mods\\.com|vi\\.gta5\\-mods\\.com|tr\\.gta5\\-mods\\.com|uk\\.gta5\\-mods\\.com|zh\\.gta5\\-mods\\.com)/(tools|vehicles|paintjobs|weapons|scripts|player|maps|misc)/[a-zA-Z0-9\\-]{4,}(/download/\\d+)?",
+      "valid": [
+        "http://gta5-mods.com/tools/aaaa"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

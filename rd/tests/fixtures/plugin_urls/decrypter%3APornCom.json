@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:PornCom",
+  "class": "jd.plugins.decrypter.PornCom",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(\\w+\\.)?porn\\.com/(?:videos/(embed/)?[a-z0-9\\-]*?\\-\\d+|out/[a-z]/[^/]+/[a-zA-Z0-9_/\\+\\=\\-%]+)",
+      "valid": [
+        "http://porn.com/videos/-1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

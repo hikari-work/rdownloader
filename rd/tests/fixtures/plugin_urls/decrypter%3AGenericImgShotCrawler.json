@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:GenericImgShotCrawler",
+  "class": "jd.plugins.decrypter.GenericImgShotCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:imgdrive\\.net)/(gallery|user)-(\\d+)\\.html(\\?p=\\d+)?",
+      "valid": [
+        "http://imgdrive.net/gallery-1.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 1,
+      "pattern": "https?://(?:www\\.)?(?:imgadult\\.com)/(gallery|user)-(\\d+)\\.html(\\?p=\\d+)?",
+      "valid": [
+        "http://imgadult.com/gallery-1.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 2,
+      "pattern": "https?://(?:www\\.)?(?:imgwallet\\.com)/(gallery|user)-(\\d+)\\.html(\\?p=\\d+)?",
+      "valid": [
+        "http://imgwallet.com/gallery-1.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 3,
+      "pattern": "https?://(?:www\\.)?(?:imgtaxi\\.com)/(gallery|user)-(\\d+)\\.html(\\?p=\\d+)?",
+      "valid": [
+        "http://imgtaxi.com/gallery-1.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 4,
+      "pattern": "https?://(?:www\\.)?(?:acidimg\\.cc)/(gallery|user)-(\\d+)\\.html(\\?p=\\d+)?",
+      "valid": [
+        "http://acidimg.cc/gallery-1.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

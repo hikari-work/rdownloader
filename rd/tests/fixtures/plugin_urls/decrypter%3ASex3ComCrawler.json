@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:Sex3ComCrawler",
+  "class": "jd.plugins.decrypter.Sex3ComCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:sex3\\.com)/go\\?vx=[a-zA-Z0-9]+",
+      "valid": [
+        "http://sex3.com/go?vx=a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

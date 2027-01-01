@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:Nima4k",
+  "class": "jd.plugins.decrypter.Nima4k",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(www\\.)?nima4k\\.org/(release|go)/[0-9]+/.+",
+      "valid": [
+        "http://nima4k.org/release/1/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

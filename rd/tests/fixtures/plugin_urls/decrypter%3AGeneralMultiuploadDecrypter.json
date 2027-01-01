@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:GeneralMultiuploadDecrypter",
+  "class": "jd.plugins.decrypter.GeneralMultiuploadDecrypter",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?uploadonall\\.com/((download|files)/|download\\.php\\?uid=)[A-Z0-9]{8}",
+      "valid": [
+        "http://uploadonall.com/download/11111111"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

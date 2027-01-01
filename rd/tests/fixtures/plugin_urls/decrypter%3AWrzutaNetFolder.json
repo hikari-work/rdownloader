@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:WrzutaNetFolder",
+  "class": "jd.plugins.decrypter.WrzutaNetFolder",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:wrzuta\\.net)/folder/([A-Z0-9]{12})/?",
+      "valid": [
+        "http://wrzuta.net/folder/111111111111"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

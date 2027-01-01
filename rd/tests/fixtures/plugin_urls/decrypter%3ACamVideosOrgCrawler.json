@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:CamVideosOrgCrawler",
+  "class": "jd.plugins.decrypter.CamVideosOrgCrawler",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?camvideos\\.org/videos/(\\d+)/([^/#?]+)/",
+      "valid": [
+        "http://camvideos.org/videos/1/a/"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

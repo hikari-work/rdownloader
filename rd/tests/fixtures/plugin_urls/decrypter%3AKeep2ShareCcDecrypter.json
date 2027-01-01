@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:Keep2ShareCcDecrypter",
+  "class": "jd.plugins.decrypter.Keep2ShareCcDecrypter",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:[a-z0-9\\-]+\\.)?(?:k2s\\.cc|keep2share\\.cc|k2share\\.cc|keep2s\\.cc|keep2\\.cc)((?i)/(?:f|file|preview)/(?:info/)?([a-z0-9_\\-]{13,})(/([^/\\?]+))?.*|(?i)/folder(?:/info)?/([a-z0-9]{13,}).*)",
+      "valid": [
+        "http://k2s.cc/f/aaaaaaaaaaaaa"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 1,
+      "pattern": "https?://(?:[a-z0-9\\-]+\\.)?(?:fileboom\\.me|fboom\\.me)((?i)/(?:f|file|preview)/(?:info/)?([a-z0-9_\\-]{13,})(/([^/\\?]+))?.*|(?i)/folder(?:/info)?/([a-z0-9]{13,}).*)",
+      "valid": [
+        "http://fileboom.me/f/aaaaaaaaaaaaa"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 2,
+      "pattern": "https?://(?:[a-z0-9\\-]+\\.)?(?:tezfiles\\.com|publish2\\.me)((?i)/(?:f|file|preview)/(?:info/)?([a-z0-9_\\-]{13,})(/([^/\\?]+))?.*|(?i)/folder(?:/info)?/([a-z0-9]{13,}).*)",
+      "valid": [
+        "http://tezfiles.com/f/aaaaaaaaaaaaa"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

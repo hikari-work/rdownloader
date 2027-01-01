@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:AkwamCcCrawler",
+  "class": "jd.plugins.decrypter.AkwamCcCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:\\w+\\.)?(?:ak\\.sv|akwam\\.to|akwam\\.org|akwam\\.cx|akwam\\.cc|akwam\\.bond|akwam\\.cz|akwam\\.news|akwam\\.im)/.*",
+      "valid": [
+        "http://ak.sv/"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

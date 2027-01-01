@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:CumStCrawler",
+  "class": "jd.plugins.decrypter.CumStCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:cum\\.st)/(creators/([^/]+)/([a-zA-Z0-9\\-:_]+)/post/(\\d+).*|creators/([^/]+)/([a-zA-Z0-9\\-:_]+)/dm/([\\w\\-]+).*|creators/([^/]+)/([a-zA-Z0-9\\-:_]+).*)",
+      "valid": [
+        "http://cum.st/creators/a/a/post/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

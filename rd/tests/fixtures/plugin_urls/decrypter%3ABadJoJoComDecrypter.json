@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:BadJoJoComDecrypter",
+  "class": "jd.plugins.decrypter.BadJoJoComDecrypter",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:badjojo\\.com|realityxxxtube\\.com|pornmaki\\.com|recordedcams\\.com|shockingmovies\\.com|rookiepornvideos\\.com|chickswithdicks\\.video|amateurgaymovies\\.com|watchtwinks\\.com|chopsticktube\\.com|bisexualmantube\\.com|realthaisluts\\.com|realteenmovies\\.com|habibiporn\\.com|xlactating\\.com|cumloadedgirls\\.com|skeetporntube\\.com|nopixeljaps\\.com|sexyfeet\\.tv|facialcumtube\\.com|machinefucked\\.me|tinydicktube\\.com)/(\\d+)/([a-z0-9\\-]+)/?",
+      "valid": [
+        "http://badjojo.com/1/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

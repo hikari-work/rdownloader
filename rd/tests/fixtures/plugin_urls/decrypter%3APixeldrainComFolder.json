@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:PixeldrainComFolder",
+  "class": "jd.plugins.decrypter.PixeldrainComFolder",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:pixeldrain\\.com|pixeldrain\\.net|pixeldra\\.in|pixeldrain\\.nl|pixeldrain\\.biz|pixeldrain\\.tech|pixeldrain\\.dev)(/d/(([A-Za-z0-9]{8})(/.*)?)|/l/([A-Za-z0-9]+)((?:\\?embed)?#item=(\\d+))?)",
+      "valid": [
+        "http://pixeldrain.com/d/aaaaaaaa"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:UploaderJpFolder",
+  "class": "jd.plugins.decrypter.UploaderJpFolder",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://u[a-z0-9]\\.getuploader\\.com/.+",
+      "valid": [
+        "http://ua.getuploader.com/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

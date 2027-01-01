@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:FileDitchAlbumsFolder",
+  "class": "jd.plugins.decrypter.FileDitchAlbumsFolder",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:fileditchalbums\\.st)/([a-z0-9]{10})(?:\\?[^#]*)?",
+      "valid": [
+        "http://fileditchalbums.st/aaaaaaaaaa"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

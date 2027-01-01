@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:OdriveComCrawler",
+  "class": "jd.plugins.decrypter.OdriveComCrawler",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?odrive\\.com/(s/[a-f0-9\\-]+|folder/(.+))",
+      "valid": [
+        "http://odrive.com/s/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

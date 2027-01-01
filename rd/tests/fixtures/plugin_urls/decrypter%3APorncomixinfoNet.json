@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:PorncomixinfoNet",
+  "class": "jd.plugins.decrypter.PorncomixinfoNet",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:gedecomix\\.com|porncomixinfo\\.com|porncomixinfo\\.net|binalbro\\.com)/(?:chapter|porncomic)/([a-z0-9\\-_]+)/?(([a-z0-9\\-_/]+)/?)?",
+      "valid": [
+        "http://gedecomix.com/chapter/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

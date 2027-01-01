@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:BooruOrgCrawler",
+  "class": "jd.plugins.decrypter.BooruOrgCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:\\w+\\.)?(?:tbib\\.org)/.*?index\\.php\\?page=post\\&s=list\\&tags=[A-Za-z0-9_\\-]+",
+      "valid": [
+        "http://tbib.org/index.php?page=post&s=list&tags=a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 1,
+      "pattern": "https?://(?:\\w+\\.)?(?:booru\\.org)/.*?index\\.php\\?page=post\\&s=list\\&tags=[A-Za-z0-9_\\-]+",
+      "valid": [
+        "http://booru.org/index.php?page=post&s=list&tags=a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 2,
+      "pattern": "https?://(?:\\w+\\.)?(?:safebooru\\.org)/.*?index\\.php\\?page=post\\&s=list\\&tags=[A-Za-z0-9_\\-]+",
+      "valid": [
+        "http://safebooru.org/index.php?page=post&s=list&tags=a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

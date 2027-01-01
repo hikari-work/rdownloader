@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:OracleComCrawler",
+  "class": "jd.plugins.decrypter.OracleComCrawler",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://learn\\.oracle\\.com/ols/course/[a-z0-9\\-]+/\\d+/\\d+/\\d+|https?://learn\\.oracle\\.com/ords/training/DL4_EKITDOCUMENT\\.getPDF\\?p_url=[^\\&]+",
+      "valid": [
+        "http://learn.oracle.com/ols/course/a/1/1/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

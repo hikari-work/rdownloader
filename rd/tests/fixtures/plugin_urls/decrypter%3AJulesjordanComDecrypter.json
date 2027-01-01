@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:JulesjordanComDecrypter",
+  "class": "jd.plugins.decrypter.JulesjordanComDecrypter",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:julesjordan\\.com)/(?:trial|members)/(?:movies|scenes)/[^/]+\\.html",
+      "valid": [
+        "http://julesjordan.com/trial/movies/a.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 1,
+      "pattern": "https?://(?:www\\.)?(?:manuelferrara\\.com)/(?:trial|members)/(?:movies|scenes)/[^/]+\\.html",
+      "valid": [
+        "http://manuelferrara.com/trial/movies/a.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 2,
+      "pattern": "https?://(?:www\\.)?(?:theassfactory\\.com)/(?:trial|members)/(?:movies|scenes)/[^/]+\\.html",
+      "valid": [
+        "http://theassfactory.com/trial/movies/a.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 3,
+      "pattern": "https?://(?:www\\.)?(?:spermswallowers\\.com)/(?:trial|members)/(?:movies|scenes)/[^/]+\\.html",
+      "valid": [
+        "http://spermswallowers.com/trial/movies/a.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 4,
+      "pattern": "https?://(?:www\\.)?(?:girlgirl\\.com)/(?:trial|members)/(?:movies|scenes)/[^/]+\\.html",
+      "valid": [
+        "http://girlgirl.com/trial/movies/a.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 5,
+      "pattern": "https?://(?:www\\.)?(?:auntjudysxxx\\.com)/(?:trial|members)/(?:movies|scenes)/[^/]+\\.html",
+      "valid": [
+        "http://auntjudysxxx.com/trial/movies/a.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

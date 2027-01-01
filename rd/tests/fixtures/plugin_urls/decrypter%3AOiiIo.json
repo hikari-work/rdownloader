@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:OiiIo",
+  "class": "jd.plugins.decrypter.OiiIo",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:oii\\.io)/([a-zA-Z0-9]{2,})",
+      "valid": [
+        "http://oii.io/aa"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

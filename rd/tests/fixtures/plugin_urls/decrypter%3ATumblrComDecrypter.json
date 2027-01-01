@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:TumblrComDecrypter",
+  "class": "jd.plugins.decrypter.TumblrComDecrypter",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://[\\w\\.-]+tumblr\\.com/.*",
+      "valid": [
+        "http://atumblr.com/"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

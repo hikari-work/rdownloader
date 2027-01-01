@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:MultiupOrgCrawler",
+  "class": "jd.plugins.decrypter.MultiupOrgCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:multiup\\.io|multiup\\.eu|multiup\\.org|goflix\\.sbs)/(?:en|fr/)?(fichiers/download/[a-z0-9]{32}_[^<> \"'&%]+|([a-z]{2}/)?(download|mirror)/[a-z0-9]{32}(/[^<> \"'&%]+)?|\\?lien=[a-z0-9]{32}_[^<> \"'&%]+|[a-f0-9]{32}|project/[a-f0-9]{32})",
+      "valid": [
+        "http://multiup.io/fichiers/download/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

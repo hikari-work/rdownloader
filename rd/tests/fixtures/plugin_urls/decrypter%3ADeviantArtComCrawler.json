@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:DeviantArtComCrawler",
+  "class": "jd.plugins.decrypter.DeviantArtComCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://[\\w\\.\\-]*?(?:deviantart\\.com)(/([\\w\\-]+)/gallery/(\\d+)/([\\w\\-]+)$|/([\\w\\-]+)/gallery/(all|scraps)$|/([\\w\\-]+)/favourites$|/([\\w\\-]+)/favourites/(\\d+)/([\\w\\-]+).*|/([\\w\\-]+/)?art/([\\w\\-]+)-(\\d+)|/([\\w\\-]+)$)",
+      "valid": [
+        "http://deviantart.com/a/gallery/1/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

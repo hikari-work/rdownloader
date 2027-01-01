@@ -1,10 +1,9 @@
-//! Plugin inventory scanner for the read-only legacy Java plugin source.
+//! Legacy Java plugin catalog scanner for `xtask inventory`.
 //!
-//! Text/regex scan of `hoster/**/*.java` and `decrypter/**/*.java`: no Java compilation.
-//! Annotation literals are parsed with a small string-aware scanner so regex braces and
-//! parentheses inside quoted `urls` entries cannot truncate the annotation body.
+//! Scans `hoster/**/*.java` and `decrypter/**/*.java` without a Java compiler. Annotation literals
+//! plus generated metadata (`getPluginDomains`, `getAnnotationNames`, `getAnnotationUrls`,
+//! `buildAnnotationUrls` and known family builders) are resolved by [`crate::java_eval`].
 
-use std::collections::BTreeMap;
 use std::ffi::OsStr;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -14,17 +13,42 @@ use regex::Regex;
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
-/// Top-level plugin inventory emitted by `xtask inventory`.
+use crate::java_eval::{ClassIndex, ClassKind, SourceClass};
+
+/// Schema version of the generated catalog JSON.
+pub const CATALOG_SCHEMA: u32 = 1;
+
+/// Top-level plugin catalog emitted by `xtask inventory`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Inventory {
-    /// RFC 3339 UTC timestamp of the scan.
-    pub generated_at: String,
+    /// Catalog schema version.
+    pub schema: u32,
+    /// Source pin: relative root, file counts and legacy revision range.
+    pub source: SourceInfo,
     /// Number of scanned hoster and decrypter records.
     pub counts: InventoryCounts,
     /// Records from `@HostPlugin` classes.
     pub hosters: Vec<PluginRecord>,
     /// Records from `@DecrypterPlugin` classes.
     pub decrypters: Vec<PluginRecord>,
+    /// One record per legacy `LazyCrawlerPlugin` instance (domain group) emitted for a decrypter.
+    #[serde(default)]
+    pub decrypter_instances: Vec<PluginInstance>,
+}
+
+/// Source provenance stored in the catalog.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SourceInfo {
+    /// Relative legacy plugin root, e.g. `JDownloader/src/jd/plugins`.
+    pub root: String,
+    /// Number of `.java` files scanned under the plugin root.
+    pub file_count: usize,
+    /// Number of classes with a `@HostPlugin` or `@DecrypterPlugin` annotation.
+    pub plugin_file_count: usize,
+    /// Lowest legacy `$Revision: N $` value found in annotations.
+    pub revision_min: Option<u64>,
+    /// Highest legacy `$Revision: N $` value found in annotations.
+    pub revision_max: Option<u64>,
 }
 
 /// Record counts per plugin kind.
@@ -34,18 +58,21 @@ pub struct InventoryCounts {
     pub hosters: usize,
     /// Number of decrypter records.
     pub decrypters: usize,
+    /// Number of emitted legacy `LazyCrawlerPlugin` instances.
+    #[serde(default)]
+    pub decrypter_instances: usize,
 }
 
-/// One annotated legacy plugin class.
+/// One annotated legacy plugin class with resolved metadata.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PluginRecord {
     /// Fully qualified class name when a `package` declaration is present.
     pub class: String,
     /// Source path relative to the scanned plugin root, using `/` separators.
     pub file: String,
-    /// Literal `names = { ... }` values from the annotation.
+    /// Plugin display names: annotation literals, or generated names when the annotation is empty.
     pub names: Vec<String>,
-    /// Domain strings from literal `new String[] { ... }` entries in `getPluginDomains()`.
+    /// Domain strings resolved from `getPluginDomains()` (flattened across groups).
     pub domains: Vec<String>,
     /// `interfaceVersion` annotation argument when present.
     pub interface_version: Option<u32>,
@@ -53,6 +80,70 @@ pub struct PluginRecord {
     pub revision: Option<u64>,
     /// Direct superclass name from the class declaration when present.
     pub extends: Option<String>,
+    /// 1-based line number of the plugin annotation.
+    #[serde(default)]
+    pub annotation_line: usize,
+    /// True when the class is declared `abstract`.
+    #[serde(default)]
+    pub abstract_class: bool,
+    /// Resolved URL patterns in legacy LazyPlugin instance order.
+    #[serde(default)]
+    pub urls: Vec<String>,
+    /// `annotation`, `generated`, or `unresolved`.
+    #[serde(default)]
+    pub url_source: String,
+    /// Builder method used when `url_source` is `generated`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub url_builder: Option<String>,
+    /// Class names referenced by `@PluginDependencies`.
+    #[serde(default)]
+    pub dependencies: Vec<String>,
+    /// Script/crypto indicators found in the class source.
+    #[serde(default)]
+    pub script_indicators: Vec<String>,
+    /// True when the class source calls `br.getPage`.
+    #[serde(default)]
+    pub uses_br_get_page: bool,
+    /// Number of emitted legacy LazyPlugin instances (names/url pairs).
+    #[serde(default)]
+    pub instance_count: usize,
+    /// Why URL samples could not be generated, when applicable.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fixture_note: Option<String>,
+    /// Legacy family core (`XFileSharingProBasic`, `YetiShareCore`, `KernelVideoSharingComV2`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub family: Option<String>,
+    /// Dialect rewrites applied to resolved URL patterns.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub url_rewrites: Vec<UrlRewrite>,
+}
+
+/// Record of a regex dialect rewrite from legacy pattern to shipped matcher pattern.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct UrlRewrite {
+    /// Resolved legacy pattern (normalized only for `\Q...\E` quoting).
+    pub legacy: String,
+    /// Rust-regex-compatible matcher pattern.
+    pub rewritten: String,
+    /// Dialect features present in the legacy pattern.
+    pub features: Vec<String>,
+}
+
+/// One resolved legacy `LazyCrawlerPlugin` instance: a name/domain group plus its URL pattern.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PluginInstance {
+    /// Fully qualified class name.
+    pub class: String,
+    /// Zero-based instance index within the class.
+    pub index: usize,
+    /// Legacy display name (`LazyPlugin.getClass().getDisplayName()`).
+    pub name: String,
+    /// Domains of this domain group (`getPluginDomains()` entry) or `[name]` fallback.
+    pub domains: Vec<String>,
+    /// Resolved URL pattern for this instance.
+    pub pattern: String,
+    /// `annotation`, `generated`, or `unresolved`.
+    pub url_source: String,
 }
 
 /// Errors raised while scanning the legacy plugin source.
@@ -96,7 +187,22 @@ pub enum InventoryError {
     Json(#[from] serde_json::Error),
 }
 
-/// Scans a legacy plugins root (`hoster/` and `decrypter/` below it) into an inventory.
+struct RawClass {
+    class_kind: ClassKind,
+    source: SourceClass,
+    annotation: Option<RawAnnotation>,
+}
+
+struct RawAnnotation {
+    names: Vec<String>,
+    urls: Vec<String>,
+    interface_version: Option<u32>,
+    revision: Option<u64>,
+    dependencies: Vec<String>,
+    line: usize,
+}
+
+/// Scans a legacy plugins root (`hoster/` and `decrypter/` below it) into a catalog.
 pub fn scan(source: &Path) -> Result<Inventory, InventoryError> {
     if !source.is_dir() {
         return Err(InventoryError::SourceNotDir(source.to_path_buf()));
@@ -106,61 +212,480 @@ pub fn scan(source: &Path) -> Result<Inventory, InventoryError> {
     if !hoster_dir.is_dir() && !decrypter_dir.is_dir() {
         return Err(InventoryError::NoPluginDirs(source.to_path_buf()));
     }
-    let hosters = scan_kind(source, &hoster_dir, "@HostPlugin")?;
-    let decrypters = scan_kind(source, &decrypter_dir, "@DecrypterPlugin")?;
+    let mut files = Vec::new();
+    collect_kind_files(source, &hoster_dir, ClassKind::Hoster, &mut files)?;
+    collect_kind_files(source, &decrypter_dir, ClassKind::Decrypter, &mut files)?;
+    files.sort_by(|a, b| a.0.cmp(&b.0));
+
+    let mut raw_classes = Vec::with_capacity(files.len());
+    for (rel, path, kind) in files {
+        let bytes = fs::read(&path).map_err(|source| InventoryError::Read {
+            path: path.clone(),
+            source,
+        })?;
+        let text = match String::from_utf8(bytes) {
+            Ok(text) => text,
+            Err(err) => {
+                return Err(InventoryError::Utf8 {
+                    path,
+                    source: err.utf8_error(),
+                });
+            }
+        };
+        let clean = sanitize_comments(&text);
+        let (class_name, extends, is_abstract) = parse_class_decl(&clean, &path);
+        let package = PACKAGE_RE
+            .captures(&clean)
+            .and_then(|caps| caps.get(1))
+            .map(|m| m.as_str().to_string())
+            .unwrap_or_default();
+        let fqcn = if package.is_empty() {
+            class_name.clone()
+        } else {
+            format!("{package}.{class_name}")
+        };
+        let annotation_name = match kind {
+            ClassKind::Hoster => "@HostPlugin",
+            ClassKind::Decrypter => "@DecrypterPlugin",
+            ClassKind::Helper => "",
+        };
+        let annotation = if annotation_name.is_empty() {
+            None
+        } else {
+            parse_annotation(&clean, annotation_name)
+        };
+        let source_class = SourceClass {
+            kind: if annotation.is_some() {
+                kind
+            } else {
+                ClassKind::Helper
+            },
+            rel: rel.clone(),
+            clean,
+            class_name,
+            fqcn,
+            extends,
+            is_abstract,
+        };
+        raw_classes.push(RawClass {
+            class_kind: kind,
+            source: source_class,
+            annotation,
+        });
+    }
+
+    let index = ClassIndex::new(raw_classes.iter().map(|raw| raw.source.clone()).collect());
+    let mut hosters = Vec::new();
+    let mut decrypters = Vec::new();
+    let mut decrypter_instances = Vec::new();
+    let mut revisions = Vec::new();
+
+    for (idx, raw) in raw_classes.iter().enumerate() {
+        let Some(annotation) = &raw.annotation else {
+            continue;
+        };
+        let record = build_record(&index, idx, raw, annotation);
+        if let Some(revision) = record.revision {
+            revisions.push(revision);
+        }
+        let target = match raw.class_kind {
+            ClassKind::Hoster => &mut hosters,
+            _ => &mut decrypters,
+        };
+        if raw.class_kind == ClassKind::Decrypter {
+            for (group_index, pattern) in record.urls.iter().enumerate() {
+                let (name, domains) = instance_identity(idx, group_index, &record, &index);
+                decrypter_instances.push(PluginInstance {
+                    class: record.class.clone(),
+                    index: group_index,
+                    name,
+                    domains,
+                    pattern: pattern.clone(),
+                    url_source: record.url_source.clone(),
+                });
+            }
+        }
+        target.push(record);
+    }
+
+    let plugin_file_count = hosters.len() + decrypters.len();
     Ok(Inventory {
-        generated_at: chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Secs, true),
+        schema: CATALOG_SCHEMA,
+        source: SourceInfo {
+            root: source_label(source),
+            file_count: raw_classes.len(),
+            plugin_file_count,
+            revision_min: revisions.iter().copied().min(),
+            revision_max: revisions.iter().copied().max(),
+        },
         counts: InventoryCounts {
             hosters: hosters.len(),
             decrypters: decrypters.len(),
+            decrypter_instances: decrypter_instances.len(),
         },
         hosters,
         decrypters,
+        decrypter_instances,
     })
 }
 
-/// Serializes an inventory as pretty JSON with a trailing newline.
-pub fn render_json(inventory: &Inventory) -> Result<String, InventoryError> {
-    let mut json = serde_json::to_string_pretty(inventory)?;
-    json.push('\n');
-    Ok(json)
+fn instance_identity(
+    idx: usize,
+    group_index: usize,
+    record: &PluginRecord,
+    index: &ClassIndex,
+) -> (String, Vec<String>) {
+    let name = record
+        .names
+        .get(group_index)
+        .cloned()
+        .unwrap_or_else(|| format!("{}#{}", record.class, group_index));
+    let domains = index
+        .resolve_domains(idx)
+        .and_then(|groups| groups.get(group_index).cloned())
+        .filter(|group| !group.is_empty())
+        .unwrap_or_else(|| vec![name.clone()]);
+    (name, domains)
 }
 
-/// Renders and writes the inventory JSON, creating parent directories when needed.
-pub fn write_inventory(inventory: &Inventory, path: &Path) -> Result<(), InventoryError> {
-    if let Some(parent) = path.parent() {
-        if !parent.as_os_str().is_empty() {
-            fs::create_dir_all(parent).map_err(|source| InventoryError::Write {
-                path: parent.to_path_buf(),
-                source,
-            })?;
+fn build_record(
+    index: &ClassIndex,
+    idx: usize,
+    raw: &RawClass,
+    annotation: &RawAnnotation,
+) -> PluginRecord {
+    let clean = &raw.source.clean;
+    let family = index.family_of(idx);
+    let domains_groups = index.resolve_domains(idx).unwrap_or_default();
+    let domains: Vec<String> = domains_groups.iter().flatten().cloned().collect();
+    let mut fixture_note = None;
+
+    let (names, urls, url_source, url_builder) = if !annotation.names.is_empty() {
+        let source = if annotation.urls.is_empty() {
+            "unresolved"
+        } else {
+            "annotation"
+        };
+        (
+            annotation.names.clone(),
+            annotation.urls.clone(),
+            source.to_string(),
+            Some("annotation".to_string()),
+        )
+    } else {
+        let resolved_domains = if domains_groups.is_empty() {
+            Vec::new()
+        } else {
+            domains_groups.clone()
+        };
+        let mut names = index.resolve_names(idx).unwrap_or_default();
+        if names.is_empty() {
+            names = resolved_domains
+                .iter()
+                .filter_map(|group| group.first().cloned())
+                .collect();
+        }
+        let mut urls = index.resolve_urls(idx).unwrap_or_default();
+        if urls.is_empty() && !annotation.urls.is_empty() {
+            urls = annotation.urls.clone();
+        }
+        let source = if !urls.is_empty() {
+            if !annotation.urls.is_empty() && urls == annotation.urls {
+                "annotation"
+            } else {
+                "generated"
+            }
+        } else {
+            "unresolved"
+        };
+        let builder = if source == "generated" {
+            detect_url_builder(clean)
+        } else if source == "annotation" {
+            Some("annotation".to_string())
+        } else {
+            None
+        };
+        if source == "unresolved" {
+            if raw.source.is_abstract {
+                fixture_note = Some(
+                    "abstract base class: no names/urls and no annotation URL method".to_string(),
+                );
+            } else {
+                fixture_note = Some("no resolvable annotation names/urls".to_string());
+            }
+        }
+        (names, urls, source.to_string(), builder)
+    };
+
+    let names = if names.is_empty() {
+        domains_groups
+            .iter()
+            .filter_map(|group| group.first().cloned())
+            .collect()
+    } else {
+        names
+    };
+    let names_len = names.len();
+
+    let mut url_rewrites = Vec::new();
+    let urls: Vec<String> = urls
+        .into_iter()
+        .map(|pattern| {
+            let normalized = normalize_quoted(&pattern);
+            let family_lookaround = matches!(
+                family.as_deref(),
+                Some("XFileSharingProBasic" | "YetiShareCore")
+            );
+            let needs_rewrite = !normalized.is_empty()
+                && (crate::dialect::features_of(&normalized)
+                    .iter()
+                    .any(|f| *f != "quote-escape")
+                    || Regex::new(&normalized).is_err());
+            if needs_rewrite && !family_lookaround {
+                if let Some(rewritten) = crate::dialect::rewrite_pattern(&normalized) {
+                    if Regex::new(&rewritten).is_ok() {
+                        let features = crate::dialect::features_of(&normalized)
+                            .into_iter()
+                            .map(str::to_string)
+                            .collect();
+                        url_rewrites.push(UrlRewrite {
+                            legacy: normalized,
+                            rewritten: rewritten.clone(),
+                            features,
+                        });
+                        return rewritten;
+                    }
+                }
+            }
+            normalized
+        })
+        .collect();
+
+    if url_source == "generated" && names.len() != urls.len() && fixture_note.is_none() {
+        fixture_note = Some(format!(
+            "generated names ({}) and patterns ({}) length mismatch",
+            names.len(),
+            urls.len()
+        ));
+    }
+
+    let mut script_indicators = Vec::new();
+    for token in ["ScriptEngine", "JSContext", "Rhino", "CryptoJS"] {
+        if contains_word(clean, token) {
+            script_indicators.push(token.to_string());
         }
     }
-    let json = render_json(inventory)?;
-    fs::write(path, json).map_err(|source| InventoryError::Write {
-        path: path.to_path_buf(),
-        source,
+    let uses_br_get_page = BR_GET_PAGE_RE.is_match(clean);
+
+    PluginRecord {
+        class: raw.source.fqcn.clone(),
+        file: raw.source.rel.clone(),
+        names,
+        domains,
+        interface_version: annotation.interface_version,
+        revision: annotation.revision,
+        extends: raw.source.extends.clone(),
+        annotation_line: annotation.line,
+        abstract_class: raw.source.is_abstract,
+        urls,
+        url_source,
+        url_builder,
+        dependencies: annotation.dependencies.clone(),
+        script_indicators,
+        uses_br_get_page,
+        instance_count: names_len,
+        fixture_note,
+        family,
+        url_rewrites,
+    }
+}
+
+static PACKAGE_RE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"(?m)^\s*package\s+([\w.]+)\s*;").expect("package pattern compiles")
+});
+static BR_GET_PAGE_RE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"\bbr\.getPage\s*\(").expect("br.getPage pattern compiles"));
+
+fn detect_url_builder(clean: &str) -> Option<String> {
+    let body = find_method_body(clean, "getAnnotationUrls").unwrap_or_default();
+    for (needle, label) in [
+        (
+            "XFileSharingProBasic.buildAnnotationUrls",
+            "XFileSharingProBasic.buildAnnotationUrls",
+        ),
+        (
+            "YetiShareCore.buildAnnotationUrls",
+            "YetiShareCore.buildAnnotationUrls",
+        ),
+        (
+            "KernelVideoSharingComV2.buildAnnotationUrls",
+            "KernelVideoSharingComV2.buildAnnotationUrls",
+        ),
+        (
+            "EvilangelCore.buildAnnotationUrls",
+            "EvilangelCore.buildAnnotationUrls",
+        ),
+        ("buildAnnotationUrls(", "buildAnnotationUrls"),
+        (
+            "getDefaultAnnotationPatternPart",
+            "getDefaultAnnotationPatternPart",
+        ),
+    ] {
+        if body.contains(needle) {
+            return Some(label.to_string());
+        }
+    }
+    if body.contains("getAnnotationNames") {
+        return Some("getAnnotationUrls".to_string());
+    }
+    Some("getAnnotationUrls".to_string())
+}
+
+fn find_method_body(clean: &str, name: &str) -> Option<String> {
+    let bytes = clean.as_bytes();
+    let mut depth = 0usize;
+    let mut pos = 0usize;
+    while pos < bytes.len() {
+        match bytes[pos] {
+            b'"' => pos = skip_string(clean, pos),
+            b'\'' => pos = skip_char(clean, pos),
+            b'{' => {
+                depth += 1;
+                pos += 1;
+            }
+            b'}' => {
+                depth = depth.saturating_sub(1);
+                pos += 1;
+            }
+            c if depth == 1 && is_ident_start(c) => {
+                let start = pos;
+                pos += 1;
+                while pos < bytes.len() && is_ident_byte(bytes[pos]) {
+                    pos += 1;
+                }
+                if &clean[start..pos] != name {
+                    continue;
+                }
+                let cursor = skip_ws(bytes, pos);
+                if bytes.get(cursor) != Some(&b'(') {
+                    continue;
+                }
+                let close = matching_delim(clean, cursor, b'(', b')')?;
+                let mut after = skip_ws(bytes, close + 1);
+                if clean[after..].starts_with("throws") {
+                    while after < bytes.len() && bytes[after] != b'{' && bytes[after] != b';' {
+                        after += 1;
+                    }
+                    after = skip_ws(bytes, after);
+                }
+                if bytes.get(after) == Some(&b'{') {
+                    let end = matching_delim(clean, after, b'{', b'}')?;
+                    return Some(clean[after + 1..end].to_string());
+                }
+            }
+            _ => pos += 1,
+        }
+    }
+    None
+}
+
+fn parse_annotation(clean: &str, name: &str) -> Option<RawAnnotation> {
+    let annotation = find_annotation(clean, name)?;
+    let body = &clean[annotation.body_start..annotation.body_end];
+    let parse_array = |key: &str| -> Vec<String> {
+        find_field(body, key)
+            .map(|value| {
+                crate::java_eval::eval_annotation_string_array(clean, value)
+                    .unwrap_or_else(|| parse_string_set(value))
+            })
+            .unwrap_or_default()
+    };
+    let names: Vec<String> = parse_array("names")
+        .into_iter()
+        .filter(|name| !name.is_empty())
+        .collect();
+    let urls = parse_array("urls");
+    let interface_version = find_field(body, "interfaceVersion").and_then(parse_u32_prefix);
+    let revision = find_field(body, "revision").and_then(parse_revision);
+    let dependencies = find_annotation(clean, "@PluginDependencies")
+        .map(|dep| {
+            let dep_body = &clean[dep.body_start..dep.body_end];
+            CLASS_LITERAL_RE
+                .captures_iter(dep_body)
+                .filter_map(|caps| caps.get(1).map(|m| m.as_str().to_string()))
+                .collect::<Vec<_>>()
+        })
+        .unwrap_or_default();
+    let line = clean[..annotation.start]
+        .bytes()
+        .filter(|b| *b == b'\n')
+        .count()
+        + 1;
+    Some(RawAnnotation {
+        names,
+        urls,
+        interface_version,
+        revision,
+        dependencies,
+        line,
     })
 }
 
-fn scan_kind(
+static CLASS_LITERAL_RE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"([A-Za-z_$][\w$.]*)\.class\b").expect("class literal pattern compiles")
+});
+
+pub(crate) fn normalize_quoted(pattern: &str) -> String {
+    let mut out = String::with_capacity(pattern.len());
+    let bytes = pattern.as_bytes();
+    let mut pos = 0usize;
+    while pos < bytes.len() {
+        if bytes[pos] == b'\\' && bytes.get(pos + 1) == Some(&b'Q') {
+            if let Some(rel_end) = pattern[pos + 2..].find("\\E") {
+                let quoted = &pattern[pos + 2..pos + 2 + rel_end];
+                out.push_str(&regex::escape(quoted));
+                pos = pos + 2 + rel_end + 2;
+                continue;
+            }
+        }
+        let ch = pattern[pos..].chars().next().expect("valid utf-8 boundary");
+        out.push(ch);
+        pos += ch.len_utf8();
+    }
+    out
+}
+
+fn source_label(source: &Path) -> String {
+    let components: Vec<String> = source
+        .components()
+        .map(|component| component.as_os_str().to_string_lossy().into_owned())
+        .collect();
+    if let Some(idx) = components.iter().position(|c| c == "JDownloader") {
+        return components[idx..].join("/");
+    }
+    source
+        .file_name()
+        .and_then(OsStr::to_str)
+        .unwrap_or("legacy-plugins")
+        .to_string()
+}
+
+fn collect_kind_files(
     source: &Path,
     dir: &Path,
-    annotation: &str,
-) -> Result<Vec<PluginRecord>, InventoryError> {
+    kind: ClassKind,
+    out: &mut Vec<(String, PathBuf, ClassKind)>,
+) -> Result<(), InventoryError> {
     if !dir.is_dir() {
-        return Ok(Vec::new());
+        return Ok(());
     }
-    let mut files = Vec::new();
-    collect_java_files(dir, &mut files)?;
-    files.sort();
-    let mut records = Vec::new();
-    for path in files {
-        if let Some(record) = parse_java_file(source, &path, annotation)? {
-            records.push(record);
-        }
+    let mut paths = Vec::new();
+    collect_java_files(dir, &mut paths)?;
+    for path in paths {
+        let rel = relative_display(source, &path);
+        out.push((rel, path, kind));
     }
-    Ok(records)
+    Ok(())
 }
 
 fn collect_java_files(dir: &Path, out: &mut Vec<PathBuf>) -> Result<(), InventoryError> {
@@ -191,86 +716,76 @@ fn collect_java_files(dir: &Path, out: &mut Vec<PathBuf>) -> Result<(), Inventor
     Ok(())
 }
 
-fn parse_java_file(
-    source: &Path,
-    path: &Path,
-    annotation_name: &str,
-) -> Result<Option<PluginRecord>, InventoryError> {
-    let bytes = fs::read(path).map_err(|source| InventoryError::Read {
-        path: path.to_path_buf(),
-        source,
-    })?;
-    let text = match String::from_utf8(bytes) {
-        Ok(text) => text,
-        Err(err) => {
-            return Err(InventoryError::Utf8 {
-                path: path.to_path_buf(),
-                source: err.utf8_error(),
-            });
-        }
-    };
-    let clean = sanitize_comments(&text);
-    let Some(annotation) = find_annotation(&clean, annotation_name) else {
-        return Ok(None);
-    };
-    let body = &clean[annotation.body_start..annotation.body_end];
-    let (class_name, extends) = parse_class_header(&clean, annotation.end, path);
-    let class = match PACKAGE_RE.captures(&clean).and_then(|caps| caps.get(1)) {
-        Some(pkg) => format!("{}.{}", pkg.as_str(), class_name),
-        None => class_name,
-    };
-    let names = find_field(body, "names")
-        .map(parse_string_set)
-        .unwrap_or_default();
-    let interface_version = find_field(body, "interfaceVersion").and_then(parse_u32_prefix);
-    let revision = find_field(body, "revision").and_then(parse_revision);
-    let constants = parse_string_constants(&clean);
-    let domains = find_method_block(&clean, "getPluginDomains")
-        .map(|block| parse_domains(block, &constants))
-        .unwrap_or_default();
-    Ok(Some(PluginRecord {
-        class,
-        file: relative_display(source, path),
-        names,
-        domains,
-        interface_version,
-        revision,
-        extends,
-    }))
-}
-
-static PACKAGE_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?m)^\s*package\s+([\w.]+)\s*;").expect("package pattern compiles")
-});
-static CLASS_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"\bclass\s+([A-Za-z_$][\w$]*)").expect("class pattern compiles"));
-static EXTENDS_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"\bextends\s+([A-Za-z_$][\w$.]*)").expect("extends pattern compiles")
-});
-
-fn parse_class_header(clean: &str, annotation_end: usize, path: &Path) -> (String, Option<String>) {
+fn parse_class_decl(clean: &str, path: &Path) -> (String, Option<String>, bool) {
     let fallback = path
         .file_stem()
         .and_then(OsStr::to_str)
         .unwrap_or("Unknown")
         .to_string();
-    let suffix = &clean[annotation_end..];
-    let Some(caps) = CLASS_RE.captures(suffix) else {
-        return (fallback, None);
-    };
-    let name = caps
-        .get(1)
-        .map(|m| m.as_str().to_string())
-        .unwrap_or(fallback);
-    let rest_start = caps.get(0).map(|m| m.end()).unwrap_or(0);
-    let extends = suffix[rest_start..].find('{').and_then(|brace| {
-        let header = &suffix[rest_start..rest_start + brace];
-        EXTENDS_RE
-            .captures(header)
-            .and_then(|c| c.get(1))
-            .map(|m| m.as_str().to_string())
-    });
-    (name, extends)
+    let bytes = clean.as_bytes();
+    let mut pos = 0usize;
+    while pos < bytes.len() {
+        match bytes[pos] {
+            b'"' => pos = skip_string(clean, pos),
+            b'\'' => pos = skip_char(clean, pos),
+            c if is_ident_start(c) => {
+                let start = pos;
+                pos += 1;
+                while pos < bytes.len() && is_ident_byte(bytes[pos]) {
+                    pos += 1;
+                }
+                if &clean[start..pos] == "class" {
+                    // Skip whitespace, then class name.
+                    pos = skip_ws(bytes, pos);
+                    let name_start = pos;
+                    while pos < bytes.len() && is_ident_byte(bytes[pos]) {
+                        pos += 1;
+                    }
+                    let name = if name_start == pos {
+                        fallback.clone()
+                    } else {
+                        clean[name_start..pos].to_string()
+                    };
+                    // `extends` before the class body brace.
+                    let mut cursor = pos;
+                    let mut extends = None;
+                    while cursor < bytes.len() && bytes[cursor] != b'{' {
+                        if bytes[cursor] == b'"' {
+                            cursor = skip_string(clean, cursor);
+                            continue;
+                        }
+                        if clean[cursor..].starts_with("extends") {
+                            let after = cursor + "extends".len();
+                            if after < bytes.len() && !is_ident_byte(bytes[after]) {
+                                let mut k = skip_ws(bytes, after);
+                                let ext_start = k;
+                                while k < bytes.len()
+                                    && (is_ident_byte(bytes[k]) || bytes[k] == b'.')
+                                {
+                                    k += 1;
+                                }
+                                if ext_start < k {
+                                    extends = Some(clean[ext_start..k].to_string());
+                                }
+                                cursor = k;
+                                continue;
+                            }
+                        }
+                        cursor += 1;
+                    }
+                    // Look back for `abstract` before the `class` token.
+                    let before = clean[..start].trim_end();
+                    let is_abstract = before
+                        .rsplit(|c: char| !(c.is_ascii_alphanumeric() || c == '_' || c == '$'))
+                        .next()
+                        .is_some_and(|word| word == "abstract");
+                    return (name, extends, is_abstract);
+                }
+            }
+            _ => pos += 1,
+        }
+    }
+    (fallback, None, false)
 }
 
 fn relative_display(source: &Path, path: &Path) -> String {
@@ -282,7 +797,7 @@ fn relative_display(source: &Path, path: &Path) -> String {
 }
 
 struct Annotation {
-    end: usize,
+    start: usize,
     body_start: usize,
     body_end: usize,
 }
@@ -302,7 +817,7 @@ fn find_annotation(clean: &str, name: &str) -> Option<Annotation> {
                         if j < bytes.len() && bytes[j] == b'(' {
                             let close = matching_delim(clean, j, b'(', b')')?;
                             return Some(Annotation {
-                                end: close + 1,
+                                start: i,
                                 body_start: j + 1,
                                 body_end: close,
                             });
@@ -364,9 +879,7 @@ fn parse_string_set(value: &str) -> Vec<String> {
         if inner_bytes[i] == b'"' {
             match parse_string_at(inner, i) {
                 Some((text, next)) => {
-                    if !text.is_empty() {
-                        out.push(text);
-                    }
+                    out.push(text);
                     i = next;
                 }
                 None => break,
@@ -411,208 +924,47 @@ fn first_number(text: &str) -> Option<u64> {
     digits.parse().ok()
 }
 
-fn find_method_block<'a>(clean: &'a str, method: &str) -> Option<&'a str> {
-    let bytes = clean.as_bytes();
-    let mut i = 0;
-    while i < bytes.len() {
-        match bytes[i] {
-            b'"' => i = skip_string(clean, i),
-            b'\'' => i = skip_char(clean, i),
-            c if is_ident_start(c) => {
-                let start = i;
-                i += 1;
-                while i < bytes.len() && is_ident_byte(bytes[i]) {
-                    i += 1;
-                }
-                if &clean[start..i] != method {
-                    continue;
-                }
-                let mut j = skip_ws(bytes, i);
-                if bytes.get(j) != Some(&b'(') {
-                    continue;
-                }
-                let close_paren = matching_delim(clean, j, b'(', b')')?;
-                j = skip_ws(bytes, close_paren + 1);
-                let open = if bytes.get(j) == Some(&b'{') {
-                    j
-                } else if bytes.get(j..).is_some_and(|s| s.starts_with(b"throws")) {
-                    let mut k = j + b"throws".len();
-                    loop {
-                        match bytes.get(k).copied() {
-                            Some(b'{') => break k,
-                            Some(b';') | None => return None,
-                            Some(b'"') => k = skip_string(clean, k),
-                            _ => k += 1,
-                        }
-                    }
-                } else {
-                    continue;
-                };
-                let close = matching_delim(clean, open, b'{', b'}')?;
-                return Some(&clean[open + 1..close]);
-            }
-            _ => i += 1,
+fn contains_word(haystack: &str, word: &str) -> bool {
+    let bytes = haystack.as_bytes();
+    let mut pos = 0usize;
+    while let Some(found) = haystack[pos..].find(word) {
+        let start = pos + found;
+        let end = start + word.len();
+        let before_ok = start == 0 || !is_ident_byte(bytes[start - 1]);
+        let after_ok = end >= bytes.len() || !is_ident_byte(bytes[end]);
+        if before_ok && after_ok {
+            return true;
+        }
+        pos = end;
+    }
+    false
+}
+
+/// Serializes an inventory as pretty JSON with a trailing newline.
+pub fn render_json(inventory: &Inventory) -> Result<String, InventoryError> {
+    let mut json = serde_json::to_string_pretty(inventory)?;
+    json.push('\n');
+    Ok(json)
+}
+
+/// Renders and writes the inventory JSON, creating parent directories when needed.
+pub fn write_inventory(inventory: &Inventory, path: &Path) -> Result<(), InventoryError> {
+    if let Some(parent) = path.parent() {
+        if !parent.as_os_str().is_empty() {
+            fs::create_dir_all(parent).map_err(|source| InventoryError::Write {
+                path: parent.to_path_buf(),
+                source,
+            })?;
         }
     }
-    None
+    let json = render_json(inventory)?;
+    fs::write(path, json).map_err(|source| InventoryError::Write {
+        path: path.to_path_buf(),
+        source,
+    })
 }
 
-fn parse_string_constants(clean: &str) -> BTreeMap<String, String> {
-    let bytes = clean.as_bytes();
-    let mut constants = BTreeMap::new();
-    let mut i = 0;
-    while i < bytes.len() {
-        match bytes[i] {
-            b'"' => i = skip_string(clean, i),
-            b'\'' => i = skip_char(clean, i),
-            c if is_ident_start(c) => {
-                let start = i;
-                i += 1;
-                while i < bytes.len() && is_ident_byte(bytes[i]) {
-                    i += 1;
-                }
-                if &clean[start..i] != "String" {
-                    continue;
-                }
-                let mut j = skip_ws(bytes, i);
-                if j >= bytes.len() || !is_ident_start(bytes[j]) {
-                    continue;
-                }
-                let name_start = j;
-                j += 1;
-                while j < bytes.len() && is_ident_byte(bytes[j]) {
-                    j += 1;
-                }
-                let name = &clean[name_start..j];
-                j = skip_ws(bytes, j);
-                if bytes.get(j) != Some(&b'=') {
-                    continue;
-                }
-                j = skip_ws(bytes, j + 1);
-                if bytes.get(j) != Some(&b'"') {
-                    continue;
-                }
-                if let Some((value, next)) = parse_string_at(clean, j) {
-                    constants.insert(name.to_string(), value);
-                    i = next;
-                }
-            }
-            _ => i += 1,
-        }
-    }
-    constants
-}
-
-fn parse_domains(body: &str, constants: &BTreeMap<String, String>) -> Vec<String> {
-    let bytes = body.as_bytes();
-    let mut out = Vec::new();
-    let mut i = 0;
-    while i < bytes.len() {
-        match bytes[i] {
-            b'"' => i = skip_string(body, i),
-            b'\'' => i = skip_char(body, i),
-            c if is_ident_start(c) => {
-                let start = i;
-                i += 1;
-                while i < bytes.len() && is_ident_byte(bytes[i]) {
-                    i += 1;
-                }
-                if &body[start..i] != "new" {
-                    continue;
-                }
-                let Some(array_open) = parse_new_string_array(body, i) else {
-                    continue;
-                };
-                let prev = bytes[..start]
-                    .iter()
-                    .rev()
-                    .find(|b| !b.is_ascii_whitespace())
-                    .copied();
-                if !matches!(prev, Some(b'(') | Some(b'{')) {
-                    i = array_open + 1;
-                    continue;
-                }
-                let Some(close) = matching_delim(body, array_open, b'{', b'}') else {
-                    break;
-                };
-                parse_array_entries(&body[array_open + 1..close], constants, &mut out);
-                i = close + 1;
-            }
-            _ => i += 1,
-        }
-    }
-    out
-}
-
-fn parse_new_string_array(body: &str, after_new: usize) -> Option<usize> {
-    let bytes = body.as_bytes();
-    let i = consume_word(body, skip_ws(bytes, after_new), "String")?;
-    let i = skip_ws(bytes, i);
-    if bytes.get(i) != Some(&b'[') {
-        return None;
-    }
-    let i = skip_ws(bytes, i + 1);
-    if bytes.get(i) != Some(&b']') {
-        return None;
-    }
-    let i = skip_ws(bytes, i + 1);
-    if bytes.get(i) != Some(&b'{') {
-        return None;
-    }
-    Some(i)
-}
-
-fn consume_word(src: &str, pos: usize, word: &str) -> Option<usize> {
-    let bytes = src.as_bytes();
-    let end = pos.checked_add(word.len())?;
-    if bytes.get(pos..end) != Some(word.as_bytes()) {
-        return None;
-    }
-    if end < bytes.len() && is_ident_byte(bytes[end]) {
-        return None;
-    }
-    Some(end)
-}
-
-fn parse_array_entries(inner: &str, constants: &BTreeMap<String, String>, out: &mut Vec<String>) {
-    let bytes = inner.as_bytes();
-    let mut i = 0;
-    while i < bytes.len() {
-        match bytes[i] {
-            b'"' => match parse_string_at(inner, i) {
-                Some((text, next)) => {
-                    push_unique(out, text);
-                    i = next;
-                }
-                None => break,
-            },
-            c if is_ident_start(c) => {
-                let start = i;
-                i += 1;
-                while i < bytes.len() && (is_ident_byte(bytes[i]) || bytes[i] == b'.') {
-                    i += 1;
-                }
-                let token = &inner[start..i];
-                let name = match token.rsplit_once('.') {
-                    Some((_, tail)) => tail,
-                    None => token,
-                };
-                if let Some(value) = constants.get(name) {
-                    push_unique(out, value.clone());
-                }
-            }
-            _ => i += 1,
-        }
-    }
-}
-
-fn push_unique(out: &mut Vec<String>, value: String) {
-    if !value.is_empty() && !out.contains(&value) {
-        out.push(value);
-    }
-}
-
-fn parse_string_at(src: &str, start: usize) -> Option<(String, usize)> {
+pub(crate) fn parse_string_at(src: &str, start: usize) -> Option<(String, usize)> {
     let bytes = src.as_bytes();
     if bytes.get(start) != Some(&b'"') {
         return None;
@@ -684,7 +1036,7 @@ fn parse_string_at(src: &str, start: usize) -> Option<(String, usize)> {
     None
 }
 
-fn sanitize_comments(src: &str) -> String {
+pub(crate) fn sanitize_comments(src: &str) -> String {
     let bytes = src.as_bytes();
     let mut out = bytes.to_vec();
     let mut i = 0;
@@ -722,7 +1074,7 @@ fn sanitize_comments(src: &str) -> String {
     String::from_utf8(out).expect("comment blanking keeps valid utf-8")
 }
 
-fn skip_string(src: &str, start: usize) -> usize {
+pub(crate) fn skip_string(src: &str, start: usize) -> usize {
     let bytes = src.as_bytes();
     let mut i = start + 1;
     while i < bytes.len() {
@@ -735,7 +1087,7 @@ fn skip_string(src: &str, start: usize) -> usize {
     bytes.len()
 }
 
-fn skip_char(src: &str, start: usize) -> usize {
+pub(crate) fn skip_char(src: &str, start: usize) -> usize {
     let bytes = src.as_bytes();
     let mut i = start + 1;
     while i < bytes.len() {
@@ -748,7 +1100,7 @@ fn skip_char(src: &str, start: usize) -> usize {
     bytes.len()
 }
 
-fn matching_delim(src: &str, open: usize, open_ch: u8, close_ch: u8) -> Option<usize> {
+pub(crate) fn matching_delim(src: &str, open: usize, open_ch: u8, close_ch: u8) -> Option<usize> {
     let bytes = src.as_bytes();
     let mut depth = 0usize;
     let mut i = open;
@@ -776,18 +1128,18 @@ fn matching_delim(src: &str, open: usize, open_ch: u8, close_ch: u8) -> Option<u
     None
 }
 
-fn skip_ws(bytes: &[u8], mut i: usize) -> usize {
+pub(crate) fn skip_ws(bytes: &[u8], mut i: usize) -> usize {
     while i < bytes.len() && bytes[i].is_ascii_whitespace() {
         i += 1;
     }
     i
 }
 
-fn is_ident_start(c: u8) -> bool {
+pub(crate) fn is_ident_start(c: u8) -> bool {
     c.is_ascii_alphabetic() || c == b'_' || c == b'$'
 }
 
-fn is_ident_byte(c: u8) -> bool {
+pub(crate) fn is_ident_byte(c: u8) -> bool {
     is_ident_start(c) || c.is_ascii_digit()
 }
 
@@ -812,7 +1164,7 @@ mod tests {
 
 import jd.plugins.HostPlugin;
 
-@HostPlugin(revision = "$Revision: 12345 $", interfaceVersion = 3, names = { "example.com", "www.example.org" }, urls = { "https?://(?:www\\.)?example\\.com/file/(?:[a-z0-9]{4})" })
+@HostPlugin(revision = "$Revision: 12345 $", interfaceVersion = 3, names = { "example.com", "www.example.org" }, urls = { "https?://(?:www\\.)?example\\.com/file/(?:[a-z0-9]{4})", "https?://www\\.example\\.org/file/(?:[a-z0-9]{4})" })
 public class SampleHost extends PluginForHost {
     public static final String MAIN_DOMAIN = "example.org";
 
@@ -836,6 +1188,14 @@ public class NestedHost extends XFileSharingProBasic {
         final List<String[]> ret = new ArrayList<String[]>();
         ret.add(new String[] { "nested.example" });
         return ret;
+    }
+
+    public static String[] getAnnotationNames() {
+        return buildAnnotationNames(getPluginDomains());
+    }
+
+    public static String[] getAnnotationUrls() {
+        return buildAnnotationUrls(getPluginDomains());
     }
 }
 "#,
@@ -861,6 +1221,18 @@ public class SampleDecrypter extends PluginForDecrypt implements Runnable {
     private static List<String[]> getPluginDomains() {
         return SampleHost.getPluginDomains();
     }
+
+    public static String[] getAnnotationNames() {
+        return buildAnnotationNames(getPluginDomains());
+    }
+
+    public static String[] getAnnotationUrls() {
+        final List<String> ret = new ArrayList<String>();
+        for (final String[] domains : getPluginDomains()) {
+            ret.add("https?://(?:www\\.)?" + buildHostsPatternPart(domains) + "/([a-z0-9]+)");
+        }
+        return ret.toArray(new String[0]);
+    }
 }
 "#,
         );
@@ -871,9 +1243,13 @@ public class SampleDecrypter extends PluginForDecrypt implements Runnable {
     fn scans_annotations_domains_and_metadata() {
         let tree = sample_tree();
         let inventory = scan(tree.path()).unwrap();
+        assert_eq!(inventory.schema, CATALOG_SCHEMA);
         assert_eq!(inventory.counts.hosters, 2);
         assert_eq!(inventory.counts.decrypters, 1);
-        assert!(!inventory.generated_at.is_empty());
+        assert_eq!(inventory.source.file_count, 4);
+        assert_eq!(inventory.source.plugin_file_count, 3);
+        assert_eq!(inventory.source.revision_min, Some(9));
+        assert_eq!(inventory.source.revision_max, Some(12345));
 
         let sample = inventory
             .hosters
@@ -886,6 +1262,8 @@ public class SampleDecrypter extends PluginForDecrypt implements Runnable {
         assert_eq!(sample.interface_version, Some(3));
         assert_eq!(sample.revision, Some(12345));
         assert_eq!(sample.extends.as_deref(), Some("PluginForHost"));
+        assert_eq!(sample.url_source, "annotation");
+        assert_eq!(sample.urls.len(), 2);
 
         let nested = inventory
             .hosters
@@ -893,20 +1271,36 @@ public class SampleDecrypter extends PluginForDecrypt implements Runnable {
             .find(|r| r.file == "hoster/nested/NestedHost.java")
             .unwrap();
         assert_eq!(nested.class, "jd.plugins.hoster.NestedHost");
-        assert!(nested.names.is_empty());
+        assert_eq!(nested.names, vec!["nested.example"]);
         assert_eq!(nested.domains, vec!["nested.example"]);
         assert_eq!(nested.interface_version, None);
         assert_eq!(nested.revision, Some(9));
         assert_eq!(nested.extends.as_deref(), Some("XFileSharingProBasic"));
+        assert_eq!(nested.url_source, "generated");
+        assert_eq!(nested.urls.len(), 1);
+        assert!(nested.urls[0].starts_with("https?://(?:www\\.)?(?:nested\\.example)"));
 
         let decrypter = &inventory.decrypters[0];
         assert_eq!(decrypter.class, "jd.plugins.decrypter.SampleDecrypter");
         assert_eq!(decrypter.file, "decrypter/SampleDecrypter.java");
-        assert!(decrypter.names.is_empty());
-        assert!(decrypter.domains.is_empty());
+        assert_eq!(decrypter.names, vec!["example.com"]);
+        assert_eq!(decrypter.domains, vec!["example.com", "example.org"]);
         assert_eq!(decrypter.interface_version, Some(2));
         assert_eq!(decrypter.revision, Some(77));
         assert_eq!(decrypter.extends.as_deref(), Some("PluginForDecrypt"));
+        assert_eq!(decrypter.dependencies, vec!["SampleHost"]);
+        assert_eq!(decrypter.url_source, "generated");
+        assert_eq!(decrypter.urls.len(), 1);
+        assert_eq!(
+            decrypter.urls[0],
+            "https?://(?:www\\.)?(?:example\\.com|example\\.org)/([a-z0-9]+)"
+        );
+        assert_eq!(inventory.decrypter_instances.len(), 1);
+        assert_eq!(inventory.decrypter_instances[0].name, "example.com");
+        assert_eq!(
+            inventory.decrypter_instances[0].domains,
+            vec!["example.com", "example.org"]
+        );
 
         let json = render_json(&inventory).unwrap();
         let parsed: Inventory = serde_json::from_str(&json).unwrap();
@@ -928,32 +1322,6 @@ public class SampleDecrypter extends PluginForDecrypt implements Runnable {
     }
 
     #[test]
-    fn writes_inventory_creating_parents() {
-        let dir = tempfile::tempdir().unwrap();
-        let inventory = Inventory {
-            generated_at: "2027-01-01T00:00:00Z".to_string(),
-            counts: InventoryCounts {
-                hosters: 1,
-                decrypters: 0,
-            },
-            hosters: vec![PluginRecord {
-                class: "jd.plugins.hoster.Example".to_string(),
-                file: "hoster/Example.java".to_string(),
-                names: vec!["example.com".to_string()],
-                domains: vec!["example.com".to_string()],
-                interface_version: Some(3),
-                revision: Some(1),
-                extends: Some("PluginForHost".to_string()),
-            }],
-            decrypters: Vec::new(),
-        };
-        let out = dir.path().join("plugins/inventory.json");
-        write_inventory(&inventory, &out).unwrap();
-        let parsed: Inventory = serde_json::from_str(&fs::read_to_string(out).unwrap()).unwrap();
-        assert_eq!(parsed, inventory);
-    }
-
-    #[test]
     fn parses_escaped_strings_and_unicode_escapes() {
         let (text, next) = parse_string_at(r#""a\"b\\c\u0041""#, 0).unwrap();
         assert_eq!(text, "a\"b\\cA");
@@ -962,5 +1330,167 @@ public class SampleDecrypter extends PluginForDecrypt implements Runnable {
         assert_eq!(parse_u32_prefix("x"), None);
         assert_eq!(parse_revision(r#""$Revision: 54289 $""#), Some(54289));
         assert_eq!(parse_revision("42"), Some(42));
+    }
+
+    #[test]
+    fn normalizes_quoted_host_patterns() {
+        assert_eq!(
+            normalize_quoted(r"(?:\Qexample.com\E|\Qexample.org\E)/x"),
+            r"(?:example\.com|example\.org)/x"
+        );
+        assert_eq!(normalize_quoted(r"a\.com/x"), r"a\.com/x");
+    }
+}
+
+#[cfg(test)]
+mod metadata_tests {
+    use super::*;
+
+    fn write(root: &Path, rel: &str, content: &str) {
+        let path = root.join(rel);
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent).unwrap();
+        }
+        fs::write(path, content).unwrap();
+    }
+
+    #[test]
+    fn resolves_generated_metadata_rewrites_and_families() {
+        let dir = tempfile::tempdir().unwrap();
+        write(
+            dir.path(),
+            "hoster/FamilyHost.java",
+            r#"package jd.plugins.hoster;
+@HostPlugin(revision = "$Revision: 5 $", names = {}, urls = {})
+public class FamilyHost extends XFileSharingProBasic {
+    public static List<String[]> getPluginDomains() {
+        final List<String[]> ret = new ArrayList<String[]>();
+        ret.add(new String[] { "family.example" });
+        return ret;
+    }
+    public static String[] getAnnotationNames() { return buildAnnotationNames(getPluginDomains()); }
+    public static String[] getAnnotationUrls() { return buildAnnotationUrls(getPluginDomains()); }
+}
+"#,
+        );
+        write(
+            dir.path(),
+            "decrypter/LookaroundFolder.java",
+            r#"package jd.plugins.decrypter;
+@DecrypterPlugin(revision = "$Revision: 7 $", interfaceVersion = 3, names = { "look.example" }, urls = { "https?://look\\.example/(?!bad).+" })
+@PluginDependencies(dependencies = { FamilyHost.class })
+public class LookaroundFolder extends PornEmbedParser {
+    @Override public ArrayList<DownloadLink> decryptIt(CryptedLink p, ProgressController pr) throws Exception {
+        br.getPage(p.getCryptedUrl());
+        return null;
+    }
+}
+"#,
+        );
+        write(
+            dir.path(),
+            "decrypter/TwoGroups.java",
+            r#"package jd.plugins.decrypter;
+@DecrypterPlugin(revision = "$Revision: 8 $", interfaceVersion: 2, names = {}, urls = {})
+public class TwoGroups extends PluginForDecrypt {
+    public static String PREFIX = "https?://(?:www\\.)?";
+    public static List<String[]> getPluginDomains() {
+        final List<String[]> ret = new ArrayList<String[]>();
+        ret.add(new String[] { "one.example", "uno.example" });
+        ret.add(new String[] { "two.example" });
+        return ret;
+    }
+    public static String[] getAnnotationNames() { return buildAnnotationNames(getPluginDomains()); }
+    public static String[] getAnnotationUrls() {
+        final List<String> ret = new ArrayList<String>();
+        for (final String[] domains : getPluginDomains()) {
+            ret.add(PREFIX + buildHostsPatternPart(domains) + "/item/([0-9]+)");
+        }
+        return ret.toArray(new String[0]);
+    }
+    @Override public ArrayList<DownloadLink> decryptIt(CryptedLink p, ProgressController pr) { return null; }
+}
+"#,
+        );
+        write(
+            dir.path(),
+            "decrypter/ConstAnn.java",
+            r#"package jd.plugins.decrypter;
+@DecrypterPlugin(revision = "$Revision: 9 $", interfaceVersion: 2, names = { "const.example" }, urls = { ConstAnn.A + "|" + ConstAnn.B })
+public class ConstAnn extends PluginForDecrypt {
+    protected static final String A = "https?://a\\.example/([0-9]+)";
+    protected static final String B = "https?://b\\.example/([a-z]+)";
+}
+"#,
+        );
+
+        let inventory = scan(dir.path()).unwrap();
+        assert_eq!(inventory.counts.hosters, 1);
+        assert_eq!(inventory.counts.decrypters, 3);
+        assert_eq!(inventory.source.revision_max, Some(9));
+
+        let hoster = &inventory.hosters[0];
+        assert_eq!(hoster.family.as_deref(), Some("XFileSharingProBasic"));
+        assert!(
+            hoster.urls[0].contains("(?!"),
+            "family lookaround stays legacy evidence"
+        );
+        assert!(hoster.url_rewrites.is_empty());
+
+        let look = inventory
+            .decrypters
+            .iter()
+            .find(|record| record.class.ends_with("LookaroundFolder"))
+            .unwrap();
+        assert_eq!(look.extends.as_deref(), Some("PornEmbedParser"));
+        assert_eq!(look.dependencies, vec!["FamilyHost"]);
+        assert!(look.uses_br_get_page);
+        assert_eq!(look.urls.len(), 1);
+        assert!(Regex::new(&look.urls[0]).is_ok(), "{}", look.urls[0]);
+        assert!(!look.urls[0].contains("(?!"));
+        assert_eq!(look.url_rewrites.len(), 1);
+        assert!(look.url_rewrites[0].legacy.contains("(?!"));
+
+        let two = inventory
+            .decrypters
+            .iter()
+            .find(|record| record.class.ends_with("TwoGroups"))
+            .unwrap();
+        assert_eq!(two.urls.len(), 2);
+        assert_eq!(two.instance_count, 2);
+        assert_eq!(
+            two.urls[0],
+            "https?://(?:www\\.)?(?:one\\.example|uno\\.example)/item/([0-9]+)"
+        );
+        assert_eq!(
+            two.urls[1],
+            "https?://(?:www\\.)?(?:two\\.example)/item/([0-9]+)"
+        );
+        let two_instances: Vec<_> = inventory
+            .decrypter_instances
+            .iter()
+            .filter(|instance| instance.class.ends_with("TwoGroups"))
+            .collect();
+        assert_eq!(two_instances.len(), 2);
+        assert_eq!(two_instances[0].name, "one.example");
+        assert_eq!(two_instances[0].domains, vec!["one.example", "uno.example"]);
+        assert_eq!(two_instances[1].name, "two.example");
+
+        let ann = inventory
+            .decrypters
+            .iter()
+            .find(|record| record.class.ends_with("ConstAnn"))
+            .unwrap();
+        assert_eq!(ann.urls.len(), 1);
+        assert!(ann.urls[0].contains("https?://a\\.example/"));
+        assert!(ann.urls[0].contains("https?://b\\.example/"));
+    }
+
+    #[test]
+    fn blocks_on_non_utf8_and_has_no_plugin_dirs_errors() {
+        let dir = tempfile::tempdir().unwrap();
+        fs::create_dir_all(dir.path().join("decrypter")).unwrap();
+        fs::write(dir.path().join("decrypter/Bad.java"), [0xffu8, 0xfe]).unwrap();
+        assert!(matches!(scan(dir.path()), Err(InventoryError::Utf8 { .. })));
     }
 }

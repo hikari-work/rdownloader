@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:UiiIo",
+  "class": "jd.plugins.decrypter.UiiIo",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:uii\\.io|szs\\.pw|passgen\\.icu|wordcounter\\.icu|wordcount\\.im|pwrpa\\.cc)/(full\\?api=[a-f0-9]+\\&url=[a-zA-Z0-9_/\\+\\=\\-%]+\\&type=1|[A-Za-z0-9]+/?)",
+      "valid": [
+        "http://uii.io/full?api=a&url=a&type=1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

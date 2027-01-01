@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:CamshowdownloadCom",
+  "class": "jd.plugins.decrypter.CamshowdownloadCom",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:camshowdownload\\.com)/(([^/]+/)?video/.+|(dl|download)/.+|[\\w\\-]+/[\\w\\-]+/model/[\\w\\-]+/[\\w\\-]+)",
+      "valid": [
+        "http://camshowdownload.com/video/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

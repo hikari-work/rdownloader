@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:HqpornerCom",
+  "class": "jd.plugins.decrypter.HqpornerCom",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:\\w+\\.)?hqporner\\.com/hdporn/\\d+\\-([^/]+)\\.html",
+      "valid": [
+        "http://hqporner.com/hdporn/1-a.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 1,
+      "pattern": "https?://(?:\\w+\\.)?hqpornerpro\\.com/([^/]+)",
+      "valid": [
+        "http://hqpornerpro.com/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

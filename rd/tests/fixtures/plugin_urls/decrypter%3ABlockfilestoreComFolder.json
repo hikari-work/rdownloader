@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:BlockfilestoreComFolder",
+  "class": "jd.plugins.decrypter.BlockfilestoreComFolder",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:blockfilestore\\.com)/folder/([a-f0-9\\-]+)",
+      "valid": [
+        "http://blockfilestore.com/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

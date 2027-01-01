@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:HqMatureTubeCom",
+  "class": "jd.plugins.decrypter.HqMatureTubeCom",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?hqmaturetube\\.com/(cms/watch/\\d+\\.php|go\\?vx=[a-zA-Z0-9_/\\+\\=\\-%]+)",
+      "valid": [
+        "http://hqmaturetube.com/cms/watch/1.php"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

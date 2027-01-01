@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:BbcComiPlayerCrawler",
+  "class": "jd.plugins.decrypter.BbcComiPlayerCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:bbc\\.iplayer)/video/([a-z][a-z0-9]{7})",
+      "valid": [
+        "http://bbc.iplayer/video/aaaaaaaa"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

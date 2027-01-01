@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:ThreeQVideo",
+  "class": "jd.plugins.decrypter.ThreeQVideo",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:playout\\.3qsdn\\.com)/(?:(?:config|embed)/)?([a-f0-9\\-]+(\\?[^/]+)?)",
+      "valid": [
+        "http://playout.3qsdn.com/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

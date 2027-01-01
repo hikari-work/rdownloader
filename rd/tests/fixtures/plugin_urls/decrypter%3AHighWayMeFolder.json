@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:HighWayMeFolder",
+  "class": "jd.plugins.decrypter.HighWayMeFolder",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://\\w+\\.(?:high\\-way\\.me|dwld\\.link)/(dl(?:u|t|[0-9]+)/[a-z0-9]+(?:/$|/.+)|dav/.+)",
+      "valid": [
+        "http://a.high-way.me/dlu/a/"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

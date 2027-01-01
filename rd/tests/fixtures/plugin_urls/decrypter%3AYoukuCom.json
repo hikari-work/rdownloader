@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:YoukuCom",
+  "class": "jd.plugins.decrypter.YoukuCom",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://v\\.youku\\.com/v_show/id_[A-Za-z0-9=]+",
+      "valid": [
+        "http://v.youku.com/v_show/id_a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 1,
+      "pattern": "https?://video\\.tudou\\.com/v/[A-Za-z0-9=]+",
+      "valid": [
+        "http://video.tudou.com/v/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 2,
+      "pattern": "https?://(?:www\\.)?tudou\\.com/programs/view/[A-Za-z0-9\\-_]+",
+      "valid": [
+        "http://tudou.com/programs/view/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

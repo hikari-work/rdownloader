@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:FourSharedComFolder",
+  "class": "jd.plugins.decrypter.FourSharedComFolder",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:4shared(?:-china)?\\.com|4s\\.io)/(?:dir|folder|minifolder)/[A-Za-z0-9\\-_]+(/(?:\\d+/)?(?:[A-Za-z0-9\\-_]+)?)?",
+      "valid": [
+        "http://4shared.com/dir/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

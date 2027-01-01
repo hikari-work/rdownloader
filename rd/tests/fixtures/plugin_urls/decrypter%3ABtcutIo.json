@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:BtcutIo",
+  "class": "jd.plugins.decrypter.BtcutIo",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:btcut\\.io|psa\\.btcut\\.io)/[A-Za-z0-9]+",
+      "valid": [
+        "http://btcut.io/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

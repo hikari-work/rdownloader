@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:GirlswithmuscleCom",
+  "class": "jd.plugins.decrypter.GirlswithmuscleCom",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(www.)?girlswithmuscle\\.com/\\d+/?",
+      "valid": [
+        "http://girlswithmuscle.com/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

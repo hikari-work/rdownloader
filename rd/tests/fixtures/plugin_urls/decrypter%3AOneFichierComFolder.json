@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:OneFichierComFolder",
+  "class": "jd.plugins.decrypter.OneFichierComFolder",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:1fichier\\.com|alterupload\\.com|cjoint\\.net|desfichiers\\.net|desfichiers\\.com|dfichiers\\.com|megadl\\.fr|mesfichiers\\.org|piecejointe\\.net|pjointe\\.com|tenvoi\\.com|dl4free\\.com)/(?:(?:[a-z]{2})/)?dir/([A-Za-z0-9]+)",
+      "valid": [
+        "http://1fichier.com/dir/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

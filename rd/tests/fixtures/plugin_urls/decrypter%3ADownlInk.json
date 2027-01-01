@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:DownlInk",
+  "class": "jd.plugins.decrypter.DownlInk",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?downl\\.ink/(?-i)[a-f0-9]{6,}",
+      "valid": [
+        "http://downl.ink/aaaaaa"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

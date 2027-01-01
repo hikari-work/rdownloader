@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:AnimeFrenzy",
+  "class": "jd.plugins.decrypter.AnimeFrenzy",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:animefrenzy\\.cc|animefrenzy\\.vip|animefrenzy\\.net|animefrenzy\\.org)/(?:anime|cartoon|watch|stream)/([\\w-]+)-(\\d+)(\\?ep=(\\d+))?",
+      "valid": [
+        "http://animefrenzy.cc/anime/a-1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

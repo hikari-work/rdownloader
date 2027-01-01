@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:ImagebamCom",
+  "class": "jd.plugins.decrypter.ImagebamCom",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:imagebam\\.com)/(image/([a-z0-9]+)|gallery/([a-z0-9]+)/?|view/([A-Za-z0-9]+))|https?://thumbs\\d+\\.(?:imagebam\\.com)/\\d+/[a-z0-9]+/[a-z0-9]+/([a-z0-9]+)\\.[a-z]{3,5}$|https?://thumbs\\d+\\.(?:imagebam\\.com)/\\d+/[a-z0-9]+/[a-z0-9]+/([a-z0-9]+)_t\\.[a-z]{3,5}$",
+      "valid": [
+        "http://imagebam.com/image/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

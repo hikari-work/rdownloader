@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:RomHustlerCrawler",
+  "class": "jd.plugins.decrypter.RomHustlerCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:romhustler\\.org|romhustler\\.net)/rom/[^<>\"/]+/[^<>\"/]+(/[^<>\"/]+)?",
+      "valid": [
+        "http://romhustler.org/rom/a/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:FilefactoryComFolder",
+  "class": "jd.plugins.decrypter.FilefactoryComFolder",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:filefactory\\.com)(/share/(fi:[a-z0-9,:]+)|/folder/([a-f0-9]{16}))",
+      "valid": [
+        "http://filefactory.com/share/fi:a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

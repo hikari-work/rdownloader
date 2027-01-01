@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:ModelKarteiDeCrawler",
+  "class": "jd.plugins.decrypter.ModelKarteiDeCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:model\\-kartei\\.de)(/(?:photos|fotos)/(?:gallery|galerie)/(\\d+)/?|/sedcards/([\\w\\-]+)/(\\d+)/([\\w\\-]+)/?(tagged/?))",
+      "valid": [
+        "http://model-kartei.de/photos/gallery/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:ChThnhInfoCrawler",
+  "class": "jd.plugins.decrypter.ChThnhInfoCrawler",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://[\\w\\.]*?chauthanh\\.info/(animeDownload/anime/.*?|\\w+/view/[^/]+)\\.html",
+      "valid": [
+        "http://chauthanh.info/animeDownload/anime/.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

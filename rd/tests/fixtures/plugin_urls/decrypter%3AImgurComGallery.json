@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:ImgurComGallery",
+  "class": "jd.plugins.decrypter.ImgurComGallery",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.|m\\.)?(?:imgur\\.com)/(?:t/[^/]+)/[A-Za-z0-9]{5,7}|https?://(?:www\\.|m\\.)?(?:imgur\\.com)/a/([A-Za-z0-9]{5,7})|https?://(?:www\\.|m\\.)?(?:imgur\\.com)/gallery/(?:[a-zA-Z0-9-]+\\-)?([A-Za-z0-9]{5,7})|https?://i\\.(?:imgur\\.com)/(?:[A-Za-z0-9]{7}|[A-Za-z0-9]{5})(?:\\.[A-Za-z0-9]{3,5})?|https?://(?:www\\.|m\\.)?(?:imgur\\.com)/(?:[A-Za-z0-9]{7}|[A-Za-z0-9]{5})|https?://(?:www\\.|m\\.)?(?:imgur\\.com)/r/[^/]+(?:/[A-Za-z0-9]{5,7})?",
+      "valid": [
+        "http://imgur.com/t/a/aaaaa"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

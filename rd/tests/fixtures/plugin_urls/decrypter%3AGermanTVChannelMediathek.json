@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:GermanTVChannelMediathek",
+  "class": "jd.plugins.decrypter.GermanTVChannelMediathek",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:[a-z0-9]+\\.)?(?:frankenfernsehen\\.tv)/mediathek/video/([^/]*-\\d{2}-\\d{2}-\\d{4}|[^/]*-\\d+|[^/]+$|[^/]+/)",
+      "valid": [
+        "http://frankenfernsehen.tv/mediathek/video/-11-11-1111"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 1,
+      "pattern": "https?://(?:[a-z0-9]+\\.)?(?:baden\\-tv\\.com)/mediathek/video/([^/]*-\\d{2}-\\d{2}-\\d{4}|[^/]*-\\d+|[^/]+$|[^/]+/)",
+      "valid": [
+        "http://baden-tv.com/mediathek/video/-11-11-1111"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 2,
+      "pattern": "https?://(?:[a-z0-9]+\\.)?(?:muenchen\\.tv)/mediathek/video/([^/]*-\\d{2}-\\d{2}-\\d{4}|[^/]*-\\d+|[^/]+$|[^/]+/)",
+      "valid": [
+        "http://muenchen.tv/mediathek/video/-11-11-1111"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 3,
+      "pattern": "https?://(?:[a-z0-9]+\\.)?(?:tvingolstadt\\.de)/mediathek/video/([^/]*-\\d{2}-\\d{2}-\\d{4}|[^/]*-\\d+|[^/]+$|[^/]+/)",
+      "valid": [
+        "http://tvingolstadt.de/mediathek/video/-11-11-1111"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 4,
+      "pattern": "https?://(?:[a-z0-9]+\\.)?(?:niederbayerntv\\.de)/mediathek/video/([^/]*-\\d{2}-\\d{2}-\\d{4}|[^/]*-\\d+|[^/]+$|[^/]+/)",
+      "valid": [
+        "http://niederbayerntv.de/mediathek/video/-11-11-1111"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

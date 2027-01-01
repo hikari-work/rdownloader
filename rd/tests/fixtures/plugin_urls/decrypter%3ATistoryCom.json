@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:TistoryCom",
+  "class": "jd.plugins.decrypter.TistoryCom",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://[a-z0-9]+\\.tistory\\.com/\\d+",
+      "valid": [
+        "http://a.tistory.com/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

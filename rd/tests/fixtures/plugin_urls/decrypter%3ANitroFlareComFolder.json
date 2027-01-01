@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:NitroFlareComFolder",
+  "class": "jd.plugins.decrypter.NitroFlareComFolder",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:nitroflare\\.com|nitroflare\\.net|nitro\\.download)/folder/(\\d+)/([A-Za-z0-9=]+)",
+      "valid": [
+        "http://nitroflare.com/folder/1/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

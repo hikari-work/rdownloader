@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:F95zoneToCrawler",
+  "class": "jd.plugins.decrypter.F95zoneToCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:f95zone\\.to)(/masked/.+|/threads/([^/#\\?]+)\\.\\d+/((page|post)-\\d+)?|/threads/\\d+/((page|post)-\\d+)?)",
+      "valid": [
+        "http://f95zone.to/masked/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

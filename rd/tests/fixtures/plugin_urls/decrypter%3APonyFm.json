@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:PonyFm",
+  "class": "jd.plugins.decrypter.PonyFm",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:pony\\.fm)(/albums/(\\d+)(\\-[a-z0-9\\-]+)?|/tracks/(\\d+)(\\-[a-z0-9\\-]+)?|/playlist/(\\d+)(\\-[a-z0-9\\-]+)?)",
+      "valid": [
+        "http://pony.fm/albums/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

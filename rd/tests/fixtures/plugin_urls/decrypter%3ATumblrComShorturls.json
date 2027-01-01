@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:TumblrComShorturls",
+  "class": "jd.plugins.decrypter.TumblrComShorturls",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?tmblr\\.co/[A-Za-z0-9]+",
+      "valid": [
+        "http://tmblr.co/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:NexusmodsComCrawler",
+  "class": "jd.plugins.decrypter.NexusmodsComCrawler",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?nexusmods\\.com/([^/]+)/mods/(\\d+)/?(?:\\?tab=files&file_id=(\\d+))?",
+      "valid": [
+        "http://nexusmods.com/a/mods/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

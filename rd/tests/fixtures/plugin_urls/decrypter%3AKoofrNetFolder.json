@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:KoofrNetFolder",
+  "class": "jd.plugins.decrypter.KoofrNetFolder",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:\\w+\\.)?(?:koofr\\.net|k00\\.fr|koofr\\.eu)/(links/[a-f0-9\\-]+.+|[A-Za-z0-9]+)",
+      "valid": [
+        "http://koofr.net/links/aa"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

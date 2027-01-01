@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:WCOForever",
+  "class": "jd.plugins.decrypter.WCOForever",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www[0-9]*\\.)?(?:wcoforever\\.tv|wcoforever\\.net|wcoforever\\.com)/(?:anime/)?.+$",
+      "valid": [
+        "http://wcoforever.tv/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

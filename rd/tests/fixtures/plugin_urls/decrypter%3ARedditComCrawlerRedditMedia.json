@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:RedditComCrawlerRedditMedia",
+  "class": "jd.plugins.decrypter.RedditComCrawlerRedditMedia",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:redditmedia\\.com)/mediaembed/([a-z0-9]+)",
+      "valid": [
+        "http://redditmedia.com/mediaembed/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

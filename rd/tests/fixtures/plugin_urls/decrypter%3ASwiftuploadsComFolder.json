@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:SwiftuploadsComFolder",
+  "class": "jd.plugins.decrypter.SwiftuploadsComFolder",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:swiftuploads\\.com)/([A-Za-z0-9]+)/folder",
+      "valid": [
+        "http://swiftuploads.com/a/folder"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 1,
+      "pattern": "https?://(?:www\\.)?(?:uploadzap\\.com)/([A-Za-z0-9]+)/folder",
+      "valid": [
+        "http://uploadzap.com/a/folder"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 2,
+      "pattern": "https?://(?:www\\.)?(?:akirabox\\.com|akirabox\\.to)/([A-Za-z0-9]+)/folder",
+      "valid": [
+        "http://akirabox.com/a/folder"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 3,
+      "pattern": "https?://(?:www\\.)?(?:filearn\\.top)/([A-Za-z0-9]+)/folder",
+      "valid": [
+        "http://filearn.top/a/folder"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 4,
+      "pattern": "https?://(?:www\\.)?(?:up4share\\.org)/([A-Za-z0-9]+)/folder",
+      "valid": [
+        "http://up4share.org/a/folder"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

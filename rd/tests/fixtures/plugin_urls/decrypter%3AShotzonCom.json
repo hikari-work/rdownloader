@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:ShotzonCom",
+  "class": "jd.plugins.decrypter.ShotzonCom",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:enagato\\.com|shotzon\\.com)/(?:full/\\?api=[a-f0-9]+\\&url=[a-zA-Z0-9_/\\+\\=\\-%]+|[A-Za-z0-9]{2,})",
+      "valid": [
+        "http://enagato.com/full/?api=a&url=a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

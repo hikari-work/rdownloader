@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:StayonlinePro",
+  "class": "jd.plugins.decrypter.StayonlinePro",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?stayonline\\.pro/l/([a-z0-9]+)",
+      "valid": [
+        "http://stayonline.pro/l/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

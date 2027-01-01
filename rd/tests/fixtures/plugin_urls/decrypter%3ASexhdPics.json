@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:SexhdPics",
+  "class": "jd.plugins.decrypter.SexhdPics",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:sexhd\\.pics)/gallery/([a-z0-9\\-]+)/([a-z0-9\\-]+)/([a-z0-9\\-]+)/?",
+      "valid": [
+        "http://sexhd.pics/gallery/a/a/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

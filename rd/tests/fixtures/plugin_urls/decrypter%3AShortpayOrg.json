@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:ShortpayOrg",
+  "class": "jd.plugins.decrypter.ShortpayOrg",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:shortpay\\.org)/([a-zA-Z0-9]{2,})",
+      "valid": [
+        "http://shortpay.org/aa"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:FapboxComCrawler",
+  "class": "jd.plugins.decrypter.FapboxComCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:fapbox\\.com)/videos/(\\d+)/([\\w\\-]+)/?",
+      "valid": [
+        "http://fapbox.com/videos/1/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

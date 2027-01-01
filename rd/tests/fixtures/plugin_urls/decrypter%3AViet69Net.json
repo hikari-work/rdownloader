@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:Viet69Net",
+  "class": "jd.plugins.decrypter.Viet69Net",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:viet69\\.be|viet69\\.mu|viet69\\.moi|viet69\\.gg|viet69\\.in|viet69\\.net|viet69\\.co|viet69\\.love|viet69\\.page|viet69\\.vc|viet69\\.tube|viet69\\.zip|viet69\\.ec)/([a-z0-9\\-]+)/?",
+      "valid": [
+        "http://viet69.be/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

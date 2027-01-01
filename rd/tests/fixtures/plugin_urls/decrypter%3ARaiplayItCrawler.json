@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:RaiplayItCrawler",
+  "class": "jd.plugins.decrypter.RaiplayItCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:[a-z0-9\\-\\.]+\\.)?(?:raiplay\\.it|raiplay\\.tv|rai\\.it|rai\\.tv|rainews\\.it|raiplaysound\\.it)/.+",
+      "valid": [
+        "http://raiplay.it/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

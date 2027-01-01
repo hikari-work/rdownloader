@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:FuskatorCom",
+  "class": "jd.plugins.decrypter.FuskatorCom",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?fuskator\\.com/(thumbs|expanded)/[^/]+/[^/]+\\.html",
+      "valid": [
+        "http://fuskator.com/thumbs/a/a.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

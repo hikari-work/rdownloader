@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:ClicksflyCom",
+  "class": "jd.plugins.decrypter.ClicksflyCom",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:clicksfly\\.com|clkfly\\.pw|clk\\.asia|enit\\.in)/(entrar/[A-Za-z0-9\\-]+|[a-zA-Z0-9]{2,}/?)",
+      "valid": [
+        "http://clicksfly.com/entrar/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

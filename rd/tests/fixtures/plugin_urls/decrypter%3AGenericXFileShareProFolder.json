@@ -1,0 +1,1058 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:GenericXFileShareProFolder",
+  "class": "jd.plugins.decrypter.GenericXFileShareProFolder",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?up\\-4\\.net/(users/[a-z0-9_\\-]+(?:/[^\\?\r\n]+)?|folder/\\d+/[^\\?\r\n]+|folder/[a-z0-9_\\-]{6,12}/[^\\?\r\n]*|f/[a-z0-9]{32})",
+      "valid": [
+        "http://up-4.net/users/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 1,
+      "pattern": "https?://(?:www\\.)?up\\-4ever\\.com/(users/[a-z0-9_\\-]+(?:/[^\\?\r\n]+)?|folder/\\d+/[^\\?\r\n]+|folder/[a-z0-9_\\-]{6,12}/[^\\?\r\n]*|f/[a-z0-9]{32})",
+      "valid": [
+        "http://up-4ever.com/users/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 2,
+      "pattern": "https?://(?:www\\.)?up\\-4ever\\.net/(users/[a-z0-9_\\-]+(?:/[^\\?\r\n]+)?|folder/\\d+/[^\\?\r\n]+|folder/[a-z0-9_\\-]{6,12}/[^\\?\r\n]*|f/[a-z0-9]{32})",
+      "valid": [
+        "http://up-4ever.net/users/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 3,
+      "pattern": "https?://(?:www\\.)?subyshare\\.com/(users/[a-z0-9_\\-]+(?:/[^\\?\r\n]+)?|folder/\\d+/[^\\?\r\n]+|folder/[a-z0-9_\\-]{6,12}/[^\\?\r\n]*|f/[a-z0-9]{32})",
+      "valid": [
+        "http://subyshare.com/users/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 4,
+      "pattern": "https?://(?:www\\.)?brupload\\.net/(users/[a-z0-9_\\-]+(?:/[^\\?\r\n]+)?|folder/\\d+/[^\\?\r\n]+|folder/[a-z0-9_\\-]{6,12}/[^\\?\r\n]*|f/[a-z0-9]{32})",
+      "valid": [
+        "http://brupload.net/users/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 5,
+      "pattern": "https?://(?:www\\.)?powvideo\\.net/(users/[a-z0-9_\\-]+(?:/[^\\?\r\n]+)?|folder/\\d+/[^\\?\r\n]+|folder/[a-z0-9_\\-]{6,12}/[^\\?\r\n]*|f/[a-z0-9]{32})",
+      "valid": [
+        "http://powvideo.net/users/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 6,
+      "pattern": "https?://(?:www\\.)?salefiles\\.com/(users/[a-z0-9_\\-]+(?:/[^\\?\r\n]+)?|folder/\\d+/[^\\?\r\n]+|folder/[a-z0-9_\\-]{6,12}/[^\\?\r\n]*|f/[a-z0-9]{32})",
+      "valid": [
+        "http://salefiles.com/users/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 7,
+      "pattern": "https?://(?:www\\.)?free\\-uploading\\.com/(users/[a-z0-9_\\-]+(?:/[^\\?\r\n]+)?|folder/\\d+/[^\\?\r\n]+|folder/[a-z0-9_\\-]{6,12}/[^\\?\r\n]*|f/[a-z0-9]{32})",
+      "valid": [
+        "http://free-uploading.com/users/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 8,
+      "pattern": "https?://(?:www\\.)?rapidfileshare\\.net/(users/[a-z0-9_\\-]+(?:/[^\\?\r\n]+)?|folder/\\d+/[^\\?\r\n]+|folder/[a-z0-9_\\-]{6,12}/[^\\?\r\n]*|f/[a-z0-9]{32})",
+      "valid": [
+        "http://rapidfileshare.net/users/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 9,
+      "pattern": "https?://(?:www\\.)?fireget\\.com/(users/[a-z0-9_\\-]+(?:/[^\\?\r\n]+)?|folder/\\d+/[^\\?\r\n]+|folder/[a-z0-9_\\-]{6,12}/[^\\?\r\n]*|f/[a-z0-9]{32})",
+      "valid": [
+        "http://fireget.com/users/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 10,
+      "pattern": "https?://(?:www\\.)?mixshared\\.com/(users/[a-z0-9_\\-]+(?:/[^\\?\r\n]+)?|folder/\\d+/[^\\?\r\n]+|folder/[a-z0-9_\\-]{6,12}/[^\\?\r\n]*|f/[a-z0-9]{32})",
+      "valid": [
+        "http://mixshared.com/users/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 11,
+      "pattern": "https?://(?:www\\.)?novafile\\.com/(users/[a-z0-9_\\-]+(?:/[^\\?\r\n]+)?|folder/\\d+/[^\\?\r\n]+|folder/[a-z0-9_\\-]{6,12}/[^\\?\r\n]*|f/[a-z0-9]{32})",
+      "valid": [
+        "http://novafile.com/users/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 12,
+      "pattern": "https?://(?:www\\.)?novafile\\.org/(users/[a-z0-9_\\-]+(?:/[^\\?\r\n]+)?|folder/\\d+/[^\\?\r\n]+|folder/[a-z0-9_\\-]{6,12}/[^\\?\r\n]*|f/[a-z0-9]{32})",
+      "valid": [
+        "http://novafile.org/users/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 13,
+      "pattern": "https?://(?:www\\.)?qtyfiles\\.com/(users/[a-z0-9_\\-]+(?:/[^\\?\r\n]+)?|folder/\\d+/[^\\?\r\n]+|folder/[a-z0-9_\\-]{6,12}/[^\\?\r\n]*|f/[a-z0-9]{32})",
+      "valid": [
+        "http://qtyfiles.com/users/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 14,
+      "pattern": "https?://(?:www\\.)?free\\-uploading\\.com/(users/[a-z0-9_\\-]+(?:/[^\\?\r\n]+)?|folder/\\d+/[^\\?\r\n]+|folder/[a-z0-9_\\-]{6,12}/[^\\?\r\n]*|f/[a-z0-9]{32})",
+      "valid": [
+        "http://free-uploading.com/users/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 15,
+      "pattern": "https?://(?:www\\.)?free\\-uploading\\.com/(users/[a-z0-9_\\-]+(?:/[^\\?\r\n]+)?|folder/\\d+/[^\\?\r\n]+|folder/[a-z0-9_\\-]{6,12}/[^\\?\r\n]*|f/[a-z0-9]{32})",
+      "valid": [
+        "http://free-uploading.com/users/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 16,
+      "pattern": "https?://(?:www\\.)?downloadani\\.me/(users/[a-z0-9_\\-]+(?:/[^\\?\r\n]+)?|folder/\\d+/[^\\?\r\n]+|folder/[a-z0-9_\\-]{6,12}/[^\\?\r\n]*|f/[a-z0-9]{32})",
+      "valid": [
+        "http://downloadani.me/users/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 17,
+      "pattern": "https?://(?:www\\.)?clicknupload\\.org/(users/[a-z0-9_\\-]+(?:/[^\\?\r\n]+)?|folder/\\d+/[^\\?\r\n]+|folder/[a-z0-9_\\-]{6,12}/[^\\?\r\n]*|f/[a-z0-9]{32})",
+      "valid": [
+        "http://clicknupload.org/users/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 18,
+      "pattern": "https?://(?:www\\.)?isra\\.cloud/(users/[a-z0-9_\\-]+(?:/[^\\?\r\n]+)?|folder/\\d+/[^\\?\r\n]+|folder/[a-z0-9_\\-]{6,12}/[^\\?\r\n]*|f/[a-z0-9]{32})",
+      "valid": [
+        "http://isra.cloud/users/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 19,
+      "pattern": "https?://(?:www\\.)?world\\-files\\.com/(users/[a-z0-9_\\-]+(?:/[^\\?\r\n]+)?|folder/\\d+/[^\\?\r\n]+|folder/[a-z0-9_\\-]{6,12}/[^\\?\r\n]*|f/[a-z0-9]{32})",
+      "valid": [
+        "http://world-files.com/users/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 20,
+      "pattern": "https?://(?:www\\.)?katfile\\.vip/(users/[a-z0-9_\\-]+(?:/[^\\?\r\n]+)?|folder/\\d+/[^\\?\r\n]+|folder/[a-z0-9_\\-]{6,12}/[^\\?\r\n]*|f/[a-z0-9]{32})",
+      "valid": [
+        "http://katfile.vip/users/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 21,
+      "pattern": "https?://(?:www\\.)?katfile\\.online/(users/[a-z0-9_\\-]+(?:/[^\\?\r\n]+)?|folder/\\d+/[^\\?\r\n]+|folder/[a-z0-9_\\-]{6,12}/[^\\?\r\n]*|f/[a-z0-9]{32})",
+      "valid": [
+        "http://katfile.online/users/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 22,
+      "pattern": "https?://(?:www\\.)?katfile\\.cloud/(users/[a-z0-9_\\-]+(?:/[^\\?\r\n]+)?|folder/\\d+/[^\\?\r\n]+|folder/[a-z0-9_\\-]{6,12}/[^\\?\r\n]*|f/[a-z0-9]{32})",
+      "valid": [
+        "http://katfile.cloud/users/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 23,
+      "pattern": "https?://(?:www\\.)?katfile\\.com/(users/[a-z0-9_\\-]+(?:/[^\\?\r\n]+)?|folder/\\d+/[^\\?\r\n]+|folder/[a-z0-9_\\-]{6,12}/[^\\?\r\n]*|f/[a-z0-9]{32})",
+      "valid": [
+        "http://katfile.com/users/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 24,
+      "pattern": "https?://(?:www\\.)?filefox\\.cc/(users/[a-z0-9_\\-]+(?:/[^\\?\r\n]+)?|folder/\\d+/[^\\?\r\n]+|folder/[a-z0-9_\\-]{6,12}/[^\\?\r\n]*|f/[a-z0-9]{32})",
+      "valid": [
+        "http://filefox.cc/users/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 25,
+      "pattern": "https?://(?:www\\.)?cosmobox\\.org/(users/[a-z0-9_\\-]+(?:/[^\\?\r\n]+)?|folder/\\d+/[^\\?\r\n]+|folder/[a-z0-9_\\-]{6,12}/[^\\?\r\n]*|f/[a-z0-9]{32})",
+      "valid": [
+        "http://cosmobox.org/users/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 26,
+      "pattern": "https?://(?:www\\.)?tstorage\\.info/(users/[a-z0-9_\\-]+(?:/[^\\?\r\n]+)?|folder/\\d+/[^\\?\r\n]+|folder/[a-z0-9_\\-]{6,12}/[^\\?\r\n]*|f/[a-z0-9]{32})",
+      "valid": [
+        "http://tstorage.info/users/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 27,
+      "pattern": "https?://(?:www\\.)?fastfile\\.cc/(users/[a-z0-9_\\-]+(?:/[^\\?\r\n]+)?|folder/\\d+/[^\\?\r\n]+|folder/[a-z0-9_\\-]{6,12}/[^\\?\r\n]*|f/[a-z0-9]{32})",
+      "valid": [
+        "http://fastfile.cc/users/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 28,
+      "pattern": "https?://(?:www\\.)?datanodes\\.to/(users/[a-z0-9_\\-]+(?:/[^\\?\r\n]+)?|folder/\\d+/[^\\?\r\n]+|folder/[a-z0-9_\\-]{6,12}/[^\\?\r\n]*|f/[a-z0-9]{32})",
+      "valid": [
+        "http://datanodes.to/users/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 29,
+      "pattern": "https?://(?:www\\.)?filestore\\.me/(users/[a-z0-9_\\-]+(?:/[^\\?\r\n]+)?|folder/\\d+/[^\\?\r\n]+|folder/[a-z0-9_\\-]{6,12}/[^\\?\r\n]*|f/[a-z0-9]{32})",
+      "valid": [
+        "http://filestore.me/users/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 30,
+      "pattern": "https?://(?:www\\.)?ezvn\\.net/(users/[a-z0-9_\\-]+(?:/[^\\?\r\n]+)?|folder/\\d+/[^\\?\r\n]+|folder/[a-z0-9_\\-]{6,12}/[^\\?\r\n]*|f/[a-z0-9]{32})",
+      "valid": [
+        "http://ezvn.net/users/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 31,
+      "pattern": "https?://(?:www\\.)?filoz\\.net/(users/[a-z0-9_\\-]+(?:/[^\\?\r\n]+)?|folder/\\d+/[^\\?\r\n]+|folder/[a-z0-9_\\-]{6,12}/[^\\?\r\n]*|f/[a-z0-9]{32})",
+      "valid": [
+        "http://filoz.net/users/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 32,
+      "pattern": "https?://(?:www\\.)?filextras\\.com/(users/[a-z0-9_\\-]+(?:/[^\\?\r\n]+)?|folder/\\d+/[^\\?\r\n]+|folder/[a-z0-9_\\-]{6,12}/[^\\?\r\n]*|f/[a-z0-9]{32})",
+      "valid": [
+        "http://filextras.com/users/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 33,
+      "pattern": "https?://(?:www\\.)?dropload\\.io/(users/[a-z0-9_\\-]+(?:/[^\\?\r\n]+)?|folder/\\d+/[^\\?\r\n]+|folder/[a-z0-9_\\-]{6,12}/[^\\?\r\n]*|f/[a-z0-9]{32})",
+      "valid": [
+        "http://dropload.io/users/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 34,
+      "pattern": "https?://(?:www\\.)?datanodes\\.to/(users/[a-z0-9_\\-]+(?:/[^\\?\r\n]+)?|folder/\\d+/[^\\?\r\n]+|folder/[a-z0-9_\\-]{6,12}/[^\\?\r\n]*|f/[a-z0-9]{32})",
+      "valid": [
+        "http://datanodes.to/users/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 35,
+      "pattern": "https?://(?:www\\.)?file\\-me\\.top/(users/[a-z0-9_\\-]+(?:/[^\\?\r\n]+)?|folder/\\d+/[^\\?\r\n]+|folder/[a-z0-9_\\-]{6,12}/[^\\?\r\n]*|f/[a-z0-9]{32})",
+      "valid": [
+        "http://file-me.top/users/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 36,
+      "pattern": "https?://(?:www\\.)?rapidx\\.cloud/(users/[a-z0-9_\\-]+(?:/[^\\?\r\n]+)?|folder/\\d+/[^\\?\r\n]+|folder/[a-z0-9_\\-]{6,12}/[^\\?\r\n]*|f/[a-z0-9]{32})",
+      "valid": [
+        "http://rapidx.cloud/users/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 37,
+      "pattern": "https?://(?:www\\.)?filekeeper\\.net/(users/[a-z0-9_\\-]+(?:/[^\\?\r\n]+)?|folder/\\d+/[^\\?\r\n]+|folder/[a-z0-9_\\-]{6,12}/[^\\?\r\n]*|f/[a-z0-9]{32})",
+      "valid": [
+        "http://filekeeper.net/users/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 38,
+      "pattern": "https?://(?:www\\.)?moondl\\.com/(users/[a-z0-9_\\-]+(?:/[^\\?\r\n]+)?|folder/\\d+/[^\\?\r\n]+|folder/[a-z0-9_\\-]{6,12}/[^\\?\r\n]*|f/[a-z0-9]{32})",
+      "valid": [
+        "http://moondl.com/users/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 39,
+      "pattern": "https?://(?:www\\.)?hotlink\\.cc/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://hotlink.cc/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 40,
+      "pattern": "https?://(?:www\\.)?ex\\-load\\.com/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://ex-load.com/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 41,
+      "pattern": "https?://(?:www\\.)?imgbaron\\.com/g/[A-Za-z0-9]+",
+      "valid": [
+        "http://imgbaron.com/g/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 42,
+      "pattern": "https?://filespace\\.com/dir/[a-z0-9]+",
+      "valid": [
+        "http://filespace.com/dir/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 43,
+      "pattern": "https?://spaceforfiles\\.com/dir/[a-z0-9]+",
+      "valid": [
+        "http://spaceforfiles.com/dir/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 44,
+      "pattern": "https?://(?:www\\.)?prefiles\\.com/folder/\\d+[A-Za-z0-9\\-_]+",
+      "valid": [
+        "http://prefiles.com/folder/1a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 45,
+      "pattern": "https?://(?:www\\.)?file\\.al/public/\\d+/.+",
+      "valid": [
+        "http://file.al/public/1/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 46,
+      "pattern": "https?://(?:www\\.)?florenfile\\.com/f/[a-z0-9]+",
+      "valid": [
+        "http://florenfile.com/f/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 47,
+      "pattern": "https?://(?:www\\.)?takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 48,
+      "pattern": "https?://vip\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://vip.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 49,
+      "pattern": "https?://erofullsets\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://erofullsets.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 50,
+      "pattern": "https?://musiclibrary\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://musiclibrary.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 51,
+      "pattern": "https?://mega\\-rip\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://mega-rip.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 52,
+      "pattern": "https?://webcam\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://webcam.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 53,
+      "pattern": "https?://pwc\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://pwc.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 54,
+      "pattern": "https?://scat\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://scat.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 55,
+      "pattern": "https?://rare\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://rare.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 56,
+      "pattern": "https?://files\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://files.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 57,
+      "pattern": "https?://3dmodel\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://3dmodel.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 58,
+      "pattern": "https?://4kuhd\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://4kuhd.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 59,
+      "pattern": "https?://copro\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://copro.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 60,
+      "pattern": "https?://eros\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://eros.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 61,
+      "pattern": "https?://fetish\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://fetish.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 62,
+      "pattern": "https?://goldenrain\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://goldenrain.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 63,
+      "pattern": "https?://hentai\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://hentai.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 64,
+      "pattern": "https?://hmu\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://hmu.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 65,
+      "pattern": "https?://momroleplay\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://momroleplay.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 66,
+      "pattern": "https?://monster\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://monster.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 67,
+      "pattern": "https?://pissing\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://pissing.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 68,
+      "pattern": "https?://spy\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://spy.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 69,
+      "pattern": "https?://test\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://test.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 70,
+      "pattern": "https?://voyeur\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://voyeur.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 71,
+      "pattern": "https?://gaybb\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://gaybb.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 72,
+      "pattern": "https?://hdmusic\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://hdmusic.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 73,
+      "pattern": "https?://wandering\\-voyeur\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://wandering-voyeur.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 74,
+      "pattern": "https?://mh\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://mh.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 75,
+      "pattern": "https?://siteriplinks\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://siteriplinks.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 76,
+      "pattern": "https?://88nsm\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://88nsm.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 77,
+      "pattern": "https?://allvoyeur\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://allvoyeur.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 78,
+      "pattern": "https?://asian\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://asian.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 79,
+      "pattern": "https?://avcens\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://avcens.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 80,
+      "pattern": "https?://babes\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://babes.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 81,
+      "pattern": "https?://bestero\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://bestero.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 82,
+      "pattern": "https?://camvip\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://camvip.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 83,
+      "pattern": "https?://eliteporn\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://eliteporn.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 84,
+      "pattern": "https?://erotelki\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://erotelki.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 85,
+      "pattern": "https?://extremesiterips\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://extremesiterips.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 86,
+      "pattern": "https?://goldhiphop\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://goldhiphop.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 87,
+      "pattern": "https?://kaprettiscat\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://kaprettiscat.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 88,
+      "pattern": "https?://npkps\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://npkps.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 89,
+      "pattern": "https?://payperview\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://payperview.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 90,
+      "pattern": "https?://pornogayphy\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://pornogayphy.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 91,
+      "pattern": "https?://premiumbbwcontent\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://premiumbbwcontent.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 92,
+      "pattern": "https?://seduction4life\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://seduction4life.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 93,
+      "pattern": "https?://shitting\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://shitting.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 94,
+      "pattern": "https?://siterip\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://siterip.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 95,
+      "pattern": "https?://siteripz\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://siteripz.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 96,
+      "pattern": "https?://spanking\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://spanking.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 97,
+      "pattern": "https?://spyerotic\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://spyerotic.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 98,
+      "pattern": "https?://submales\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://submales.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 99,
+      "pattern": "https?://supervoyeur\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://supervoyeur.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 100,
+      "pattern": "https?://voyeurauthor\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://voyeurauthor.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 101,
+      "pattern": "https?://voyeurzona\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://voyeurzona.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 102,
+      "pattern": "https?://watches\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://watches.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 103,
+      "pattern": "https?://scatbb\\.takefile\\.link/folder/[a-f0-9\\-]+",
+      "valid": [
+        "http://scatbb.takefile.link/folder/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 104,
+      "pattern": "https?://(?:www\\.)?nelion\\.me/go/[a-z0-9]+",
+      "valid": [
+        "http://nelion.me/go/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

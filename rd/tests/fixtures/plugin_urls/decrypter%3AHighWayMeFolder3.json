@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:HighWayMeFolder3",
+  "class": "jd.plugins.decrypter.HighWayMeFolder3",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://cloud\\.(?:high\\-way\\.me)/cloud(/.+)?",
+      "valid": [
+        "http://cloud.high-way.me/cloud"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

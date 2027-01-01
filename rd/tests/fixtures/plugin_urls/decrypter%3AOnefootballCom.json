@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:OnefootballCom",
+  "class": "jd.plugins.decrypter.OnefootballCom",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:tv\\.)?(?:onefootball\\.com|onefootball\\.tv)/(([a-z]{2})/)?clips/([A-Za-z0-9]+)",
+      "valid": [
+        "http://onefootball.com/clips/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

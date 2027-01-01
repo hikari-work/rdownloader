@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:KinoxTo",
+  "class": "jd.plugins.decrypter.KinoxTo",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:[w0-9]*\\.)?(?:kinox\\.fast|kinoz\\.bar|kinox\\.af|kinox\\.ai|kinox\\.am|kinox\\.click|kinox\\.cloud|kinox\\.club|kinox\\.digital|kinox\\.direct|kinox\\.express|kinox\\.fan|kinox\\.fun|kinox\\.bar|kinox\\.fyi|kinox\\.gratis|kinox\\.gs|kinox\\.gy|kinox\\.io|kinox\\.li|kinox\\.lol|kinox\\.me|kinox\\.mobi|kinox\\.ms|kinox\\.nu|kinox\\.pe|kinox\\.party|kinox\\.pub|kinox\\.sg|kinox\\.si|kinox\\.space|kinox\\.sx|kinox\\.tel|kinox\\.to|kinox\\.tube|kinox\\.tv|kinox\\.wtf|kinox\\.salon|kinoy\\.af|kinoy\\.ai|kinoy\\.am|kinoy\\.click|kinoy\\.cloud|kinoy\\.club|kinoy\\.digital|kinoy\\.direct|kinoy\\.express|kinoy\\.fan|kinoy\\.fun|kinoy\\.bar|kinoy\\.fyi|kinoy\\.gratis|kinoy\\.gs|kinoy\\.gy|kinoy\\.io|kinoy\\.li|kinoy\\.lol|kinoy\\.me|kinoy\\.mobi|kinoy\\.ms|kinoy\\.nu|kinoy\\.pe|kinoy\\.party|kinoy\\.pub|kinoy\\.sg|kinoy\\.si|kinoy\\.space|kinoy\\.sx|kinoy\\.tel|kinoy\\.to|kinoy\\.tube|kinoy\\.tv|kinoy\\.wtf|kinoy\\.salon|kinoy\\.fast|kinoz\\.af|kinoz\\.ai|kinoz\\.am|kinoz\\.click|kinoz\\.cloud|kinoz\\.club|kinoz\\.digital|kinoz\\.direct|kinoz\\.express|kinoz\\.fan|kinoz\\.fun|kinoz\\.fyi|kinoz\\.gratis|kinoz\\.gs|kinoz\\.gy|kinoz\\.io|kinoz\\.li|kinoz\\.lol|kinoz\\.me|kinoz\\.mobi|kinoz\\.ms|kinoz\\.nu|kinoz\\.pe|kinoz\\.party|kinoz\\.pub|kinoz\\.sg|kinoz\\.si|kinoz\\.space|kinoz\\.sx|kinoz\\.tel|kinoz\\.to|kinoz\\.tube|kinoz\\.tv|kinoz\\.wtf|kinoz\\.salon|kinoz\\.fast)(/Stream/[A-Za-z0-9-_]+\\.html|/(\\d+)-([\\w-]+)\\.html)",
+      "valid": [
+        "http://kinox.fast/Stream/a.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

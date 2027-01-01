@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:VidsrcCrawler",
+  "class": "jd.plugins.decrypter.VidsrcCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:vidsrc\\.sh|vidsrc\\.net|vidsrcme\\.ru|vidsrcme\\.su|vsrc\\.su|vidsrc\\-embed\\.ru|vidsrc\\-embed\\.su|vsdash\\.net)(/embed/movie/((tt)?\\d+).*|/embed/movie\\?(imdb|tmdb)=.+|/embed/tv/((tt)?\\d+)(/(\\d+)-(\\d+))?.*|/embed/tv\\?(imdb|tmdb)=.+)",
+      "valid": [
+        "http://vidsrc.sh/embed/movie/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

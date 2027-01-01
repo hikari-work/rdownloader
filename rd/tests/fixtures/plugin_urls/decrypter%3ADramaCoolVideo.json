@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:DramaCoolVideo",
+  "class": "jd.plugins.decrypter.DramaCoolVideo",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\d*\\.)?(?:asianctv\\.site|asianc\\.sh|dramacool\\.pa|dramacool\\.cr|dramacool\\.ch|dramacool\\.bz|dramacool\\.video|dramacool\\.movie|dramacool\\.so|dramacool\\.link|dramacool\\.vc|dramacool\\.fo|asianctv\\.com|asianctv\\.net)/([\\w\\-]+)(\\.html)?",
+      "valid": [
+        "http://asianctv.site/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 1,
+      "pattern": "https?://(?:www\\d*\\.)?(?:dramacool9\\.com\\.ro)/([\\w\\-]+)(\\.html)?",
+      "valid": [
+        "http://dramacool9.com.ro/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 2,
+      "pattern": "https?://(?:www\\d*\\.)?(?:kisskh\\.com\\.ro)/([\\w\\-]+)(\\.html)?",
+      "valid": [
+        "http://kisskh.com.ro/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

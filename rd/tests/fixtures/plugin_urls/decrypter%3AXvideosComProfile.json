@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:XvideosComProfile",
+  "class": "jd.plugins.decrypter.XvideosComProfile",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:\\w+\\.)?(?:xvideos\\.com|xvideos\\.es|xvideos2\\.com|xvideos2\\.es|xvideos3\\.com|xvideos3\\.es|xvideos4\\.com|xvideos5\\.com|xvideos\\.red|haysex\\.biz|xvv1deos\\.com)/(pornstar-channels/[A-Za-z0-9\\-_]+#_tabRed|(?:profiles|(?:pornstar-|amateur-|model-)?(?:channels|models|pornstars))/[A-Za-z0-9\\-_]+.*|[A-Za-z0-9\\-_]+$|favorite/\\d+/[a-z0-9\\_]+|account/favorites/\\d+)",
+      "valid": [
+        "http://xvideos.com/pornstar-channels/a#_tabRed"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

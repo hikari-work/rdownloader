@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:UnknownPornScript8Crawler",
+  "class": "jd.plugins.decrypter.UnknownPornScript8Crawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:pornziz\\.com)/video/([a-z0-9\\-]+)\\-\\d+\\.html",
+      "valid": [
+        "http://pornziz.com/video/a-1.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 1,
+      "pattern": "https?://(?:www\\.)?(?:xnhub\\.com)/video/([a-z0-9\\-]+)\\-\\d+\\.html",
+      "valid": [
+        "http://xnhub.com/video/a-1.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

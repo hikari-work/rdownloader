@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:MyMailRu",
+  "class": "jd.plugins.decrypter.MyMailRu",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?my\\.mail\\.ru(?:decrypted)?/[^<>/\"]+/[^<>/\"]+/photo(?:\\?album_id=[a-z0-9\\-_]+)?",
+      "valid": [
+        "http://my.mail.ru/a/a/photo"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

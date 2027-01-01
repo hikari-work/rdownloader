@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:PinterestComDecrypter",
+  "class": "jd.plugins.decrypter.PinterestComDecrypter",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:(?:www|[a-z]{2})\\.)?(?:pinterest\\.com|pinterest\\.at|pinterest\\.de|pinterest\\.fr|pinterest\\.it|pinterest\\.es|pinterest\\.co\\.uk|pinterest\\.se)/.+",
+      "valid": [
+        "http://pinterest.com/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

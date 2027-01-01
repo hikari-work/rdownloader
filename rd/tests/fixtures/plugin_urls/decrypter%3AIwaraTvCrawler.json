@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:IwaraTvCrawler",
+  "class": "jd.plugins.decrypter.IwaraTvCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:[A-Za-z0-9]+\\.)?(?:iwara\\.tv|trollvids\\.com|iwara\\.ai)/(?:(?:users|profile)/[^/\\?]+(/videos)?|videos?/[A-Za-z0-9]+|playlist/[a-f0-9\\-]+)",
+      "valid": [
+        "http://iwara.tv/users/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

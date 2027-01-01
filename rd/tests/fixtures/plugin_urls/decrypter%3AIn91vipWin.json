@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:In91vipWin",
+  "class": "jd.plugins.decrypter.In91vipWin",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:in91vip\\.win)/(?:go/)?([A-Za-z0-9]+)",
+      "valid": [
+        "http://in91vip.win/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 1,
+      "pattern": "https?://(?:www\\.)?(?:lnk2\\.cc)/(?:go/)?([A-Za-z0-9]+)",
+      "valid": [
+        "http://lnk2.cc/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

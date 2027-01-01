@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:CamvaultXyzCrawler",
+  "class": "jd.plugins.decrypter.CamvaultXyzCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:camvault\\.xyz|camvault\\.to)/download/[A-Za-z0-9\\-_]+\\-\\d+\\.html",
+      "valid": [
+        "http://camvault.xyz/download/a-1.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

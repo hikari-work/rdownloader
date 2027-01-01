@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:Fsiblog2ComCrawler",
+  "class": "jd.plugins.decrypter.Fsiblog2ComCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:fsiblogx\\.com|fsiblog\\.club|fsiblog2\\.com|fsiblog3\\.club)/([a-z0-9\\-]+)/([a-z0-9\\-]+)/?",
+      "valid": [
+        "http://fsiblogx.com/a/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

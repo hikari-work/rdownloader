@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:UnknownPornScript1Crawler",
+  "class": "jd.plugins.decrypter.UnknownPornScript1Crawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:pornsteep\\.com)/video/([a-z0-9-]+)\\-(\\d+)\\.html",
+      "valid": [
+        "http://pornsteep.com/video/a-1.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 1,
+      "pattern": "https?://(?:www\\.)?(?:vidxporn\\.com)/video/([a-z0-9-]+)\\-(\\d+)\\.html",
+      "valid": [
+        "http://vidxporn.com/video/a-1.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:BatoToCrawlerV2",
+  "class": "jd.plugins.decrypter.BatoToCrawlerV2",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:bato\\.to|battwo\\.com|batotoo\\.com|dto\\.to|hto\\.to|mangatoto\\.to|mto\\.to|wto\\.to|comiko\\.net|batocomic\\.com|batocomic\\.net|batocomic\\.org|comiko\\.org|mangatoto\\.com|mangatoto\\.net|mangatoto\\.org|readtoto\\.com|readtoto\\.net|readtoto\\.org|xbato\\.com|xbato\\.net|xbato\\.org|zbato\\.com|zbato\\.net|zbato\\.org|ato\\.to|bato\\.ac|bato\\.bz|bato\\.cc|bato\\.cx|bato\\.day|bato\\.id|bato\\.pw|bato\\.red|bato\\.run|bato\\.sh|bato\\.vc|batoto\\.in|batoto\\.tv|batotwo\\.com|batpub\\.com|batread\\.com|jto\\.to|kuku\\.to|lto\\.to|nto\\.to|okok\\.to|ruru\\.to|vba\\.to|vto\\.to|wba\\.to|xba\\.to|xdxd\\.to|xto\\.to|yba\\.to|yto\\.to|zba\\.to)/(series|chapter)/(\\d+)(/[^/\\s]+)?",
+      "valid": [
+        "http://bato.to/series/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

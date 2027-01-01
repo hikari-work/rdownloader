@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:SoundCloudComDecrypterShorturls",
+  "class": "jd.plugins.decrypter.SoundCloudComDecrypterShorturls",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:snd\\.sc)/[A-Za-z0-9]+",
+      "valid": [
+        "http://snd.sc/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:PanBaiduComCrawler",
+  "class": "jd.plugins.decrypter.PanBaiduComCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:pan\\.baidu\\.com|yun\\.baidu\\.com)(/s/([A-Za-z0-9-_]+).*|/e/([A-Za-z0-9-_]+).*|/share/.+|/wap/([A-Za-z0-9-_]+).*)",
+      "valid": [
+        "http://pan.baidu.com/s/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

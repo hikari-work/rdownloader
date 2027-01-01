@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:ARDMediathekCrawler",
+  "class": "jd.plugins.decrypter.ARDMediathekCrawler",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:\\w+\\.)?ardmediathek\\.de/.+",
+      "valid": [
+        "http://ardmediathek.de/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 1,
+      "pattern": "https?://(?:\\w+\\.)?daserste\\.de/.*?\\.html",
+      "valid": [
+        "http://daserste.de/.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 2,
+      "pattern": "https?://(?:www\\.)?sandmann\\.de/.+",
+      "valid": [
+        "http://sandmann.de/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 3,
+      "pattern": "https?://(?:\\w+\\.)?sportschau\\.de/.*?\\.html",
+      "valid": [
+        "http://sportschau.de/.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 4,
+      "pattern": "https?://(?:\\w+\\.)?wdrmaus\\.de/.+",
+      "valid": [
+        "http://wdrmaus.de/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 5,
+      "pattern": "https?://(?:\\w+\\.)?eurovision\\.de/[^<>\"]+\\.html",
+      "valid": [
+        "http://eurovision.de/a.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 6,
+      "pattern": "https?://(?:\\w+\\.)?sputnik\\.de/[^<>\"]+\\.html",
+      "valid": [
+        "http://sputnik.de/a.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 7,
+      "pattern": "https?://(?:www\\.)?mdr\\.de/[^<>\"]+\\.html",
+      "valid": [
+        "http://mdr.de/a.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 8,
+      "pattern": "https?://(?:\\w+\\.)?ndr\\.de/[^<>\"]+\\.html",
+      "valid": [
+        "http://ndr.de/a.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 9,
+      "pattern": "https?://(?:\\w+\\.)?tagesschau\\.de/[^<>\"]+\\.html",
+      "valid": [
+        "http://tagesschau.de/a.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

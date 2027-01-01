@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:WiadomosciPlessPl",
+  "class": "jd.plugins.decrypter.WiadomosciPlessPl",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(\\w+\\.)?pless\\.pl/galeria/\\d+/\\d+",
+      "valid": [
+        "http://pless.pl/galeria/1/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

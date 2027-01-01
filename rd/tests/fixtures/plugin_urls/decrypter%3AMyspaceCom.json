@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:MyspaceCom",
+  "class": "jd.plugins.decrypter.MyspaceCom",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?myspace\\.com/([^/]+)/photos",
+      "valid": [
+        "http://myspace.com/a/photos"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:AtvAt",
+  "class": "jd.plugins.decrypter.AtvAt",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?atv\\.at/([a-z0-9\\-_]+/[a-z0-9\\-_]+/(?:d|v)\\d+/|tv/[a-z0-9\\-]+/[a-z0-9\\-]+/[a-z0-9\\-]+/[a-z0-9\\-]+)",
+      "valid": [
+        "http://atv.at/a/a/d1/"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

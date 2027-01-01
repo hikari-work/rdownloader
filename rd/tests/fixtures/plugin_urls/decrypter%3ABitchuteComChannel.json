@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:BitchuteComChannel",
+  "class": "jd.plugins.decrypter.BitchuteComChannel",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.|old\\.)?bitchute\\.com/channel/([A-Za-z0-9]+)",
+      "valid": [
+        "http://bitchute.com/channel/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

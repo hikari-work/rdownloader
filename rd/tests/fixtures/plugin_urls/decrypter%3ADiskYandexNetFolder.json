@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:DiskYandexNetFolder",
+  "class": "jd.plugins.decrypter.DiskYandexNetFolder",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:[a-z0-9]+\\.)?(?:disk\\.yandex\\.net|yandex\\.net|yandex\\.com|yandex\\.com\\.tr|yandex\\.ru|yandex\\.ua|yadi\\.sk|yadisk\\.cc|yandex\\.kz)/((?:disk/)?public/?(\\?hash=.+|#.+)|(?:d|i)/[A-Za-z0-9\\-_]+(/[^/]+){0,}|mail/\\?hash=.+|\\?url=ya\\-disk\\-public%3A%2F%2F.+)",
+      "valid": [
+        "http://disk.yandex.net/public?hash=a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

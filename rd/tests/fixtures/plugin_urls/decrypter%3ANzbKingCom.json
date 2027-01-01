@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:NzbKingCom",
+  "class": "jd.plugins.decrypter.NzbKingCom",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?nzbking\\.com/details(?::|%3a)[a-f0-9]{24}",
+      "valid": [
+        "http://nzbking.com/details:aaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:RedgifsComCrawler",
+  "class": "jd.plugins.decrypter.RedgifsComCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.|v3\\.)?(?:redgifs\\.com)(/users/([\\w\\-\\.]+)|/(?:(?:watch|ifr)/)?([A-Za-z0-9]+)$|/niches/([\\w\\-]+)(\\?.+)?)",
+      "valid": [
+        "http://redgifs.com/users/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

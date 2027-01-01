@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:TbCmV2",
+  "class": "jd.plugins.decrypter.TbCmV2",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:(?:www|m)\\.)?(?:youtube\\.com|music\\.youtube\\.com|youtube\\-nocookie\\.com|yt\\.not\\.allowed|youtube\\.googleapis\\.com)/(embed(\\?v=|/)([A-Za-z0-9\\-_]{11}).*|live/([A-Za-z0-9\\-_]{11})|watch.*|shorts/([A-Za-z0-9\\-_]{11}).*|(?:view_play_list|playlist)\\?.+|watch_videos\\?.+|video_ids=.+|channel/.+|c/.+|user/.+|@.+)",
+      "valid": [
+        "http://youtube.com/embed?v=aaaaaaaaaaa"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

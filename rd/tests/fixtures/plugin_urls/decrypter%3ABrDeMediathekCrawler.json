@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:BrDeMediathekCrawler",
+  "class": "jd.plugins.decrypter.BrDeMediathekCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:br\\.de)/mediathek/podcast/([\\w\\-]+)/([\\w\\-]+/\\d+|\\d+)",
+      "valid": [
+        "http://br.de/mediathek/podcast/a/a/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

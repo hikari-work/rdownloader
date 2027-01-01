@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:ZDFMediathekShorturlsKurzZdf",
+  "class": "jd.plugins.decrypter.ZDFMediathekShorturlsKurzZdf",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:kurz\\.zdf\\.de)/\\w+",
+      "valid": [
+        "http://kurz.zdf.de/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:LibGenCrawler",
+  "class": "jd.plugins.decrypter.LibGenCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:\\w+\\.)?(?:libgen\\.li|libgen\\.ee|libgen\\.gs|libgen\\.lc|libgen\\.rocks|libgen\\.org|libgen\\.vg|libgen\\.io|gen\\.lib\\.rus\\.ec|booksdl\\.org|libgen\\.pm|libgen\\.rs|libgen\\.is|libgen\\.st|libgen\\.fun|libgen\\.la|libgen\\.bz|libgen\\.gl|llhlf\\.com)/.+",
+      "valid": [
+        "http://libgen.li/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

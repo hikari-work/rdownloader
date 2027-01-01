@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:ShrinkeMe",
+  "class": "jd.plugins.decrypter.ShrinkeMe",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:(?:www|en)\\.)?(?:shrinkme\\.click|shrinke\\.me|shrinkme\\.io|shrinkme\\.info|shrinkme\\.site|shrinkme\\.us|shrinkme\\.dev|shrinke\\.us)/([A-Za-z0-9]+)",
+      "valid": [
+        "http://shrinkme.click/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

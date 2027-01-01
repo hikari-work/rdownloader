@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:VipergirlsTo",
+  "class": "jd.plugins.decrypter.VipergirlsTo",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:vipergirls\\.to|viper\\.to)/secure/([A-F0-9]+)",
+      "valid": [
+        "http://vipergirls.to/secure/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:StileProjectComDecrypter",
+  "class": "jd.plugins.decrypter.StileProjectComDecrypter",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:pornrabbit\\.com)/(video/[a-z0-9\\-_]+-\\d+\\.html|videos/\\d+/[a-z0-9\\-_]+/?)",
+      "valid": [
+        "http://pornrabbit.com/video/a-1.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 1,
+      "pattern": "https?://(?:www\\.)?(?:stileproject\\.com)/(video/[a-z0-9\\-_]+-\\d+\\.html|videos/\\d+/[a-z0-9\\-_]+/?)",
+      "valid": [
+        "http://stileproject.com/video/a-1.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

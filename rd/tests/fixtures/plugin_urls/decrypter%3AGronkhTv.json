@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:GronkhTv",
+  "class": "jd.plugins.decrypter.GronkhTv",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(www\\.)?gronkh\\.tv/(watch/stream|streams)/\\d+",
+      "valid": [
+        "http://gronkh.tv/watch/stream/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

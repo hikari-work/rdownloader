@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:BangComCrawler",
+  "class": "jd.plugins.decrypter.BangComCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:bang\\.com|videosz\\.com)/(?:dvd|video)/([\\w\\-]+)/([a-z0-9\\-]+)",
+      "valid": [
+        "http://bang.com/dvd/a/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 1,
+      "pattern": "https?://(?:www\\.)?(?:eroticavipclub\\.com)/(?:dvd|video)/([\\w\\-]+)/([a-z0-9\\-]+)",
+      "valid": [
+        "http://eroticavipclub.com/dvd/a/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

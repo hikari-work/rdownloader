@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:MyPikpakComCrawler",
+  "class": "jd.plugins.decrypter.MyPikpakComCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:mypikpak\\.com|mypikpak\\.net|pickpackapp\\.com)/s/([A-Za-z0-9_\\-]+)(?:/[^\\s\\?#]*)?",
+      "valid": [
+        "http://mypikpak.com/s/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

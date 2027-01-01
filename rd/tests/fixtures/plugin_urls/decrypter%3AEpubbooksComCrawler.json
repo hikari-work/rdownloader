@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:EpubbooksComCrawler",
+  "class": "jd.plugins.decrypter.EpubbooksComCrawler",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?epubbooks\\.com/book/\\d+\\-[a-z0-9\\-]+",
+      "valid": [
+        "http://epubbooks.com/book/1-a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:TransferItCrawler",
+  "class": "jd.plugins.decrypter.TransferItCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:transfer\\.it)/t/([A-Za-z0-9_-]{12,})",
+      "valid": [
+        "http://transfer.it/t/aaaaaaaaaaaa"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

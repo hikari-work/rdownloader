@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:SltroomsCcCrawler",
+  "class": "jd.plugins.decrypter.SltroomsCcCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:sltrooms\\.cc)/r/([A-Za-z0-9]+)",
+      "valid": [
+        "http://sltrooms.cc/r/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

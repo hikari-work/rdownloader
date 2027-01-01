@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:PastedCo",
+  "class": "jd.plugins.decrypter.PastedCo",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:controlc\\.com|tinypaste\\.com|tny\\.cz|pasted\\.co|binbox\\.io)/([a-z0-9]+)",
+      "valid": [
+        "http://controlc.com/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

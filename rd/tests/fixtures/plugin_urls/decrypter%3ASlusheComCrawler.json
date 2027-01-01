@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:SlusheComCrawler",
+  "class": "jd.plugins.decrypter.SlusheComCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:slushe\\.com)/galleries/([a-z0-9\\-]+)-(\\d+)\\.html",
+      "valid": [
+        "http://slushe.com/galleries/a-1.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

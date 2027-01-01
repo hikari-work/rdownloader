@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:ShortAm",
+  "class": "jd.plugins.decrypter.ShortAm",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?s(ho)?rt\\.am/[A-Za-z0-9]+",
+      "valid": [
+        "http://srt.am/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

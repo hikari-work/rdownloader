@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:NhentaiNetCrawler",
+  "class": "jd.plugins.decrypter.NhentaiNetCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:nhentai\\.to|nhentai\\.net)/g/(\\d+)/?$",
+      "valid": [
+        "http://nhentai.to/g/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 1,
+      "pattern": "https?://(?:www\\.)?(?:nhentai\\.xxx)/g/(\\d+)/?$",
+      "valid": [
+        "http://nhentai.xxx/g/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

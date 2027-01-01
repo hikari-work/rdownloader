@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:Ftp",
+  "class": "jd.plugins.decrypter.Ftp",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "ftp://.*?\\.[\\p{L}\\p{Nd}a-zA-Z0-9]{1,}(:\\d+)?/([^\\?&\"\r\n ]+|$)",
+      "valid": [],
+      "invalid": [],
+      "note": "no valid URL sample could be generated from pattern"
+    }
+  ]
+}

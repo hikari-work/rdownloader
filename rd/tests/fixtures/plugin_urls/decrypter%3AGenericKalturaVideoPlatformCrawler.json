@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:GenericKalturaVideoPlatformCrawler",
+  "class": "jd.plugins.decrypter.GenericKalturaVideoPlatformCrawler",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://[^/]+/html5/html5lib/v\\d+\\.\\d{1,2}/mwEmbedFrame\\.php/p/\\d+/uiconf_id/\\d+/entry_id/[a-z0-9_]+.+",
+      "valid": [
+        "http://a/html5/html5lib/v1.1/mwEmbedFrame.php/p/1/uiconf_id/1/entry_id/aa"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

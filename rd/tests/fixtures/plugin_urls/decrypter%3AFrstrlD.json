@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:FrstrlD",
+  "class": "jd.plugins.decrypter.FrstrlD",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://[\\w\\.]*?firsturl\\.de/[0-9a-zA-Z]{7}",
+      "valid": [
+        "http://firsturl.de/aaaaaaa"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

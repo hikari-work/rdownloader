@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:Hamburg1De",
+  "class": "jd.plugins.decrypter.Hamburg1De",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?hamburg1\\.de/[^<>\"]+/\\d+/[^<>\"]+\\.html",
+      "valid": [
+        "http://hamburg1.de/a/1/a.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

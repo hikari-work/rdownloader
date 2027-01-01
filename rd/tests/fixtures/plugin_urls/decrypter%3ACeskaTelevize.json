@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:CeskaTelevize",
+  "class": "jd.plugins.decrypter.CeskaTelevize",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?ceskatelevize\\.cz/(?:porady|ivysilani)/.+",
+      "valid": [
+        "http://ceskatelevize.cz/porady/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:MtLnk",
+  "class": "jd.plugins.decrypter.MtLnk",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "http://[\\d\\w\\.:\\-@]*/.*?\\.(metalink|meta4)",
+      "valid": [
+        "http:///.metalink"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

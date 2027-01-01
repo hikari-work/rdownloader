@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:Loan2hostCom",
+  "class": "jd.plugins.decrypter.Loan2hostCom",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:tei\\.ai|loan2host\\.com|tii\\.ai|tii\\.la|tpi\\.li|wishes2\\.com|ckk\\.ai)/[A-Za-z0-9]+/?",
+      "valid": [
+        "http://tei.ai/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:JpgChurchCrawler",
+  "class": "jd.plugins.decrypter.JpgChurchCrawler",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:goonbox\\.cr|jpg6\\.su|jpg7\\.cr|jpg5\\.su|jpg4\\.su|jpg3\\.su|jpg2\\.su|jpg1\\.su|jpeg\\.pet|jpg\\.pet|jpg\\.fishing|jpg\\.fish|jpg\\.church)/(?:album|a)/([\\w\\-\\.]+)",
+      "valid": [
+        "http://goonbox.cr/album/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    },
+    {
+      "index": 1,
+      "pattern": "https?://(?:www\\.)?(?:putmega\\.com)/(?:album|a)/([\\w\\-\\.]+)",
+      "valid": [
+        "http://putmega.com/album/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:StaShDecrypter",
+  "class": "jd.plugins.decrypter.StaShDecrypter",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?sta\\.sh/(zip/)?[a-z0-9]+",
+      "valid": [
+        "http://sta.sh/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

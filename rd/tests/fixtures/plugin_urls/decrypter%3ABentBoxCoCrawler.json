@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:BentBoxCoCrawler",
+  "class": "jd.plugins.decrypter.BentBoxCoCrawler",
+  "url_source": "annotation",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?bentbox\\.co/box(_view)?\\?[a-zA-Z0-9]+",
+      "valid": [
+        "http://bentbox.co/box?a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

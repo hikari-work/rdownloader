@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:DownmagazNet",
+  "class": "jd.plugins.decrypter.DownmagazNet",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:[a-z0-9]+\\.)?(?:downmagaz\\.net)/(([a-z0-9\\-_]+)/(\\d+)-([a-z0-9-_]+)\\.html|out\\.php\\?f=[a-z0-9]+&down=(\\d+))",
+      "valid": [
+        "http://downmagaz.net/a/1-a.html"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:KrakenfilesComFolder",
+  "class": "jd.plugins.decrypter.KrakenfilesComFolder",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:krakenfiles\\.com)/profiles/(\\w+).*",
+      "valid": [
+        "http://krakenfiles.com/profiles/a"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

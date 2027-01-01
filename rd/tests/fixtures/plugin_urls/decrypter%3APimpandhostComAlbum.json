@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:PimpandhostComAlbum",
+  "class": "jd.plugins.decrypter.PimpandhostComAlbum",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:pimpandhost\\.com)/album/(\\d+)",
+      "valid": [
+        "http://pimpandhost.com/album/1"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}

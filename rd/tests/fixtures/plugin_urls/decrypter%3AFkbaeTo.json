@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "plugin_id": "decrypter:FkbaeTo",
+  "class": "jd.plugins.decrypter.FkbaeTo",
+  "url_source": "generated",
+  "patterns": [
+    {
+      "index": 0,
+      "pattern": "https?://(?:www\\.)?(?:fkbae\\.to)/((\\d+)/|(?:snstr|snstrhls)\\.php\\?fileid=([a-zA-Z0-9]+))",
+      "valid": [
+        "http://fkbae.to/1/"
+      ],
+      "invalid": [
+        "http://invalid.invalid/__fixture_invalid__"
+      ]
+    }
+  ]
+}
