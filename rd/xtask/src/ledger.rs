@@ -89,11 +89,51 @@ pub enum LedgerError {
 const NATIVE_DECRYPTERS: &[(&str, &str)] = &[
     (
         "jd.plugins.decrypter.GenericRedirectors",
-        "native built-in registered as decrypter:GenericRedirectors; partial URL coverage: 4 redirect host patterns plus meta-refresh/JS parser vs 90 legacy names",
+        "native built-in decrypter:GenericRedirectors; full legacy 90-pattern table merged within manifest limits plus iframe/meta/JS/bit.ly redirect handling",
+    ),
+    (
+        "jd.plugins.decrypter.GenericBase64Decrypter",
+        "native built-in decrypter:GenericBase64Decrypter; 8 legacy patterns and nested base64 decoding",
+    ),
+    (
+        "jd.plugins.decrypter.GenericAutoContainer",
+        "native built-in decrypter:GenericAutoContainer; extension matching/config gate implemented; crawler remote-container import hook remains a reported gap",
+    ),
+    (
+        "jd.plugins.decrypter.GenericHTTPDirectoryIndexCrawler",
+        "native built-in decrypter:GenericHTTPDirectoryIndexCrawler; implements legacy generic directory index crawler and abstractGenericHTTPDirectoryIndexCrawler behavior",
+    ),
+    (
+        "jd.plugins.decrypter.GenericNZBDecrypter",
+        "native built-in decrypter:GenericNZBDecrypter; NZB URL handling, subject extraction and password filename rule",
+    ),
+    (
+        "jd.plugins.decrypter.GenericM3u8Decrypter",
+        "native built-in decrypter:GenericM3u8Decrypter; m3u8:// referer decoding and HLS playlist parsing into child links",
     ),
     (
         "jd.plugins.decrypter.GenericXFileShareProFolder",
-        "native built-in registered as decrypter:GenericXFileShareProFolder; partial URL coverage: 3 configured XFS hosts vs 39 legacy domains",
+        "native built-in decrypter:GenericXFileShareProFolder; full legacy domains/specialDomains/Takefile virtual/nelion tables with classic and XFS5 folder crawling",
+    ),
+    (
+        "jd.plugins.decrypter.GenericYetiShareFolder",
+        "native built-in decrypter:GenericYetiShareFolder; all 22 legacy domain groups, old/new/shared folder flows",
+    ),
+    (
+        "jd.plugins.decrypter.KeepLinksMe",
+        "native built-in decrypter:KeepLinksMe on the shared abstractSafeLinking engine; concrete legacy hosts covered",
+    ),
+    (
+        "jd.plugins.decrypter.PornEmbedParser",
+        "native shared family engine (abstract base; legacy emits zero instances); registered in rd-plugins for family overlays",
+    ),
+    (
+        "jd.plugins.decrypter.MightyScriptAdLinkFly",
+        "native shared family engine (abstract base; legacy emits zero instances; captcha gates return typed reasons, no solver); registered in rd-plugins for overlays",
+    ),
+    (
+        "jd.plugins.decrypter.AbstractPastebinCrawler",
+        "native shared family engine (abstract base; legacy emits zero instances); registered in rd-plugins for overlays",
     ),
 ];
 
@@ -108,6 +148,7 @@ const TIER0: &[&str] = &[
     "GenericYetiShareFolder",
     "PornEmbedParser",
     "GenericM3u8Decrypter",
+    "KeepLinksMe",
 ];
 
 /// Tier 1 family bases and their direct subclasses.
@@ -217,7 +258,11 @@ fn classify(record: &PluginRecord, fixture_notes: &BTreeMap<String, String>) -> 
         .iter()
         .find(|(class, _)| *class == record.class)
     {
-        tier = 0;
+        tier = if TIER0.contains(&simple.as_str()) {
+            0
+        } else {
+            1
+        };
         state = "native".to_string();
         reason = (*native_reason).to_string();
         planned_slice = None;

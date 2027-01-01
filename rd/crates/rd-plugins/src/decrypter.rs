@@ -1,24 +1,19 @@
 //! Built-in generic decrypter plugins (docs/rust-gpui/08-plugin-system.md §7,
 //! `09-plugin-migration.md` tier 0): redirectors, base64, auto container, HTTP directory
-//! index, NZB and M3U8, plus the existing XFS folder placeholder.
+//! index, NZB and M3U8.
 
 // These modules are wired into `lib.rs` by the integration owner; keep them compiled and
 // tested here without forcing an edit to `lib.rs`.
-#[allow(dead_code)]
 #[path = "generic_auto_container.rs"]
 mod generic_auto_container;
-#[allow(dead_code)]
 #[path = "generic_base64.rs"]
 mod generic_base64;
 #[path = "generic_common.rs"]
 mod generic_common;
-#[allow(dead_code)]
 #[path = "generic_directory_index.rs"]
 mod generic_directory_index;
-#[allow(dead_code)]
 #[path = "generic_m3u8.rs"]
 mod generic_m3u8;
-#[allow(dead_code)]
 #[path = "generic_nzb.rs"]
 mod generic_nzb;
 
@@ -38,12 +33,9 @@ use url::Url;
 use self::generic_common::{check_cancel, distribute_urls};
 use crate::html;
 use crate::http_util::{map_http_error, plugin_profile};
-use crate::xfs;
 
 /// Stable GenericRedirectors plugin id.
 pub const REDIRECTORS_ID: &str = "decrypter:GenericRedirectors";
-/// Stable XFS folder decrypter id.
-pub const XFS_FOLDER_ID: &str = "decrypter:GenericXFileShareProFolder";
 
 /// Maximum same-plugin redirect hops followed before a loop is reported.
 const MAX_REDIRECT_HOPS: usize = 10;
@@ -211,37 +203,7 @@ pub fn redirectors_manifest() -> PluginManifest {
     }
 }
 
-/// Manifest for the generic XFS folder decrypter (one folder pattern per configured host).
-pub fn xfs_folder_manifest() -> PluginManifest {
-    PluginManifest {
-        id: XFS_FOLDER_ID.to_string(),
-        kind: PluginKind::Decrypter,
-        name: "GenericXFileShareProFolder".to_string(),
-        display_name: Some("GenericXFileShareProFolder".to_string()),
-        version: "1.0.0".to_string(),
-        api_version: 1,
-        min_app_version: None,
-        entry: ManifestEntry {
-            kind: EntryKind::Native,
-            file: None,
-            sha256: None,
-        },
-        hosts: Vec::new(),
-        url_patterns: xfs::xfs_hosts()
-            .iter()
-            .map(|config| config.folder_pattern.to_string())
-            .collect(),
-        extensions: Vec::new(),
-        features: PluginFeatures::empty(),
-        max_concurrent: None,
-        config_schema: None,
-        dependencies: Vec::new(),
-        extra: Default::default(),
-    }
-}
-
 /// All Tier 0 simple generic decrypter plugins with their manifests.
-#[allow(dead_code)]
 pub fn builtin_decrypters() -> Vec<(PluginManifest, Arc<dyn DecrypterPlugin>)> {
     vec![
         (redirectors_manifest(), Arc::new(GenericRedirectors::new())),
@@ -266,33 +228,6 @@ pub fn builtin_decrypters() -> Vec<(PluginManifest, Arc<dyn DecrypterPlugin>)> {
             Arc::new(generic_m3u8::GenericM3u8Decrypter::new()),
         ),
     ]
-}
-
-async fn fetch_page(cx: &CrawlContext, url: Url) -> Result<(Url, String), PluginError> {
-    let mut profile = plugin_profile();
-    let resp = cx
-        .http
-        .request(&mut profile, RequestSpec::get(url))
-        .await
-        .map_err(map_http_error)?;
-    match resp.status {
-        404 | 410 => {
-            return Err(PluginError::decrypter(
-                DecrypterRetryReason::FileNotFound,
-                "page not found",
-            ));
-        }
-        200..=299 => {}
-        status => {
-            return Err(PluginError::decrypter(
-                DecrypterRetryReason::Host,
-                format!("unexpected status {status}"),
-            ));
-        }
-    }
-    let final_url = resp.url.clone();
-    let html = resp.body.text().await.map_err(map_http_error)?;
-    Ok((final_url, html))
 }
 
 fn matches_supported(url: &Url) -> bool {
@@ -451,64 +386,6 @@ impl DecrypterPlugin for GenericRedirectors {
         })?;
         check_cancel(cx)?;
         distribute_urls(cx, vec![target_url.to_string()]);
-        Ok(())
-    }
-}
-
-/// Decrypter listing file links from an XFS folder page.
-pub struct XfsFolderDecrypter {
-    id: PluginId,
-}
-
-impl Default for XfsFolderDecrypter {
-    fn default() -> Self {
-        Self::new()
-    }
-}
-
-impl XfsFolderDecrypter {
-    /// Create the plugin prototype.
-    pub fn new() -> Self {
-        Self {
-            id: PluginId::decrypter("GenericXFileShareProFolder"),
-        }
-    }
-}
-
-#[async_trait]
-impl DecrypterPlugin for XfsFolderDecrypter {
-    fn id(&self) -> &PluginId {
-        &self.id
-    }
-
-    fn features(&self) -> PluginFeatures {
-        PluginFeatures::empty()
-    }
-
-    async fn decrypt(&self, input: CryptedLink, cx: &mut CrawlContext) -> Result<(), PluginError> {
-        let url = Url::parse(input.url.trim()).map_err(|_| {
-            PluginError::decrypter(DecrypterRetryReason::PluginDefect, "invalid url")
-        })?;
-        let (final_url, html) = fetch_page(cx, url).await?;
-        let mut links = Vec::new();
-        for anchor in html::extract_anchors(&html) {
-            let Some(resolved) = html::resolve_url(&final_url, &anchor.href) else {
-                continue;
-            };
-            let Ok(parsed) = Url::parse(&resolved) else {
-                continue;
-            };
-            if xfs::match_file_url(&parsed).is_some() && !links.contains(&resolved) {
-                links.push(resolved);
-            }
-        }
-        if links.is_empty() {
-            return Err(PluginError::decrypter(
-                DecrypterRetryReason::EmptyFolder,
-                "folder contains no file links",
-            ));
-        }
-        distribute_urls(cx, links);
         Ok(())
     }
 }
@@ -777,35 +654,5 @@ mod tests {
                 generic_m3u8::M3U8_ID.to_string(),
             ]
         );
-    }
-
-    #[tokio::test]
-    async fn xfs_folder_decrypter_lists_only_configured_file_links() {
-        let page = r#"<html><body>
-<a href="https://apkadmin.com/file/abc123">one</a>
-<a href="/file/def456">two</a>
-<a href="https://apkadmin.com/folder/other">folder</a>
-<a href="https://other.test/file/zzz999">other</a>
-</body></html>"#;
-        let harness = CrawlHarness::new(PluginId::decrypter("GenericXFileShareProFolder"));
-        harness.expect(
-            Method::Get,
-            "https://apkadmin.com/folder/abc",
-            FixtureResponse::ok().text(page),
-        );
-        let plugin = XfsFolderDecrypter::new();
-        let mut cx = harness.context();
-        plugin
-            .decrypt(CryptedLink::new("https://apkadmin.com/folder/abc"), &mut cx)
-            .await
-            .expect("decrypt");
-        let links = harness.links();
-        assert_eq!(links.len(), 2);
-        assert_eq!(links[0].url, "https://apkadmin.com/file/abc123");
-        assert_eq!(links[1].url, "https://apkadmin.com/file/def456");
-        assert!(links
-            .iter()
-            .all(|link| link.plugin_id == PluginId::hoster("apkadmin.com")));
-        harness.assert_all_consumed();
     }
 }

@@ -2,14 +2,14 @@
   "schema": 1,
   "totals": {
     "classes": 662,
-    "native": 2,
+    "native": 12,
     "declarative": 0,
     "wasm": 0,
-    "unsupported": 660,
-    "pending": 658,
+    "unsupported": 650,
+    "pending": 648,
     "by_tier": {
-      "0": 8,
-      "1": 50,
+      "0": 10,
+      "1": 48,
       "2": 19,
       "3": 583,
       "4": 2
@@ -70,11 +70,10 @@
       "class": "jd.plugins.decrypter.AbstractPastebinCrawler",
       "plugin_id": "decrypter:AbstractPastebinCrawler",
       "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (abstract family base; no names/urls or getAnnotationUrls(); legacy emits zero LazyCrawlerPlugin instances); fixture: abstract base class: no names/urls and no annotation URL method",
+      "state": "native",
+      "reason": "native shared family engine (abstract base; legacy emits zero instances); registered in rd-plugins for overlays; fixture: abstract base class: no names/urls and no annotation URL method",
       "evidence": "jd/plugins/decrypter/AbstractPastebinCrawler.java:32; extends PluginForDecrypt",
-      "url_source": "unresolved",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "unresolved"
     },
     {
       "class": "jd.plugins.decrypter.AdfLy",
@@ -2089,21 +2088,19 @@
       "class": "jd.plugins.decrypter.GenericAutoContainer",
       "plugin_id": "decrypter:GenericAutoContainer",
       "tier": 0,
-      "state": "unsupported",
-      "reason": "pending: slice-b generic engine",
+      "state": "native",
+      "reason": "native built-in decrypter:GenericAutoContainer; extension matching/config gate implemented; crawler remote-container import hook remains a reported gap",
       "evidence": "jd/plugins/decrypter/GenericAutoContainer.java:27; extends PluginForDecrypt",
-      "url_source": "annotation",
-      "planned_slice": "slice-b"
+      "url_source": "annotation"
     },
     {
       "class": "jd.plugins.decrypter.GenericBase64Decrypter",
       "plugin_id": "decrypter:GenericBase64Decrypter",
       "tier": 0,
-      "state": "unsupported",
-      "reason": "pending: slice-b generic engine; fixture: pattern 0: no valid URL sample could be generated from pattern",
+      "state": "native",
+      "reason": "native built-in decrypter:GenericBase64Decrypter; 8 legacy patterns and nested base64 decoding; fixture: pattern 0: no valid URL sample could be generated from pattern",
       "evidence": "jd/plugins/decrypter/GenericBase64Decrypter.java:44; extends PluginForDecrypt",
-      "url_source": "annotation",
-      "planned_slice": "slice-b"
+      "url_source": "annotation"
     },
     {
       "class": "jd.plugins.decrypter.GenericF4MDecrypter",
@@ -2118,12 +2115,11 @@
     {
       "class": "jd.plugins.decrypter.GenericHTTPDirectoryIndexCrawler",
       "plugin_id": "decrypter:GenericHTTPDirectoryIndexCrawler",
-      "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (GenericHTTPDirectoryIndexCrawler extends family base abstractGenericHTTPDirectoryIndexCrawler); fixture: pattern 0: no valid URL sample could be generated from pattern",
+      "tier": 0,
+      "state": "native",
+      "reason": "native built-in decrypter:GenericHTTPDirectoryIndexCrawler; implements legacy generic directory index crawler and abstractGenericHTTPDirectoryIndexCrawler behavior; fixture: pattern 0: no valid URL sample could be generated from pattern",
       "evidence": "jd/plugins/decrypter/GenericHTTPDirectoryIndexCrawler.java:50; extends abstractGenericHTTPDirectoryIndexCrawler",
-      "url_source": "annotation",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "annotation"
     },
     {
       "class": "jd.plugins.decrypter.GenericImgShotCrawler",
@@ -2149,21 +2145,19 @@
       "class": "jd.plugins.decrypter.GenericM3u8Decrypter",
       "plugin_id": "decrypter:GenericM3u8Decrypter",
       "tier": 0,
-      "state": "unsupported",
-      "reason": "pending: slice-b generic engine",
+      "state": "native",
+      "reason": "native built-in decrypter:GenericM3u8Decrypter; m3u8:// referer decoding and HLS playlist parsing into child links",
       "evidence": "jd/plugins/decrypter/GenericM3u8Decrypter.java:57; extends PluginForDecrypt; br.getPage=true",
-      "url_source": "annotation",
-      "planned_slice": "slice-b"
+      "url_source": "annotation"
     },
     {
       "class": "jd.plugins.decrypter.GenericNZBDecrypter",
       "plugin_id": "decrypter:GenericNZBDecrypter",
       "tier": 0,
-      "state": "unsupported",
-      "reason": "pending: slice-b generic engine",
+      "state": "native",
+      "reason": "native built-in decrypter:GenericNZBDecrypter; NZB URL handling, subject extraction and password filename rule",
       "evidence": "jd/plugins/decrypter/GenericNZBDecrypter.java:31; extends PluginForDecrypt",
-      "url_source": "annotation",
-      "planned_slice": "slice-b"
+      "url_source": "annotation"
     },
     {
       "class": "jd.plugins.decrypter.GenericRAMDecrypter",
@@ -2180,7 +2174,7 @@
       "plugin_id": "decrypter:GenericRedirectors",
       "tier": 0,
       "state": "native",
-      "reason": "native built-in registered as decrypter:GenericRedirectors; partial URL coverage: 4 redirect host patterns plus meta-refresh/JS parser vs 90 legacy names",
+      "reason": "native built-in decrypter:GenericRedirectors; full legacy 90-pattern table merged within manifest limits plus iframe/meta/JS/bit.ly redirect handling",
       "evidence": "jd/plugins/decrypter/GenericRedirectors.java:33; extends PluginForDecrypt; br.getPage=true",
       "url_source": "annotation"
     },
@@ -2189,7 +2183,7 @@
       "plugin_id": "decrypter:GenericXFileShareProFolder",
       "tier": 0,
       "state": "native",
-      "reason": "native built-in registered as decrypter:GenericXFileShareProFolder; partial URL coverage: 3 configured XFS hosts vs 39 legacy domains",
+      "reason": "native built-in decrypter:GenericXFileShareProFolder; full legacy domains/specialDomains/Takefile virtual/nelion tables with classic and XFS5 folder crawling",
       "evidence": "jd/plugins/decrypter/GenericXFileShareProFolder.java:65; extends PluginForDecrypt; br.getPage=true",
       "url_source": "generated"
     },
@@ -2197,11 +2191,10 @@
       "class": "jd.plugins.decrypter.GenericYetiShareFolder",
       "plugin_id": "decrypter:GenericYetiShareFolder",
       "tier": 0,
-      "state": "unsupported",
-      "reason": "pending: slice-b generic engine",
+      "state": "native",
+      "reason": "native built-in decrypter:GenericYetiShareFolder; all 22 legacy domain groups, old/new/shared folder flows",
       "evidence": "jd/plugins/decrypter/GenericYetiShareFolder.java:53; extends PluginForDecrypt; br.getPage=true",
-      "url_source": "generated",
-      "planned_slice": "slice-b"
+      "url_source": "generated"
     },
     {
       "class": "jd.plugins.decrypter.GenshinManga",
@@ -3106,12 +3099,11 @@
     {
       "class": "jd.plugins.decrypter.KeepLinksMe",
       "plugin_id": "decrypter:KeepLinksMe",
-      "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (KeepLinksMe extends family base abstractSafeLinking)",
+      "tier": 0,
+      "state": "native",
+      "reason": "native built-in decrypter:KeepLinksMe on the shared abstractSafeLinking engine; concrete legacy hosts covered",
       "evidence": "jd/plugins/decrypter/KeepLinksMe.java:29; extends abstractSafeLinking",
-      "url_source": "annotation",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "annotation"
     },
     {
       "class": "jd.plugins.decrypter.KeepshieldOrg",
@@ -3566,11 +3558,10 @@
       "class": "jd.plugins.decrypter.MightyScriptAdLinkFly",
       "plugin_id": "decrypter:MightyScriptAdLinkFly",
       "tier": 1,
-      "state": "unsupported",
-      "reason": "pending: tier-1 family overlay (abstract family base; no names/urls or getAnnotationUrls(); legacy emits zero LazyCrawlerPlugin instances); fixture: abstract base class: no names/urls and no annotation URL method",
+      "state": "native",
+      "reason": "native shared family engine (abstract base; legacy emits zero instances; captcha gates return typed reasons, no solver); registered in rd-plugins for overlays; fixture: abstract base class: no names/urls and no annotation URL method",
       "evidence": "jd/plugins/decrypter/MightyScriptAdLinkFly.java:67; extends PluginForDecrypt; br.getPage=true",
-      "url_source": "unresolved",
-      "planned_slice": "tier-1-family-overlay"
+      "url_source": "unresolved"
     },
     {
       "class": "jd.plugins.decrypter.MightyScriptAdLinkFlyDefault",
@@ -4416,11 +4407,10 @@
       "class": "jd.plugins.decrypter.PornEmbedParser",
       "plugin_id": "decrypter:PornEmbedParser",
       "tier": 0,
-      "state": "unsupported",
-      "reason": "pending: slice-b generic engine (abstract family base; no names/urls or getAnnotationUrls(); legacy emits zero LazyCrawlerPlugin instances); fixture: abstract base class: no names/urls and no annotation URL method",
+      "state": "native",
+      "reason": "native shared family engine (abstract base; legacy emits zero instances); registered in rd-plugins for family overlays; fixture: abstract base class: no names/urls and no annotation URL method",
       "evidence": "jd/plugins/decrypter/PornEmbedParser.java:24; extends PluginForDecrypt; br.getPage=true",
-      "url_source": "unresolved",
-      "planned_slice": "slice-b"
+      "url_source": "unresolved"
     },
     {
       "class": "jd.plugins.decrypter.PornHubComGallery",

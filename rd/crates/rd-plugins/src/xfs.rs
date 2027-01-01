@@ -5,8 +5,6 @@
 //! NOT claimed to be fully ported legacy plugins. Configs carry the `/file/<id>` and folder URL
 //! regexes for each host.
 
-use std::sync::LazyLock;
-
 use async_trait::async_trait;
 use rd_core::{Availability, DownloadLink, PluginId};
 use rd_http::{RequestSpec, Response};
@@ -14,7 +12,6 @@ use rd_plugin_api::{
     AccountHandle, DownloadableSpec, EntryKind, HostPlugin, ManifestEntry, PluginContext,
     PluginError, PluginFeatures, PluginKind, PluginManifest,
 };
-use regex::Regex;
 use url::Url;
 
 use crate::html::{self, Form, UNKNOWN_FILENAME};
@@ -59,7 +56,12 @@ pub fn xfs_hosts() -> &'static [XfsHostConfig] {
 }
 
 /// Find the configured host whose file URL regex matches `url`.
+#[cfg(test)]
 pub(crate) fn match_file_url(url: &Url) -> Option<&'static XfsHostConfig> {
+    use std::sync::LazyLock;
+
+    use regex::Regex;
+
     static MATCHERS: LazyLock<Vec<(Regex, &'static XfsHostConfig)>> = LazyLock::new(|| {
         xfs_hosts()
             .iter()

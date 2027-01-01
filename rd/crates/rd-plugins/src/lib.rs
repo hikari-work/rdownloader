@@ -4,13 +4,19 @@
 //! `XFileSharingProBasic` core configured for a small honest host table, and minimal generic
 //! decrypters. All manifests validate; [`registry`] builds the immutable snapshot.
 
+pub mod adlinkfly;
 mod decrypter;
 pub mod direct_http;
 mod fallback;
 mod html;
 mod http_util;
 pub mod inventory;
+pub mod pastebin;
+pub mod porn_embed;
+pub mod safe_linking;
 pub mod xfs;
+pub mod xfs_folder;
+pub mod yeti_folder;
 
 use std::sync::Arc;
 
@@ -19,10 +25,7 @@ use rd_plugin_api::{
     PluginRegistryBuilder,
 };
 
-pub use decrypter::{
-    redirectors_manifest, xfs_folder_manifest, GenericRedirectors, XfsFolderDecrypter,
-    REDIRECTORS_ID, XFS_FOLDER_ID,
-};
+pub use decrypter::{redirectors_manifest, GenericRedirectors, REDIRECTORS_ID};
 pub use direct_http::{DirectHttp, DIRECT_HTTP_ID};
 pub use fallback::{Offline, UpdateRequired, OFFLINE_ID, UPDATE_REQUIRED_ID};
 pub use inventory::{InventoryCoverage, InventorySummary};
@@ -44,16 +47,11 @@ fn host_plugins() -> Vec<(PluginManifest, Arc<dyn HostPlugin>)> {
 }
 
 fn decrypter_plugins() -> Vec<(PluginManifest, Arc<dyn DecrypterPlugin>)> {
-    vec![
-        (
-            decrypter::redirectors_manifest(),
-            Arc::new(GenericRedirectors::new()),
-        ),
-        (
-            decrypter::xfs_folder_manifest(),
-            Arc::new(XfsFolderDecrypter::new()),
-        ),
-    ]
+    let mut plugins = decrypter::builtin_decrypters();
+    plugins.extend(xfs_folder::builtin_decrypters());
+    plugins.extend(yeti_folder::builtin_decrypters());
+    plugins.extend(safe_linking::builtin_decrypters());
+    plugins
 }
 
 /// Manifests for every built-in plugin, in registration order.
@@ -97,7 +95,10 @@ mod tests {
     #[test]
     fn builtin_manifests_validate_and_registry_registers_all() {
         let manifests = builtin_manifests();
-        assert_eq!(manifests.len(), 3 + xfs_hosts().len() + 2);
+        assert_eq!(
+            manifests.len(),
+            3 + xfs_hosts().len() + decrypter_plugins().len()
+        );
         for manifest in &manifests {
             assert_manifest_valid(manifest);
         }
@@ -116,9 +117,18 @@ mod tests {
         assert!(registry
             .decrypter_by_id(&PluginId::decrypter("GenericRedirectors"))
             .is_some());
-        assert!(registry
-            .decrypter_by_id(&PluginId::decrypter("GenericXFileShareProFolder"))
-            .is_some());
+        for id in [
+            "GenericXFileShareProFolder",
+            "GenericYetiShareFolder",
+            "GenericBase64Decrypter",
+            "GenericAutoContainer",
+            "GenericHTTPDirectoryIndexCrawler",
+            "GenericNZBDecrypter",
+            "GenericM3u8Decrypter",
+            "KeepLinksMe",
+        ] {
+            assert!(registry.decrypter_by_id(&PluginId::decrypter(id)).is_some());
+        }
 
         let direct = registry
             .descriptor(&PluginId::hoster("directhttp"))
@@ -147,10 +157,15 @@ mod tests {
                 ("https://example.test/some/file.iso", "hoster:directhttp"),
                 ("http://example.test/file.iso", "hoster:directhttp"),
                 (
-                    "https://apkadmin.com/folder/abc123",
+                    "https://up-4.net/folder/123/report",
                     "decrypter:GenericXFileShareProFolder",
                 ),
+                (
+                    "https://1cloudfile.com/folder/0123456789abcdef0123456789abcdef",
+                    "decrypter:GenericYetiShareFolder",
+                ),
                 ("https://bit.ly/abc123", "decrypter:GenericRedirectors"),
+                ("https://kprotector.com/d/abc", "decrypter:KeepLinksMe"),
                 ("ftp://example.test/file.iso", "unhandled"),
             ],
         );
