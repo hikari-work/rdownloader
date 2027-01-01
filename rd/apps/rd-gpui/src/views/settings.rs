@@ -43,6 +43,11 @@ pub const SETTINGS_SECTIONS: &[SettingsSection] = &[
         icon_key: "premium",
     },
     SettingsSection {
+        id: "basicauth",
+        title_key: "settings.section.basicauth",
+        icon_key: "basicauth",
+    },
+    SettingsSection {
         id: "plugins",
         title_key: "settings.section.plugins",
         icon_key: "plugin",
@@ -636,6 +641,7 @@ pub const SECTION_IDS: &[&str] = &[
     "reconnect",
     "proxy",
     "hoster",
+    "basicauth",
     "plugins",
     "captcha",
     "gui",
@@ -1015,6 +1021,26 @@ const TRAY_FIELDS: &[SettingsFieldDef] = &[
         false,
         EditorKind::Toggle,
         &["tray", "clipboard", "indicator"],
+    ),
+    field(
+        "gui",
+        "start_minimized",
+        "settings.gui.tray_start_minimized",
+        SettingsFieldKind::Toggle,
+        FieldDefault::Bool(false),
+        false,
+        EditorKind::Toggle,
+        &["tray", "start", "minimized", "window"],
+    ),
+    field(
+        "gui",
+        "tray_only_if_window_hidden",
+        "settings.gui.tray_only_if_window_hidden",
+        SettingsFieldKind::Toggle,
+        FieldDefault::Bool(false),
+        false,
+        EditorKind::Toggle,
+        &["tray", "window", "hidden", "minimized"],
     ),
 ];
 
@@ -1497,10 +1523,17 @@ pub const PLUGINS_EMPTY_STATE: EmptyStateKeys = EmptyStateKeys {
     hint_key: "settings.plugins.empty.hint",
 };
 
+/// Empty-state metadata for the Basic Authentication panel.
+pub const BASICAUTH_EMPTY_STATE: EmptyStateKeys = EmptyStateKeys {
+    title_key: "settings.basicauth.empty.title",
+    hint_key: "settings.basicauth.empty.hint",
+};
+
 /// Empty-state metadata for a sidebar section, when it can be empty.
 pub fn section_empty_state(section: &str) -> Option<EmptyStateKeys> {
     match section {
         "plugins" => Some(PLUGINS_EMPTY_STATE),
+        "basicauth" => Some(BASICAUTH_EMPTY_STATE),
         _ => None,
     }
 }
@@ -1705,6 +1738,7 @@ mod tests {
                 "reconnect",
                 "proxy",
                 "hoster",
+                "basicauth",
                 "plugins",
                 "captcha",
                 "gui",
@@ -1847,6 +1881,7 @@ mod tests {
                 "reconnect",
                 "proxy_rotate",
                 "premium",
+                "basicauth",
                 "plugin",
                 "ocr",
                 "gui",
@@ -1893,7 +1928,7 @@ mod tests {
         let gui = section_fields("gui");
         assert_eq!(gui.len(), 28);
         assert_eq!(section_fields("bubble").len(), 2);
-        assert_eq!(section_fields("tray").len(), 4);
+        assert_eq!(section_fields("tray").len(), 6);
         assert_eq!(section_fields("general").len(), GENERAL_FIELDS.len());
         assert_eq!(section_fields("captcha").len(), 7);
         assert_eq!(section_fields("reconnect").len(), 7);
@@ -1904,6 +1939,7 @@ mod tests {
         assert_eq!(section_fields("proxy").len(), 2);
         assert_eq!(section_fields("myjd").len(), 4);
         assert_eq!(section_fields("api").len(), 5);
+        assert!(section_fields("basicauth").is_empty());
         assert!(section_fields("plugins").is_empty());
         assert!(section_fields("advanced").is_empty());
         assert!(section_fields("backup").is_empty());
@@ -1911,10 +1947,13 @@ mod tests {
     }
 
     #[test]
-    fn section_empty_state_is_available_for_plugins() {
+    fn section_empty_state_is_available_for_plugins_and_basicauth() {
         let empty = section_empty_state("plugins").expect("plugins empty state");
         assert_eq!(empty.title_key, "settings.plugins.empty.title");
         assert_eq!(empty.hint_key, "settings.plugins.empty.hint");
+        let basic = section_empty_state("basicauth").expect("basicauth empty state");
+        assert_eq!(basic.title_key, "settings.basicauth.empty.title");
+        assert_eq!(basic.hint_key, "settings.basicauth.empty.hint");
         assert!(section_empty_state("general").is_none());
     }
 
@@ -1947,7 +1986,7 @@ mod tests {
         let gui = model.panel_values("gui");
         assert_eq!(gui.len(), 28);
         assert_eq!(model.panel_values("bubble").len(), 2);
-        assert_eq!(model.panel_values("tray").len(), 4);
+        assert_eq!(model.panel_values("tray").len(), 6);
         assert_eq!(
             gui.iter().find(|(d, _)| d.key == "theme").map(|(_, v)| v),
             Some(&Value::from("dark"))

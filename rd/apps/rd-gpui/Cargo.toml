@@ -15,6 +15,8 @@ rd-theme = { workspace = true, features = ["raster"] }
 rd-host = { workspace = true }
 rd-security = { workspace = true }
 sha2 = { workspace = true }
+argon2 = { workspace = true }
+rand = { workspace = true }
 hex = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }

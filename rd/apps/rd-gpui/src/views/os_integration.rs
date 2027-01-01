@@ -1149,26 +1149,46 @@ pub enum ForwardedAction {
 }
 
 impl ForwardedAction {
-    /// Extracts the last window action flag from CLI arguments.
+    /// Extracts the last explicit window action flag from CLI arguments.
     ///
-    /// Recognizes `--focus`/`-f`/`-afterupdate` and `--minimize`/`-m`.
-    /// Returns `None` when no window action flag is present; callers default
-    /// to [`ForwardedAction::Focus`] for an argument-less second launch.
+    /// Recognizes `--focus`/`-f`/`-focus`/`-afterupdate` and
+    /// `--minimize`/`-m`/`-minimize`. Explicit flags win over other commands.
+    /// A bare second launch with no other actionable CLI command defaults to
+    /// [`ForwardedAction::Focus`]; returns `None` when other commands are present.
     pub fn from_args<I, S>(args: I) -> Option<Self>
     where
         I: IntoIterator<Item = S>,
         S: AsRef<str>,
     {
         let mut action = None;
+        let mut other_command = false;
+        let mut skip_value = false;
+        let mut first = true;
         for arg in args {
             let arg: &str = arg.as_ref();
+            // Forwarded args keep argv0 first, like `rd-host::parse_from`.
+            if first && !arg.starts_with('-') {
+                first = false;
+                continue;
+            }
+            first = false;
+            if skip_value {
+                skip_value = false;
+                continue;
+            }
             match arg {
-                "--focus" | "-f" | "-afterupdate" => action = Some(Self::Focus),
-                "--minimize" | "-m" => action = Some(Self::Minimize),
-                _ => {}
+                "--focus" | "-f" | "-focus" | "-afterupdate" => action = Some(Self::Focus),
+                "--minimize" | "-m" | "-minimize" => action = Some(Self::Minimize),
+                "-n" | "--new-instance" | "--console" | "-console" | "--dry-run" | "-dry-run"
+                | "--headless" => {}
+                "--home" | "--lang" | "-lang" => skip_value = true,
+                _ => other_command = true,
             }
         }
-        action
+        if action.is_some() {
+            return action;
+        }
+        (!other_command).then_some(Self::Focus)
     }
 }
 
@@ -1564,5 +1584,25 @@ mod tests {
             Some(ForwardedAction::Focus)
         );
         assert_eq!(ForwardedAction::from_args(["--other"]), None);
+    }
+
+    #[test]
+    fn forwarded_args_default_to_focus_only_for_bare_launch() {
+        assert_eq!(
+            ForwardedAction::from_args(std::iter::empty::<&str>()),
+            Some(ForwardedAction::Focus)
+        );
+        assert_eq!(
+            ForwardedAction::from_args(["/usr/bin/rdownloader"]),
+            Some(ForwardedAction::Focus)
+        );
+        assert_eq!(
+            ForwardedAction::from_args(["/usr/bin/rdownloader", "--add-links", "http://a.test/1"]),
+            None
+        );
+        assert_eq!(
+            ForwardedAction::from_args(["--minimize", "--add-links", "http://a.test/1"]),
+            Some(ForwardedAction::Minimize)
+        );
     }
 }

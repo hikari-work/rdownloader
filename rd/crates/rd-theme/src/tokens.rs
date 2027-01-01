@@ -39,6 +39,8 @@ pub struct ThemeTokens {
     pub border: Rgba,
     /// Accent / focus and selection color.
     pub accent: Rgba,
+    /// Keyboard focus ring.
+    pub focus_ring: Rgba,
     /// Success status.
     pub success: Rgba,
     /// Warning status.
@@ -103,6 +105,7 @@ impl ThemeTokens {
             surface: Rgba::from_rgb(0xF5_FCFF),
             border: Rgba::from_rgb(0xC0_C0C0),
             accent: Rgba::from_rgb(0x70_7070),
+            focus_ring: Rgba::from_rgb(0x36_80A3),
             success: Rgba::from_rgb(0x35_9E35),
             warning: Rgba::from_rgb(0x9A_6700),
             error: Rgba::from_rgb(0xFF_0000),
@@ -141,6 +144,7 @@ impl ThemeTokens {
             surface: Rgba::from_rgb(0x1E_1F22),
             border: Rgba::from_rgb(0x3D_444D),
             accent: Rgba::from_rgb(0x44_93F8),
+            focus_ring: Rgba::from_rgb(0x44_93F8),
             success: Rgba::from_rgb(0x3F_B950),
             warning: Rgba::from_rgb(0xD2_9922),
             error: Rgba::from_rgb(0xF8_5149),
@@ -217,6 +221,8 @@ mod tests {
         assert_eq!(tokens.separator, Rgba::from_rgb(0xE2_E2E2));
         assert_eq!(tokens.toolbar_separator, Rgba::from_rgb(0x80_8080));
         assert_eq!(tokens.sorted_accent, Rgba::from_rgb(0xFF_C800));
+        assert_eq!(tokens.focus_ring, Rgba::from_rgb(0x36_80A3));
+        assert_eq!(ThemeTokens::dark().focus_ring, Rgba::from_rgb(0x44_93F8));
     }
 
     #[test]
@@ -231,6 +237,11 @@ mod tests {
             assert!(
                 tokens.disabled_on_surface_contrast() > 2.0,
                 "disabled token must stay visible: {:?}",
+                tokens
+            );
+            assert!(
+                tokens.focus_ring.contrast_ratio(tokens.surface) >= 3.0,
+                "focus ring contrast too low: {:?}",
                 tokens
             );
         }

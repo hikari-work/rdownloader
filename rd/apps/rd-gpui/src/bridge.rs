@@ -252,6 +252,13 @@ pub enum UiCommand {
         /// New comment; `None` clears it.
         comment: Option<String>,
     },
+    /// Set the download chunk count on nodes.
+    SetChunks {
+        /// Target nodes.
+        nodes: Vec<NodeId>,
+        /// Chunks per file.
+        chunks: u8,
+    },
     /// Set download folder on nodes.
     SetDownloadFolder {
         /// Target nodes.

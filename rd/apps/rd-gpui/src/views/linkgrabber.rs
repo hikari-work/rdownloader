@@ -478,15 +478,19 @@ impl LinkGrabberBottomAction {
             Self::AddLinks
             | Self::AddContainer
             | Self::PasteLinks
-            | Self::ConfirmSelection
+            | Self::ClearList
+            | Self::Search => BottomBarGroup::Left,
+            Self::ConfirmSelection
             | Self::ConfirmAll
             | Self::AutoConfirm
             | Self::AutoStart
             | Self::StopAutoConfirm
             | Self::LinkFilter
-            | Self::ClearList
-            | Self::AddAtTop => BottomBarGroup::Left,
-            _ => BottomBarGroup::Right,
+            | Self::AddAtTop
+            | Self::QuickSettings
+            | Self::Overview
+            | Self::Properties
+            | Self::Sidebar => BottomBarGroup::Right,
         }
     }
 }
@@ -644,6 +648,20 @@ impl LinkGrabberActions {
             &mut right,
         );
         push(
+            LinkGrabberBottomAction::ClearList,
+            self.clear_list,
+            None,
+            &mut left,
+            &mut right,
+        );
+        push(
+            LinkGrabberBottomAction::Search,
+            ActionState::enabled(),
+            None,
+            &mut left,
+            &mut right,
+        );
+        push(
             LinkGrabberBottomAction::ConfirmSelection,
             self.confirm_selection,
             None,
@@ -664,13 +682,6 @@ impl LinkGrabberActions {
             &mut left,
             &mut right,
         );
-        push(
-            LinkGrabberBottomAction::AutoStart,
-            toggle(self.auto_start),
-            Some(self.auto_start.active),
-            &mut left,
-            &mut right,
-        );
         if self.auto_confirm_active {
             push(
                 LinkGrabberBottomAction::StopAutoConfirm,
@@ -681,16 +692,16 @@ impl LinkGrabberActions {
             );
         }
         push(
-            LinkGrabberBottomAction::LinkFilter,
-            toggle(self.link_filter),
-            Some(self.link_filter.active),
+            LinkGrabberBottomAction::AutoStart,
+            toggle(self.auto_start),
+            Some(self.auto_start.active),
             &mut left,
             &mut right,
         );
         push(
-            LinkGrabberBottomAction::ClearList,
-            self.clear_list,
-            None,
+            LinkGrabberBottomAction::LinkFilter,
+            toggle(self.link_filter),
+            Some(self.link_filter.active),
             &mut left,
             &mut right,
         );
@@ -702,7 +713,7 @@ impl LinkGrabberActions {
             &mut right,
         );
         push(
-            LinkGrabberBottomAction::Search,
+            LinkGrabberBottomAction::QuickSettings,
             ActionState::enabled(),
             None,
             &mut left,
@@ -724,13 +735,6 @@ impl LinkGrabberActions {
         );
         push(
             LinkGrabberBottomAction::Sidebar,
-            ActionState::enabled(),
-            None,
-            &mut left,
-            &mut right,
-        );
-        push(
-            LinkGrabberBottomAction::QuickSettings,
             ActionState::enabled(),
             None,
             &mut left,
@@ -1448,7 +1452,18 @@ mod tests {
         let actions = LinkGrabberActions::derive(&state, proj.selection());
         assert!(actions.confirm_selection.enabled);
         let (left, right) = actions.items();
-        assert!(left
+        let left_actions: Vec<_> = left.iter().map(|i| i.action).collect();
+        assert_eq!(
+            left_actions,
+            vec![
+                LinkGrabberBottomAction::AddLinks,
+                LinkGrabberBottomAction::AddContainer,
+                LinkGrabberBottomAction::PasteLinks,
+                LinkGrabberBottomAction::ClearList,
+                LinkGrabberBottomAction::Search,
+            ]
+        );
+        assert!(right
             .iter()
             .any(|i| i.action == LinkGrabberBottomAction::ConfirmSelection));
         assert!(right
@@ -1468,8 +1483,8 @@ mod tests {
         );
         let actions = LinkGrabberActions::derive(&state, &empty);
         assert!(actions.auto_confirm.active);
-        let (left, _) = actions.items();
-        let auto = left
+        let (_, right) = actions.items();
+        let auto = right
             .iter()
             .find(|i| i.action == LinkGrabberBottomAction::AutoConfirm)
             .unwrap();
@@ -1751,15 +1766,15 @@ mod tests {
         );
         assert_eq!(
             LinkGrabberBottomAction::StopAutoConfirm.group(),
-            BottomBarGroup::Left
+            BottomBarGroup::Right
         );
 
         let mut state = fixture_state();
         let selection = Selection::default();
         let actions = LinkGrabberActions::derive(&state, &selection);
         assert!(actions.auto_confirm_active);
-        let (left, _) = actions.items();
-        let stop = left
+        let (_, right) = actions.items();
+        let stop = right
             .iter()
             .find(|i| i.action == LinkGrabberBottomAction::StopAutoConfirm)
             .expect("stop auto-confirm item while countdown runs");
@@ -1774,8 +1789,8 @@ mod tests {
         state.status.auto_confirm = None;
         let actions = LinkGrabberActions::derive(&state, &selection);
         assert!(!actions.auto_confirm_active);
-        let (left, _) = actions.items();
-        assert!(left
+        let (_, right) = actions.items();
+        assert!(right
             .iter()
             .all(|i| i.action != LinkGrabberBottomAction::StopAutoConfirm));
         assert_eq!(auto_confirm_countdown_text(&state, &i18n), None);
@@ -1786,8 +1801,8 @@ mod tests {
             .insert(CONFIG_AUTO_CONFIRM_ENABLED.into(), serde_json::json!(true));
         let actions = LinkGrabberActions::derive(&state, &selection);
         assert!(actions.auto_confirm_active);
-        let (left, _) = actions.items();
-        assert!(left
+        let (_, right) = actions.items();
+        assert!(right
             .iter()
             .any(|i| i.action == LinkGrabberBottomAction::StopAutoConfirm));
 

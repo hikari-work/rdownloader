@@ -35,7 +35,7 @@ use crate::shortcuts::{
     delete_confirm_dismissed, dispatch_action, FocusTarget, KeyChord, LocalAction, Modifiers,
     Platform, SelectionStep, ShortcutAction, ShortcutTable,
 };
-use crate::state::{AppState, Tab, ROW_HEIGHT};
+use crate::state::{AppState, EngineState, Tab, ROW_HEIGHT};
 use crate::table::{Column, NodeId, SelectMode, SortDirection, TableProjection};
 use crate::theme::UiTheme;
 use crate::views::advanced_settings::{display_value, AdvancedSettingsModel};
@@ -69,7 +69,7 @@ use crate::views::linkgrabber::{
 use crate::views::myjd::{MyJdConnectForm, MyJdViewModel};
 use crate::views::os_integration::{
     Bubble, BubbleKind, BubbleStack, CloseModel, CloseResolution, ForwardedAction, ForwardedQueue,
-    OnCloseAction, PasswordProtection, TrayAction, TrayModel, NOTICE_TRAY_UNAVAILABLE_KEY,
+    OnCloseAction, PasswordProtection, TrayAction, TrayModel,
 };
 use crate::views::settings::{
     field_def, section_empty_state, EditorKind, SettingsError, SettingsFieldDef, SettingsFieldKind,
@@ -93,6 +93,7 @@ const HEADER_HEIGHT: f32 = 24.0;
 const STATUS_BAR_FIXED: f32 = 22.0;
 const TOOLBAR_SEPARATOR_WIDTH: f32 = 2.0;
 const TOOLBAR_SEPARATOR_GAP: f32 = 10.0;
+const STATUS_SPINNER_GLYPH: &str = "◐";
 
 /// Test-only counter used by the pure helper tests.
 #[cfg(test)]
@@ -452,16 +453,69 @@ fn to_gpui_color(c: rd_theme::Rgba) -> gpui::Rgba {
     rgba(((c.r as u32) << 24) | ((c.g as u32) << 16) | ((c.b as u32) << 8) | c.a as u32)
 }
 
+const PASSWORD_SALT_LEN: usize = 16;
+const PASSWORD_HASH_LEN: usize = 32;
+const PASSWORD_HASH_PREFIX: &str = "argon2id$";
+const LEGACY_SHA256_PREFIX: &str = "sha256:";
+
+fn argon2_hash(password: &str, salt: &[u8]) -> [u8; PASSWORD_HASH_LEN] {
+    let mut out = [0u8; PASSWORD_HASH_LEN];
+    argon2::Argon2::default()
+        .hash_password_into(password.as_bytes(), salt, &mut out)
+        .expect("argon2 default parameters accept 16-byte salt and 32-byte output");
+    out
+}
+
 fn password_hash(password: &str) -> String {
-    use sha2::{Digest, Sha256};
-    let mut hasher = Sha256::new();
-    hasher.update(password.as_bytes());
-    format!("sha256:{}", hex::encode(hasher.finalize()))
+    use rand::RngCore;
+    let mut salt = [0u8; PASSWORD_SALT_LEN];
+    rand::rng().fill_bytes(&mut salt);
+    let hash = argon2_hash(password, &salt);
+    format!(
+        "{PASSWORD_HASH_PREFIX}{}${}",
+        hex::encode(salt),
+        hex::encode(hash)
+    )
+}
+
+fn is_password_hash(value: &str) -> bool {
+    value.starts_with(PASSWORD_HASH_PREFIX) || value.starts_with(LEGACY_SHA256_PREFIX)
 }
 
 fn verify_password(candidate: &str, stored: &str) -> bool {
-    let computed = password_hash(candidate);
-    rd_security::constant_time_eq(computed.as_bytes(), stored.as_bytes())
+    if let Some(expected_hex) = stored.strip_prefix(LEGACY_SHA256_PREFIX) {
+        use sha2::{Digest, Sha256};
+        let mut hasher = Sha256::new();
+        hasher.update(candidate.as_bytes());
+        let computed = hex::encode(hasher.finalize());
+        return rd_security::constant_time_eq(computed.as_bytes(), expected_hex.as_bytes());
+    }
+    let Some(rest) = stored.strip_prefix(PASSWORD_HASH_PREFIX) else {
+        return false;
+    };
+    let Some((salt_hex, expected_hex)) = rest.split_once('$') else {
+        return false;
+    };
+    let (Ok(salt), Ok(expected)) = (hex::decode(salt_hex), hex::decode(expected_hex)) else {
+        return false;
+    };
+    if salt.len() != PASSWORD_SALT_LEN || expected.len() != PASSWORD_HASH_LEN {
+        return false;
+    }
+    let computed = argon2_hash(candidate, &salt);
+    rd_security::constant_time_eq(&computed, &expected)
+}
+
+/// Hashes raw `gui.password_protection_hash` input so plaintext never reaches config.
+fn prepare_config_value(namespace: &str, key: &str, value: Value) -> Value {
+    if namespace == "gui" && key == "password_protection_hash" {
+        if let Some(raw) = value.as_str() {
+            if !raw.is_empty() && !is_password_hash(raw) {
+                return Value::String(password_hash(raw));
+            }
+        }
+    }
+    value
 }
 
 struct TooltipText {
@@ -533,6 +587,7 @@ enum InputTarget {
     AddLinksArchivePassword,
     AddLinksDownloadPassword,
     AddLinksComment,
+    CommentPrompt,
     AddContainerInput,
     AddContainerPassword,
     ContainerPassword,
@@ -611,6 +666,17 @@ struct ClosePromptState {
     dont_ask_again: bool,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum WindowAction {
+    Minimize,
+    Activate,
+}
+
+struct CommentPromptState {
+    nodes: Vec<NodeId>,
+    text: String,
+}
+
 struct RowRenderSpec<'a> {
     projection: &'a TableProjection,
     columns: &'a ColumnState,
@@ -657,6 +723,12 @@ pub struct MainWindow {
     captcha_wizard: Option<CaptchaWizardState>,
     close_prompt: Option<ClosePromptState>,
     close_notice: Option<&'static str>,
+    close_handler_registered: bool,
+    pending_window_action: Option<WindowAction>,
+    about_open: bool,
+    quick_filter_open: bool,
+    comment_prompt: Option<CommentPromptState>,
+    last_engine: EngineState,
     myjd_draft: MyJdConnectForm,
     captcha: Option<CaptchaDialog>,
     captcha_origin: Rc<Cell<(f32, f32)>>,
@@ -804,6 +876,12 @@ impl MainWindow {
             captcha_wizard: None,
             close_prompt: None,
             close_notice: None,
+            close_handler_registered: false,
+            pending_window_action: None,
+            about_open: false,
+            quick_filter_open: false,
+            comment_prompt: None,
+            last_engine: state.status.engine,
             myjd_draft,
             captcha: None,
             captcha_origin: Rc::new(Cell::new((0.0, 0.0))),
@@ -868,12 +946,31 @@ impl MainWindow {
                 if attention.switch_tab && self.tab != Tab::Linkgrabber {
                     self.tab = Tab::Linkgrabber;
                 }
+                if attention.bring_to_front || attention.focus_window {
+                    self.pending_window_action = Some(WindowAction::Activate);
+                }
+                let _ = attention.flash_taskbar; // GPUI windows cannot flash the taskbar; the bubble is the cue.
                 if attention.action != NewLinksAction::Nothing {
                     self.bubbles
                         .push_bubble(BubbleKind::NewLinks, vec![growth.to_string()], now);
                 }
             }
             self.last_lg_count = lg_count;
+            let engine = state.status.engine;
+            if engine != self.last_engine {
+                match (self.last_engine, engine) {
+                    (previous, EngineState::Running) if previous != EngineState::Running => {
+                        self.bubbles
+                            .push_bubble(BubbleKind::DownloadStarted, Vec::new(), now);
+                    }
+                    (EngineState::Running, EngineState::Paused | EngineState::Stopped) => {
+                        self.bubbles
+                            .push_bubble(BubbleKind::DownloadStopped, Vec::new(), now);
+                    }
+                    _ => {}
+                }
+                self.last_engine = engine;
+            }
             if lg_changed {
                 self.lg_quick_cache.invalidate(now);
             }
@@ -997,10 +1094,21 @@ impl MainWindow {
         {
             self.input_target = InputTarget::None;
         }
-        if tab == Tab::Settings && self.selected_section == 10 {
+        if tab == Tab::Settings
+            && SETTINGS_SECTIONS
+                .get(self.selected_section)
+                .is_some_and(|section| section.id == "advanced")
+        {
             self.input_target = InputTarget::AdvancedSearch;
         }
         cx.notify();
+    }
+
+    fn settings_section_index(&self, id: &str) -> usize {
+        SETTINGS_SECTIONS
+            .iter()
+            .position(|section| section.id == id)
+            .unwrap_or(0)
     }
 
     fn default_download_folder(&self) -> String {
@@ -1285,6 +1393,37 @@ impl MainWindow {
         self.merge_error = None;
         self.input_target = InputTarget::None;
         cx.notify();
+    }
+
+    fn open_comment_prompt(&mut self, nodes: Vec<NodeId>, cx: &mut Context<Self>) {
+        if nodes.is_empty() {
+            return;
+        }
+        self.comment_prompt = Some(CommentPromptState {
+            nodes,
+            text: String::new(),
+        });
+        self.input_target = InputTarget::CommentPrompt;
+        cx.notify();
+    }
+
+    fn submit_comment_prompt(&mut self, cx: &mut Context<Self>) {
+        let Some(prompt) = self.comment_prompt.take() else {
+            return;
+        };
+        self.input_target = InputTarget::None;
+        let comment = if prompt.text.trim().is_empty() {
+            None
+        } else {
+            Some(prompt.text)
+        };
+        self.send(
+            UiCommand::SetComment {
+                nodes: prompt.nodes,
+                comment,
+            },
+            cx,
+        );
     }
 
     fn submit_merge_package(&mut self, cx: &mut Context<Self>) {
@@ -1741,7 +1880,7 @@ impl MainWindow {
                 .map_err(|_| "settings.validation.invalid_value"),
         };
         let value = match parsed {
-            Ok(value) => value,
+            Ok(value) => prepare_config_value(editor.namespace, editor.key, value),
             Err(reason) => {
                 self.set_settings_error(def, reason);
                 self.settings_editor = Some(editor);
@@ -1781,6 +1920,7 @@ impl MainWindow {
     }
 
     fn set_settings_field(&mut self, def: SettingsFieldDef, value: Value) {
+        let value = prepare_config_value(def.namespace, def.key, value);
         match SettingsModel::validate(def.namespace, def.key, &value) {
             Ok(()) => {
                 self.settings_errors
@@ -1883,9 +2023,21 @@ impl MainWindow {
 
     fn on_toolbar(&mut self, action: ToolbarAction, cx: &mut Context<Self>) {
         match action {
-            ToolbarAction::Start => self.send(UiCommand::StartDownloads, cx),
-            ToolbarAction::Pause => self.send(UiCommand::PauseDownloads, cx),
-            ToolbarAction::Stop => self.send(UiCommand::StopDownloads, cx),
+            ToolbarAction::Start => {
+                self.send(UiCommand::StartDownloads, cx);
+                self.bubbles
+                    .push_bubble(BubbleKind::StartPauseStop, Vec::new(), now_ms());
+            }
+            ToolbarAction::Pause => {
+                self.send(UiCommand::PauseDownloads, cx);
+                self.bubbles
+                    .push_bubble(BubbleKind::StartPauseStop, Vec::new(), now_ms());
+            }
+            ToolbarAction::Stop => {
+                self.send(UiCommand::StopDownloads, cx);
+                self.bubbles
+                    .push_bubble(BubbleKind::StartPauseStop, Vec::new(), now_ms());
+            }
             ToolbarAction::StopMark => {
                 let nodes = self.selection_nodes(false);
                 self.send(UiCommand::SetStopMark(nodes), cx);
@@ -1929,7 +2081,7 @@ impl MainWindow {
                 self.send(UiCommand::RequestSnapshot, cx);
             }
             ToolbarAction::Settings => {
-                self.selected_section = 0;
+                self.selected_section = self.settings_section_index("general");
                 self.set_tab(Tab::Settings, cx);
             }
         }
@@ -2031,6 +2183,12 @@ impl MainWindow {
             }
             DownloadsMenuAction::SetPriority(priority) => {
                 self.send(UiCommand::SetPriority { nodes, priority }, cx);
+            }
+            DownloadsMenuAction::SetChunks(chunks) => {
+                self.send(UiCommand::SetChunks { nodes, chunks }, cx);
+            }
+            DownloadsMenuAction::SetComment => {
+                self.open_comment_prompt(nodes, cx);
             }
             DownloadsMenuAction::MoveUp => {
                 self.send(
@@ -2172,6 +2330,9 @@ impl MainWindow {
             LinkGrabberMenuAction::Enabled(enabled) => {
                 self.send(UiCommand::SetEnabled { nodes, enabled }, cx);
             }
+            LinkGrabberMenuAction::SetComment => {
+                self.open_comment_prompt(nodes, cx);
+            }
             LinkGrabberMenuAction::MergeToPackage => self.open_merge_package(cx),
             LinkGrabberMenuAction::Delete => {
                 self.request_delete(nodes, false, false, cx);
@@ -2251,7 +2412,7 @@ impl MainWindow {
                 self.request_delete(nodes, false, false, cx);
             }
             BottomAction::QuickSettings => {
-                self.selected_section = 0;
+                self.selected_section = self.settings_section_index("general");
                 self.set_tab(Tab::Settings, cx);
             }
             BottomAction::Search => {
@@ -2269,14 +2430,7 @@ impl MainWindow {
                 cx.notify();
             }
             BottomAction::QuickFilter => {
-                let presets = quick_filter_presets();
-                let current = self.downloads.quick_filter().status;
-                let index = presets
-                    .iter()
-                    .position(|(preset, _)| *preset == current)
-                    .unwrap_or(0);
-                let next = presets[(index + 1) % presets.len()].0;
-                self.downloads.set_quick_filter(status_preset_filter(next));
+                self.quick_filter_open = !self.quick_filter_open;
                 cx.notify();
             }
         }
@@ -2335,7 +2489,7 @@ impl MainWindow {
                 self.send(UiCommand::RequestSnapshot, cx);
             }
             LinkGrabberBottomAction::QuickSettings => {
-                self.selected_section = 5;
+                self.selected_section = self.settings_section_index("linkgrabber");
                 self.set_tab(Tab::Settings, cx);
             }
             LinkGrabberBottomAction::Search => {
@@ -2384,7 +2538,7 @@ impl MainWindow {
             "add_links" => self.open_add_links(cx),
             "add_container" => self.open_add_container(cx),
             "open_settings" => {
-                self.selected_section = 0;
+                self.selected_section = self.settings_section_index("general");
                 self.set_tab(Tab::Settings, cx);
             }
             "open_myjd" => self.set_tab(Tab::MyJd, cx),
@@ -2401,8 +2555,12 @@ impl MainWindow {
                 self.nudge_inline("general", "DownloadSpeedLimit", true, cx);
             }
             "captcha_mode" | "captcha_solver_services" | "captcha_use_solver_accounts" => {
-                self.selected_section = 2;
+                self.selected_section = self.settings_section_index("captcha");
                 self.set_tab(Tab::Settings, cx);
+            }
+            "about_app" => {
+                self.about_open = true;
+                cx.notify();
             }
             _ => {
                 self.error_banner = Some(format!(
@@ -2499,6 +2657,8 @@ impl MainWindow {
             || self.captcha_wizard.is_some()
             || self.close_prompt.is_some()
             || self.close_notice.is_some()
+            || self.about_open
+            || self.comment_prompt.is_some()
             || self.captcha.is_some()
             || self.password.is_locked()
     }
@@ -2733,6 +2893,9 @@ impl MainWindow {
             InputTarget::AddLinksArchivePassword => Some(&mut self.add_links.archive_password),
             InputTarget::AddLinksDownloadPassword => Some(&mut self.add_links.download_password),
             InputTarget::AddLinksComment => Some(&mut self.add_links.comment),
+            InputTarget::CommentPrompt => {
+                self.comment_prompt.as_mut().map(|prompt| &mut prompt.text)
+            }
             InputTarget::AddContainerInput => {
                 self.add_container.as_mut().map(|dialog| &mut dialog.input)
             }
@@ -2949,8 +3112,19 @@ impl MainWindow {
     }
 
     fn escape_top(&mut self, cx: &mut Context<Self>) {
+        if self.about_open {
+            self.about_open = false;
+            cx.notify();
+            return;
+        }
         if self.close_prompt.is_some() {
             self.close_prompt = None;
+            cx.notify();
+            return;
+        }
+        if self.comment_prompt.is_some() {
+            self.comment_prompt = None;
+            self.input_target = InputTarget::None;
             cx.notify();
             return;
         }
@@ -3030,6 +3204,7 @@ impl MainWindow {
         self.blur_search(true);
         self.input_target = InputTarget::None;
         self.column_chooser_open = false;
+        self.quick_filter_open = false;
         self.status_overflow_open = false;
         self.search_category_open = false;
         self.menu_open = None;
@@ -3038,6 +3213,11 @@ impl MainWindow {
     }
 
     fn accept_top(&mut self, cx: &mut Context<Self>) -> bool {
+        if self.about_open {
+            self.about_open = false;
+            cx.notify();
+            return true;
+        }
         if self.close_prompt.is_some() {
             if let Some(prompt) = self.close_prompt.clone() {
                 self.apply_close_choice(OnCloseAction::Exit, prompt.dont_ask_again, cx);
@@ -3047,6 +3227,10 @@ impl MainWindow {
         if self.close_notice.is_some() {
             self.close_notice = None;
             cx.quit();
+            return true;
+        }
+        if self.comment_prompt.is_some() {
+            self.submit_comment_prompt(cx);
             return true;
         }
         if self.confirm_delete.is_some() {
@@ -3144,6 +3328,18 @@ impl MainWindow {
         self.run_close_resolution(resolution, cx);
     }
 
+    fn handle_window_close(&mut self, cx: &mut Context<Self>) -> bool {
+        let has_tray = self.state.has_tray;
+        let resolution = self.close_model.resolve_close(has_tray);
+        match resolution {
+            CloseResolution::Exit => true,
+            other => {
+                self.run_close_resolution(other, cx);
+                false
+            }
+        }
+    }
+
     fn run_close_resolution(&mut self, resolution: CloseResolution, cx: &mut Context<Self>) {
         match resolution {
             CloseResolution::Ask => {
@@ -3157,8 +3353,13 @@ impl MainWindow {
                 self.close_notice = Some(notice_key);
                 cx.notify();
             }
-            CloseResolution::ToTray | CloseResolution::ToTaskbar => {
-                self.close_notice = Some(NOTICE_TRAY_UNAVAILABLE_KEY);
+            CloseResolution::ToTaskbar => {
+                self.pending_window_action = Some(WindowAction::Minimize);
+                cx.notify();
+            }
+            CloseResolution::ToTray => {
+                // This GPUI build has no hide-to-tray call, so minimizing keeps the app running.
+                self.pending_window_action = Some(WindowAction::Minimize);
                 cx.notify();
             }
         }
@@ -3181,24 +3382,6 @@ impl MainWindow {
         }
     }
 
-    fn submit_myjd(&mut self, cx: &mut Context<Self>) {
-        let form = self.myjd_draft.clone();
-        let vm = MyJdViewModel::from_state(&self.state, form);
-        match vm.connect() {
-            Ok(command) => self.send(command, cx),
-            Err(fields) => {
-                self.error_banner = Some(
-                    fields
-                        .iter()
-                        .map(|f| self.i18n.t(f.error_key()).to_owned())
-                        .collect::<Vec<_>>()
-                        .join(" "),
-                );
-                cx.notify();
-            }
-        }
-    }
-
     fn dispatch_local(&mut self, local: LocalAction, cx: &mut Context<Self>) {
         match local {
             LocalAction::OpenAddLinksDialog => self.open_add_links(cx),
@@ -3206,7 +3389,13 @@ impl MainWindow {
             LocalAction::FocusSearch => {
                 self.input_target = match self.tab {
                     Tab::Linkgrabber => InputTarget::SearchLinkgrabber,
-                    Tab::Settings if self.selected_section == 10 => InputTarget::AdvancedSearch,
+                    Tab::Settings
+                        if SETTINGS_SECTIONS
+                            .get(self.selected_section)
+                            .is_some_and(|section| section.id == "advanced") =>
+                    {
+                        InputTarget::AdvancedSearch
+                    }
                     _ => InputTarget::SearchDownloads,
                 };
                 self.search_category_open = false;
@@ -3802,7 +3991,10 @@ impl MainWindow {
             Entry::Menu(DownloadsMenuAction::MoveDown, move_state),
             Entry::Menu(DownloadsMenuAction::MoveBottom, move_state),
             Entry::Sep,
-            Entry::Menu(DownloadsMenuAction::MergeSameNamedPackages, move_state),
+            Entry::Menu(
+                DownloadsMenuAction::MergeSameNamedPackages,
+                ActionState::disabled("disabled.not_available"),
+            ),
             Entry::Toolbar(ToolbarAction::ClipboardMonitor),
             Entry::Toolbar(ToolbarAction::AutoReconnect),
             Entry::Toolbar(ToolbarAction::GlobalPremium),
@@ -3857,7 +4049,7 @@ impl MainWindow {
                         TOOLBAR_BUTTON,
                         TOOLBAR_ICON,
                     );
-                    row = row.child(if item.state.enabled {
+                    let child = if item.state.enabled {
                         button
                             .on_click(
                                 cx.listener(move |this, _, _, cx| this.on_toolbar(action, cx)),
@@ -3865,7 +4057,30 @@ impl MainWindow {
                             .into_any_element()
                     } else {
                         button.into_any_element()
-                    });
+                    };
+                    let mut wrapper = div().relative().flex_none().child(child);
+                    if action == ToolbarAction::SpeedLimiter && item.active == Some(true) {
+                        let limit = self
+                            .state
+                            .config_value("general", "DownloadSpeedLimit")
+                            .and_then(Value::as_i64)
+                            .unwrap_or(0);
+                        if limit > 0 {
+                            wrapper = wrapper.child(
+                                div()
+                                    .absolute()
+                                    .bottom(px(-2.0))
+                                    .right(px(-2.0))
+                                    .px(px(2.0))
+                                    .rounded_sm()
+                                    .bg(to_gpui_color(tokens.accent))
+                                    .text_color(to_gpui_color(tokens.surface))
+                                    .text_size(px(8.0))
+                                    .child(SharedString::from(format_bytes(limit))),
+                            );
+                        }
+                    }
+                    row = row.child(wrapper);
                     index += 1;
                 }
                 Entry::Menu(action, state) => {
@@ -3895,9 +4110,37 @@ impl MainWindow {
         row
     }
 
+    fn status_indicator_budget(&self) -> f32 {
+        const RIGHT_AREA: f32 = 180.0;
+        self.last_geometry
+            .map(|geometry| (geometry.width as f32 - RIGHT_AREA).max(200.0))
+            .unwrap_or(1000.0)
+    }
+
+    fn premium_tooltip(&self) -> String {
+        let mut lines = Vec::new();
+        for account in self.state.accounts.iter().filter(|account| account.valid) {
+            let left = account
+                .traffic_left
+                .map(format_bytes)
+                .unwrap_or_else(|| "?".to_owned());
+            let max = account
+                .traffic_max
+                .map(format_bytes)
+                .unwrap_or_else(|| "?".to_owned());
+            lines.push(
+                self.i18n
+                    .format("statusbar.traffic", &[&account.hoster, &left, &max]),
+            );
+        }
+        lines.join("\n")
+    }
+
     fn render_status_bar(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let tokens = &self.theme.tokens;
-        let (visible, overflow) = self.status.layout_indicators(&self.i18n, 1000.0);
+        let (visible, overflow) = self
+            .status
+            .layout_indicators(&self.i18n, self.status_indicator_budget());
         let mut left = div()
             .flex()
             .flex_row()
@@ -3922,33 +4165,48 @@ impl MainWindow {
             );
         }
         let mut speed_text = String::new();
+        let traffic_tooltip = self.premium_tooltip();
         for indicator in &visible {
             if indicator.id == "speed" {
                 speed_text = indicator.text.clone();
                 continue;
             }
             let id_text = indicator.id.to_owned();
-            left = left.child(
-                div()
-                    .id(format!("status-{}", indicator.id))
-                    .px_1()
-                    .h(px(STATUS_BAR_FIXED))
-                    .flex()
-                    .items_center()
-                    .rounded_sm()
-                    .hover(|this| this.bg(to_gpui_color(tokens.hover_row)))
-                    .on_click(cx.listener(move |this, _, _, cx| {
-                        if id_text == "premium" {
-                            this.selected_section = 7;
-                            this.set_tab(Tab::Settings, cx);
-                        } else if id_text == "captcha" {
-                            this.selected_section = 2;
-                            this.set_tab(Tab::Settings, cx);
-                        }
-                        cx.notify();
-                    }))
-                    .child(SharedString::from(indicator.text.clone())),
-            );
+            let text = if matches!(indicator.id, "crawler" | "linkcheck") {
+                format!("{} {}", STATUS_SPINNER_GLYPH, indicator.text)
+            } else {
+                indicator.text.clone()
+            };
+            let mut item = div()
+                .id(format!("status-{}", indicator.id))
+                .px_1()
+                .h(px(STATUS_BAR_FIXED))
+                .flex()
+                .items_center()
+                .rounded_sm()
+                .hover(|this| this.bg(to_gpui_color(tokens.hover_row)))
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    if id_text == "premium" {
+                        let index = this.settings_section_index("gui");
+                        this.selected_section = index;
+                        this.set_tab(Tab::Settings, cx);
+                    } else if id_text == "captcha" {
+                        let index = this.settings_section_index("captcha");
+                        this.selected_section = index;
+                        this.set_tab(Tab::Settings, cx);
+                    }
+                    cx.notify();
+                }))
+                .child(SharedString::from(text));
+            if indicator.id == "premium" && !traffic_tooltip.is_empty() {
+                item = with_tooltip(
+                    item,
+                    SharedString::from(traffic_tooltip.clone()),
+                    to_gpui_color(tokens.tooltip_bg),
+                    to_gpui_color(tokens.tooltip_fg),
+                );
+            }
+            left = left.child(item);
         }
         if overflow > 0 {
             left = left.child(
@@ -4028,7 +4286,9 @@ impl MainWindow {
             return None;
         }
         let tokens = &self.theme.tokens;
-        let (visible, _) = self.status.layout_indicators(&self.i18n, 1000.0);
+        let (visible, _) = self
+            .status
+            .layout_indicators(&self.i18n, self.status_indicator_budget());
         let all = self.status.indicators(&self.i18n);
         let hidden: Vec<_> = all.into_iter().skip(visible.len()).collect();
         let mut card = div()
@@ -4053,10 +4313,12 @@ impl MainWindow {
                     .on_click(cx.listener(move |this, _, _, cx| {
                         this.status_overflow_open = false;
                         if id_text == "premium" {
-                            this.selected_section = 7;
+                            let index = this.settings_section_index("gui");
+                            this.selected_section = index;
                             this.set_tab(Tab::Settings, cx);
                         } else if id_text == "captcha" {
-                            this.selected_section = 2;
+                            let index = this.settings_section_index("captcha");
+                            this.selected_section = index;
                             this.set_tab(Tab::Settings, cx);
                         }
                         cx.notify();
@@ -4078,6 +4340,78 @@ impl MainWindow {
                     MouseButton::Left,
                     cx.listener(|this, _, _, cx| {
                         this.status_overflow_open = false;
+                        cx.notify();
+                    }),
+                )
+                .child(card),
+        )
+    }
+
+    fn render_quick_filter_popover(&self, cx: &mut Context<Self>) -> Option<Div> {
+        if !self.quick_filter_open {
+            return None;
+        }
+        let tokens = &self.theme.tokens;
+        let current = self.downloads.quick_filter().status;
+        let mut card = div()
+            .id("quick-filter-card")
+            .flex()
+            .flex_col()
+            .gap(px(1.0))
+            .p_1()
+            .min_w(px(160.0))
+            .bg(to_gpui_color(tokens.panel))
+            .border_1()
+            .border_color(to_gpui_color(tokens.border))
+            .text_color(to_gpui_color(tokens.fg))
+            .text_xs()
+            .child(
+                div()
+                    .px_1()
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .child(SharedString::from(
+                        self.i18n.t("action.quick_filter").to_owned(),
+                    )),
+            );
+        for (preset, key) in quick_filter_presets() {
+            let selected = preset == current;
+            let label = self.i18n.t(key).to_owned();
+            card = card.child(
+                div()
+                    .id(format!("quick-filter-{key}"))
+                    .px_1()
+                    .h(px(20.0))
+                    .flex()
+                    .flex_row()
+                    .items_center()
+                    .gap_1()
+                    .when(selected, |this| this.bg(to_gpui_color(tokens.selected_row)))
+                    .hover(|this| this.bg(to_gpui_color(tokens.hover_row)))
+                    .text_color(to_gpui_color(tokens.fg))
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        this.downloads
+                            .set_quick_filter(status_preset_filter(preset));
+                        this.quick_filter_open = false;
+                        cx.notify();
+                    }))
+                    .when(selected, |this| this.child(SharedString::from("✓")))
+                    .child(SharedString::from(label)),
+            );
+        }
+        Some(
+            div()
+                .absolute()
+                .top(px(0.0))
+                .left(px(0.0))
+                .size_full()
+                .flex()
+                .items_end()
+                .justify_start()
+                .p_1()
+                .on_mouse_down(
+                    MouseButton::Left,
+                    cx.listener(|this, _, _, cx| {
+                        this.quick_filter_open = false;
                         cx.notify();
                     }),
                 )
@@ -4174,12 +4508,19 @@ impl MainWindow {
         row
     }
 
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "file cell renders chevron, status, stop marker and name for one row"
+    )]
     fn render_file_cell(
         &self,
         proj: &TableProjection,
         node: NodeId,
         visual: &crate::views::downloads::RowVisual,
         width: f32,
+        ix: usize,
+        linkgrabber: bool,
+        cx: &mut Context<Self>,
     ) -> Div {
         let tokens = &self.theme.tokens;
         let mut cell = div()
@@ -4200,11 +4541,34 @@ impl MainWindow {
             } else {
                 "▸"
             };
+            let package = match node {
+                NodeId::Package(pkg) => Some(pkg),
+                NodeId::Link(_) => None,
+            };
             cell = cell
                 .child(
                     div()
-                        .w(px(10.0))
+                        .id(("file-chevron", ix))
+                        .w(px(12.0))
+                        .h_full()
                         .flex_none()
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .hover(|this| this.bg(to_gpui_color(tokens.hover_row)))
+                        .on_click(cx.listener(move |this, _, _, cx| {
+                            let Some(pkg) = package else {
+                                return;
+                            };
+                            if linkgrabber {
+                                this.linkgrabber.toggle_expanded(pkg);
+                                this.persist_linkgrabber_state(cx);
+                            } else {
+                                this.downloads.toggle_expanded(pkg);
+                                this.persist_downloads_state(cx);
+                            }
+                            cx.notify();
+                        }))
                         .child(SharedString::new_static(chevron)),
                 )
                 .child(icons::icon(
@@ -4233,7 +4597,7 @@ impl MainWindow {
                 let border = if rename.error.is_some() {
                     tokens.error
                 } else {
-                    tokens.accent
+                    tokens.focus_ring
                 };
                 cell = cell.child(
                     div()
@@ -4334,7 +4698,7 @@ impl MainWindow {
             let width = columns.width(column, defs);
             if column == Column::File {
                 cells.push(
-                    self.render_file_cell(projection, node, &visual, width)
+                    self.render_file_cell(projection, node, &visual, width, ix, linkgrabber, cx)
                         .into_any_element(),
                 );
                 continue;
@@ -4347,6 +4711,7 @@ impl MainWindow {
                 continue;
             }
             let text = format_cell(projection, node, column, &self.i18n);
+            let numeric = column_is_numeric(column);
             cells.push(
                 div()
                     .w(px(width))
@@ -4354,6 +4719,7 @@ impl MainWindow {
                     .flex_none()
                     .flex()
                     .items_center()
+                    .when(numeric, |this| this.justify_end())
                     .px(px(2.0))
                     .overflow_hidden()
                     .whitespace_nowrap()
@@ -4525,11 +4891,15 @@ impl MainWindow {
         let content = match empty {
             DownloadsEmptyState::Loading => div()
                 .p_4()
+                .flex_1()
+                .min_h(px(0.0))
                 .text_color(to_gpui_color(tokens.muted))
                 .child(SharedString::from(self.i18n.t("state.loading").to_owned()))
                 .into_any_element(),
             DownloadsEmptyState::Error => div()
                 .p_4()
+                .flex_1()
+                .min_h(px(0.0))
                 .flex()
                 .flex_col()
                 .gap_2()
@@ -4549,6 +4919,8 @@ impl MainWindow {
                 .into_any_element(),
             DownloadsEmptyState::Empty => div()
                 .p_4()
+                .flex_1()
+                .min_h(px(0.0))
                 .flex()
                 .flex_col()
                 .gap_1()
@@ -4569,6 +4941,8 @@ impl MainWindow {
                 .into_any_element(),
             DownloadsEmptyState::NoMatches => div()
                 .p_4()
+                .flex_1()
+                .min_h(px(0.0))
                 .text_color(to_gpui_color(tokens.muted))
                 .child(SharedString::from(self.i18n.t("empty.search").to_owned()))
                 .into_any_element(),
@@ -4680,6 +5054,51 @@ impl MainWindow {
             .flex_1()
             .min_h(px(0.0))
             .bg(to_gpui_color(tokens.surface));
+        if self.show_overview {
+            let links = self.state.linkgrabber.len();
+            let packages = self.state.linkgrabber.packages.len();
+            view = view.child(
+                div()
+                    .flex()
+                    .flex_row()
+                    .gap_4()
+                    .px_2()
+                    .py_1()
+                    .flex_none()
+                    .border_b_1()
+                    .border_color(to_gpui_color(tokens.separator))
+                    .bg(to_gpui_color(tokens.panel))
+                    .text_color(to_gpui_color(tokens.fg))
+                    .text_xs()
+                    .child(SharedString::from(
+                        self.i18n.format("overview.links", &[&links.to_string()]),
+                    ))
+                    .child(SharedString::from(
+                        self.i18n
+                            .format("overview.packages", &[&packages.to_string()]),
+                    )),
+            );
+        }
+        if self.show_properties {
+            let selected = self
+                .linkgrabber
+                .selection()
+                .iter()
+                .next()
+                .map(|node| format_cell(&self.linkgrabber, node, Column::File, &self.i18n))
+                .unwrap_or_default();
+            view = view.child(
+                div()
+                    .px_2()
+                    .py_1()
+                    .flex_none()
+                    .border_b_1()
+                    .border_color(to_gpui_color(tokens.separator))
+                    .bg(to_gpui_color(tokens.panel))
+                    .text_xs()
+                    .child(SharedString::from(selected)),
+            );
+        }
         let empty = linkgrabber_empty_state(&self.state, self.linkgrabber.visible_len());
         let mut body = div().flex().flex_row().flex_1().min_h(px(0.0));
         let mut table = div()
@@ -4708,6 +5127,8 @@ impl MainWindow {
                     .into_any_element(),
                 LinkGrabberEmptyState::Crawling => div()
                     .p_4()
+                    .flex_1()
+                    .min_h(px(0.0))
                     .text_color(to_gpui_color(tokens.muted))
                     .child(SharedString::from(crawling_text(
                         &self.i18n,
@@ -4717,6 +5138,8 @@ impl MainWindow {
                 LinkGrabberEmptyState::Empty => {
                     div()
                         .p_4()
+                        .flex_1()
+                        .min_h(px(0.0))
                         .flex()
                         .flex_col()
                         .gap_1()
@@ -4796,20 +5219,49 @@ impl MainWindow {
                 for row in rows {
                     let selected = selected_text.as_deref() == Some(row.as_str());
                     let row_text = row.clone();
+                    let remove_text = row.clone();
+                    let main = div()
+                        .id(format!("search-history-{}", row))
+                        .px_2()
+                        .h(px(20.0))
+                        .flex_1()
+                        .min_w(px(0.0))
+                        .flex()
+                        .items_center()
+                        .on_click(cx.listener(move |this, _, _, cx| {
+                            this.choose_search_suggestion(linkgrabber, &row_text, cx);
+                        }))
+                        .child(SharedString::from(row));
+                    let remove = div()
+                        .id(format!("search-history-remove-{}", remove_text))
+                        .px_1()
+                        .h(px(20.0))
+                        .flex()
+                        .items_center()
+                        .hover(|this| this.bg(to_gpui_color(tokens.hover_row)))
+                        .on_click(cx.listener(move |this, _, _, cx| {
+                            let now = now_ms();
+                            let outcome = if linkgrabber {
+                                this.linkgrabber_search.remove_suggestion(&remove_text, now)
+                            } else {
+                                this.downloads_search.remove_suggestion(&remove_text, now)
+                            };
+                            if outcome == SearchOutcome::HistoryRemoved {
+                                this.persist_search_history(cx);
+                            }
+                            cx.notify();
+                        }))
+                        .child(icons::icon(&self.theme, icons::keys::CLOSE, 10.0));
                     popup = popup.child(
                         div()
-                            .id(format!("search-history-{}", row))
-                            .px_2()
-                            .h(px(20.0))
                             .flex()
+                            .flex_row()
                             .items_center()
                             .when(selected, |this| this.bg(to_gpui_color(tokens.selected_row)))
                             .hover(|this| this.bg(to_gpui_color(tokens.hover_row)))
                             .text_color(to_gpui_color(tokens.fg))
-                            .on_click(cx.listener(move |this, _, _, cx| {
-                                this.choose_search_suggestion(linkgrabber, &row_text, cx);
-                            }))
-                            .child(SharedString::from(row)),
+                            .child(main)
+                            .child(remove),
                     );
                 }
                 col = col.child(popup);
@@ -4848,7 +5300,11 @@ impl MainWindow {
             }
             col = col.child(menu);
         }
-        let border = if active { tokens.accent } else { tokens.border };
+        let border = if active {
+            tokens.focus_ring
+        } else {
+            tokens.border
+        };
         let display = if text.is_empty() {
             self.i18n.t("search.placeholder").to_owned()
         } else {
@@ -4959,7 +5415,7 @@ impl MainWindow {
             .flex_row()
             .items_center()
             .h(px(BOTTOM_BAR_HEIGHT))
-            .px_1()
+            .px_2()
             .flex_none()
             .border_t_1()
             .border_color(to_gpui_color(tokens.separator))
@@ -5090,7 +5546,7 @@ impl MainWindow {
             .flex_row()
             .items_center()
             .h(px(BOTTOM_BAR_HEIGHT))
-            .px_1()
+            .px_2()
             .flex_none()
             .border_t_1()
             .border_color(to_gpui_color(tokens.separator))
@@ -5175,6 +5631,32 @@ impl MainWindow {
                 .child(SharedString::from(width_text))
                 .child(
                     self.text_button(
+                        format!("col-up-{:?}", column),
+                        SharedString::from("↑"),
+                        true,
+                        None,
+                    )
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        this.downloads_columns.move_column(column, -1);
+                        this.persist_downloads_state(cx);
+                        cx.notify();
+                    })),
+                )
+                .child(
+                    self.text_button(
+                        format!("col-down-{:?}", column),
+                        SharedString::from("↓"),
+                        true,
+                        None,
+                    )
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        this.downloads_columns.move_column(column, 1);
+                        this.persist_downloads_state(cx);
+                        cx.notify();
+                    })),
+                )
+                .child(
+                    self.text_button(
                         format!("col-dec-{:?}", column),
                         SharedString::from("-"),
                         true,
@@ -5252,7 +5734,7 @@ impl MainWindow {
                     .py(px(2.0))
                     .border_1()
                     .border_color(to_gpui_color(if active {
-                        tokens.accent
+                        tokens.focus_ring
                     } else {
                         tokens.border
                     }))
@@ -5433,7 +5915,7 @@ impl MainWindow {
                         .px_2()
                         .border_1()
                         .border_color(to_gpui_color(if active {
-                            tokens.accent
+                            tokens.focus_ring
                         } else {
                             tokens.border
                         }))
@@ -5525,7 +6007,7 @@ impl MainWindow {
                     .px_2()
                     .border_1()
                     .border_color(to_gpui_color(if active {
-                        tokens.accent
+                        tokens.focus_ring
                     } else {
                         tokens.border
                     }))
@@ -5750,7 +6232,7 @@ impl MainWindow {
                     }
                     list = list.child(accounts);
                 }
-                "plugins" => {
+                "plugins" | "basicauth" => {
                     if let Some(empty) = section_empty_state(section.id) {
                         list = list.child(
                             div()
@@ -5764,7 +6246,7 @@ impl MainWindow {
                 }
                 _ => {}
             }
-            if count == 0 && !matches!(section.id, "hoster" | "plugins") {
+            if count == 0 && !matches!(section.id, "hoster" | "plugins" | "basicauth") {
                 list = list.child(div().p_2().text_color(to_gpui_color(tokens.muted)).child(
                     SharedString::from(self.i18n.t("settings.section.empty").to_owned()),
                 ));
@@ -6080,7 +6562,7 @@ impl MainWindow {
                         .px_2()
                         .border_1()
                         .border_color(to_gpui_color(if pattern_active {
-                            tokens.accent
+                            tokens.focus_ring
                         } else {
                             tokens.border
                         }))
@@ -6208,7 +6690,7 @@ impl MainWindow {
                             .px_2()
                             .border_1()
                             .border_color(to_gpui_color(if value_active {
-                                tokens.accent
+                                tokens.focus_ring
                             } else {
                                 tokens.border
                             }))
@@ -6667,32 +7149,47 @@ impl MainWindow {
                     .child(SharedString::from(message.clone())),
             );
         }
-        let connect_enabled = vm.can_connect();
-        let disconnect_enabled = vm.can_disconnect();
+        // rd-host exposes no MyJD API, so connect/disconnect stay disabled rather than erroring.
+        let unavailable = self.i18n.t("disabled.not_available").to_owned();
+        let connect_tooltip = format!("{} - {unavailable}", self.i18n.t("action.connect"));
+        let disconnect_tooltip = format!("{} - {unavailable}", self.i18n.t("action.disconnect"));
         panel.child(
             div()
                 .flex()
-                .flex_row()
-                .gap_2()
+                .flex_col()
+                .gap_1()
                 .child(
-                    self.text_button(
-                        "myjd-connect",
-                        SharedString::from(self.i18n.t("action.connect").to_owned()),
-                        connect_enabled,
-                        None,
-                    )
-                    .on_click(cx.listener(|this, _, _, cx| this.submit_myjd(cx))),
+                    div()
+                        .text_color(to_gpui_color(tokens.muted))
+                        .child(SharedString::from(unavailable)),
                 )
                 .child(
-                    self.text_button(
-                        "myjd-disconnect",
-                        SharedString::from(self.i18n.t("action.disconnect").to_owned()),
-                        disconnect_enabled,
-                        None,
-                    )
-                    .on_click(cx.listener(|this, _, _, cx| {
-                        this.send(UiCommand::MyJdDisconnect, cx);
-                    })),
+                    div()
+                        .flex()
+                        .flex_row()
+                        .gap_2()
+                        .child(with_tooltip(
+                            self.text_button(
+                                "myjd-connect",
+                                SharedString::from(self.i18n.t("action.connect").to_owned()),
+                                false,
+                                None,
+                            ),
+                            SharedString::from(connect_tooltip),
+                            to_gpui_color(tokens.tooltip_bg),
+                            to_gpui_color(tokens.tooltip_fg),
+                        ))
+                        .child(with_tooltip(
+                            self.text_button(
+                                "myjd-disconnect",
+                                SharedString::from(self.i18n.t("action.disconnect").to_owned()),
+                                false,
+                                None,
+                            ),
+                            SharedString::from(disconnect_tooltip),
+                            to_gpui_color(tokens.tooltip_bg),
+                            to_gpui_color(tokens.tooltip_fg),
+                        )),
                 ),
         )
     }
@@ -6703,8 +7200,13 @@ impl MainWindow {
         }
         let tokens = &self.theme.tokens;
         let dialog = &self.add_links;
-        let width = dialog.size.width as f32;
+        let window_width = self
+            .last_geometry
+            .map(|geometry| geometry.width as f32)
+            .unwrap_or(1024.0);
+        let width = (dialog.size.width as f32).min((window_width - 16.0).max(320.0));
         let height = dialog.size.height as f32;
+        let left = ((window_width - width) / 2.0).max(8.0);
         let mut card = dialog_card(tokens, width)
             .min_h(px(height))
             .child(
@@ -6730,7 +7232,7 @@ impl MainWindow {
                     .border_1()
                     .border_color(to_gpui_color(
                         if self.input_target == InputTarget::AddLinksText {
-                            tokens.accent
+                            tokens.focus_ring
                         } else {
                             tokens.border
                         },
@@ -6827,113 +7329,88 @@ impl MainWindow {
         }
         let archive_masked = mask_secret(&dialog.archive_password);
         let download_masked = mask_secret(&dialog.download_password);
-        card = card
-            .child(self.input_box(
-                "add-links-archive-password",
-                self.i18n.t("dialog.add_links.archive_password"),
-                &archive_masked,
-                InputTarget::AddLinksArchivePassword,
-                self.input_target == InputTarget::AddLinksArchivePassword,
-                "",
-                cx,
-            ))
-            .child(self.input_box(
-                "add-links-download-password",
-                self.i18n.t("dialog.add_links.download_password"),
-                &download_masked,
-                InputTarget::AddLinksDownloadPassword,
-                self.input_target == InputTarget::AddLinksDownloadPassword,
-                "",
-                cx,
-            ))
-            .child(self.input_box(
-                "add-links-comment",
-                self.i18n.t("dialog.add_links.comment"),
-                &dialog.comment,
-                InputTarget::AddLinksComment,
-                self.input_target == InputTarget::AddLinksComment,
-                "",
-                cx,
-            ))
-            .child(
-                div()
-                    .flex()
-                    .flex_row()
-                    .items_center()
-                    .gap_2()
-                    .child(
-                        self.text_button(
-                            "add-links-priority",
-                            SharedString::from(format!(
-                                "{}: {}",
-                                self.i18n.t("dialog.add_links.priority"),
-                                self.i18n.t(priority_label_key(dialog.priority))
-                            )),
-                            true,
-                            None,
-                        )
-                        .on_click(cx.listener(|this, _, _, cx| {
-                            let levels = [
-                                Priority::Lowest,
-                                Priority::Low,
-                                Priority::Lower,
-                                Priority::Normal,
-                                Priority::Higher,
-                                Priority::High,
-                                Priority::Highest,
-                            ];
-                            let index = levels
-                                .iter()
-                                .position(|p| *p == this.add_links.priority)
-                                .unwrap_or(3);
-                            this.add_links.priority = levels[(index + 1) % levels.len()];
-                            cx.notify();
-                        })),
+        card = card.child(self.input_box(
+            "add-links-comment",
+            self.i18n.t("dialog.add_links.comment"),
+            &dialog.comment,
+            InputTarget::AddLinksComment,
+            self.input_target == InputTarget::AddLinksComment,
+            "",
+            cx,
+        ));
+        card = card.child(
+            div()
+                .flex()
+                .flex_row()
+                .items_end()
+                .gap_1()
+                .child(div().flex_1().min_w(px(0.0)).child(self.input_box(
+                    "add-links-archive-password",
+                    self.i18n.t("dialog.add_links.archive_password"),
+                    &archive_masked,
+                    InputTarget::AddLinksArchivePassword,
+                    self.input_target == InputTarget::AddLinksArchivePassword,
+                    "",
+                    cx,
+                )))
+                .child(
+                    self.text_button(
+                        "add-links-extract",
+                        SharedString::from(self.i18n.t("dialog.add_links.extract").to_owned()),
+                        true,
+                        Some(dialog.extract),
                     )
-                    .child(
-                        self.text_button(
-                            "add-links-extract",
-                            SharedString::from(self.i18n.t("dialog.add_links.extract").to_owned()),
-                            true,
-                            Some(dialog.extract),
-                        )
-                        .on_click(cx.listener(|this, _, _, cx| {
-                            this.add_links.extract = !this.add_links.extract;
-                            cx.notify();
-                        })),
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        this.add_links.extract = !this.add_links.extract;
+                        cx.notify();
+                    })),
+                ),
+        );
+        card = card.child(
+            div()
+                .flex()
+                .flex_row()
+                .items_end()
+                .gap_1()
+                .child(div().flex_1().min_w(px(0.0)).child(self.input_box(
+                    "add-links-download-password",
+                    self.i18n.t("dialog.add_links.download_password"),
+                    &download_masked,
+                    InputTarget::AddLinksDownloadPassword,
+                    self.input_target == InputTarget::AddLinksDownloadPassword,
+                    "",
+                    cx,
+                )))
+                .child(
+                    self.text_button(
+                        "add-links-priority",
+                        SharedString::from(format!(
+                            "{}: {}",
+                            self.i18n.t("dialog.add_links.priority"),
+                            self.i18n.t(priority_label_key(dialog.priority))
+                        )),
+                        true,
+                        None,
                     )
-                    .child(
-                        self.text_button(
-                            "add-links-deep",
-                            SharedString::from(
-                                self.i18n.t("dialog.add_links.deep_analyse").to_owned(),
-                            ),
-                            true,
-                            Some(dialog.deep_analyse),
-                        )
-                        .on_click(cx.listener(|this, _, _, cx| {
-                            this.add_links.deep_analyse = !this.add_links.deep_analyse;
-                            cx.notify();
-                        })),
-                    )
-                    .child(
-                        self.text_button(
-                            "add-links-packagizer",
-                            SharedString::from(
-                                self.i18n
-                                    .t("dialog.add_links.overwrite_packagizer")
-                                    .to_owned(),
-                            ),
-                            true,
-                            Some(dialog.overwrite_packagizer),
-                        )
-                        .on_click(cx.listener(|this, _, _, cx| {
-                            this.add_links.overwrite_packagizer =
-                                !this.add_links.overwrite_packagizer;
-                            cx.notify();
-                        })),
-                    ),
-            );
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        let levels = [
+                            Priority::Lowest,
+                            Priority::Low,
+                            Priority::Lower,
+                            Priority::Normal,
+                            Priority::Higher,
+                            Priority::High,
+                            Priority::Highest,
+                        ];
+                        let index = levels
+                            .iter()
+                            .position(|p| *p == this.add_links.priority)
+                            .unwrap_or(3);
+                        this.add_links.priority = levels[(index + 1) % levels.len()];
+                        cx.notify();
+                    })),
+                ),
+        );
         for error_key in &self.add_links_error {
             card = card.child(
                 div()
@@ -6945,8 +7422,37 @@ impl MainWindow {
             div()
                 .flex()
                 .flex_row()
-                .justify_end()
+                .items_center()
                 .gap_2()
+                .child(
+                    self.text_button(
+                        "add-links-deep",
+                        SharedString::from(self.i18n.t("dialog.add_links.deep_analyse").to_owned()),
+                        true,
+                        Some(dialog.deep_analyse),
+                    )
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        this.add_links.deep_analyse = !this.add_links.deep_analyse;
+                        cx.notify();
+                    })),
+                )
+                .child(
+                    self.text_button(
+                        "add-links-packagizer",
+                        SharedString::from(
+                            self.i18n
+                                .t("dialog.add_links.overwrite_packagizer")
+                                .to_owned(),
+                        ),
+                        true,
+                        Some(dialog.overwrite_packagizer),
+                    )
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        this.add_links.overwrite_packagizer = !this.add_links.overwrite_packagizer;
+                        cx.notify();
+                    })),
+                )
+                .child(div().flex_1())
                 .child(
                     self.text_button(
                         "add-links-cancel",
@@ -6966,7 +7472,8 @@ impl MainWindow {
                     .on_click(cx.listener(|this, _, _, cx| this.submit_add_links(cx))),
                 ),
         );
-        Some(modal_overlay(tokens, card))
+        // Modeless dialog: no full-window backdrop so the table stays interactive.
+        Some(div().absolute().top(px(96.0)).left(px(left)).child(card))
     }
 
     fn render_add_container(&self, cx: &mut Context<Self>) -> Option<Div> {
@@ -8002,6 +8509,91 @@ impl MainWindow {
         Some(modal_overlay(tokens, card))
     }
 
+    fn render_about(&self, cx: &mut Context<Self>) -> Option<Div> {
+        if !self.about_open {
+            return None;
+        }
+        let tokens = &self.theme.tokens;
+        let version = env!("CARGO_PKG_VERSION");
+        let card = dialog_card(tokens, 360.0)
+            .child(
+                div()
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .child(SharedString::from(self.i18n.t("action.about").to_owned())),
+            )
+            .child(SharedString::from(self.i18n.t("about.product").to_owned()))
+            .child(SharedString::from(
+                self.i18n.format("about.version", &[version]),
+            ))
+            .child(
+                div().flex().flex_row().justify_end().child(
+                    self.text_button(
+                        "about-ok",
+                        SharedString::from(self.i18n.t("action.ok").to_owned()),
+                        true,
+                        Some(true),
+                    )
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        this.about_open = false;
+                        cx.notify();
+                    })),
+                ),
+            );
+        Some(modal_overlay(tokens, card))
+    }
+
+    fn render_comment_prompt(&self, cx: &mut Context<Self>) -> Option<Div> {
+        let prompt = self.comment_prompt.as_ref()?;
+        let tokens = &self.theme.tokens;
+        let card = dialog_card(tokens, 380.0)
+            .child(
+                div()
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .child(SharedString::from(
+                        self.i18n.t("action.set_comment").to_owned(),
+                    )),
+            )
+            .child(self.input_box(
+                "comment-prompt",
+                self.i18n.t("dialog.add_links.comment"),
+                &prompt.text,
+                InputTarget::CommentPrompt,
+                self.input_target == InputTarget::CommentPrompt,
+                "",
+                cx,
+            ))
+            .child(
+                div()
+                    .flex()
+                    .flex_row()
+                    .justify_end()
+                    .gap_2()
+                    .child(
+                        self.text_button(
+                            "comment-cancel",
+                            SharedString::from(self.i18n.t("action.cancel").to_owned()),
+                            true,
+                            None,
+                        )
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            this.comment_prompt = None;
+                            this.input_target = InputTarget::None;
+                            cx.notify();
+                        })),
+                    )
+                    .child(
+                        self.text_button(
+                            "comment-ok",
+                            SharedString::from(self.i18n.t("action.ok").to_owned()),
+                            true,
+                            Some(true),
+                        )
+                        .on_click(cx.listener(|this, _, _, cx| this.submit_comment_prompt(cx))),
+                    ),
+            );
+        Some(modal_overlay(tokens, card))
+    }
+
     fn render_close_prompt(&self, cx: &mut Context<Self>) -> Option<Div> {
         let prompt = self.close_prompt.as_ref()?;
         let tokens = &self.theme.tokens;
@@ -8181,7 +8773,7 @@ impl MainWindow {
             | TrayAction::EditorParallelDownloads
             | TrayAction::EditorParallelDownloadsPerHost
             | TrayAction::EditorSpeedLimit => {
-                self.selected_section = 0;
+                self.selected_section = self.settings_section_index("general");
                 self.set_tab(Tab::Settings, cx);
             }
             TrayAction::Exit => cx.quit(),
@@ -8382,32 +8974,42 @@ impl MainWindow {
         let tokens = &self.theme.tokens;
         let mut out = Vec::new();
         for entry in entries {
-            let enabled = entry.state.enabled;
+            let has_children = entry.is_submenu();
+            let supported = match entry.action {
+                Some(action) => downloads_action_supported(action),
+                None => {
+                    has_children
+                        && entry.children.iter().any(|child| {
+                            child.action.map(downloads_action_supported).unwrap_or(true)
+                        })
+                }
+            };
+            let enabled = entry.state.enabled && supported;
+            let reason = if supported {
+                entry.state.reason_key
+            } else {
+                Some("disabled.not_available")
+            };
+            let expanded = has_children && self.menu_submenu.as_deref() == Some(entry.label_key);
             let label = self.i18n.t(entry.label_key).to_owned();
             let tooltip = if enabled {
                 label.clone()
             } else {
                 format!(
                     "{label} - {}",
-                    self.i18n.t(entry
-                        .state
-                        .reason_key
-                        .unwrap_or("disabled.nothing_selected"))
+                    self.i18n.t(reason.unwrap_or("disabled.nothing_selected"))
                 )
             };
-            let mut row = div()
+            let mut main = div()
                 .id(format!("ctx-{}-{}", entry.label_key, depth))
                 .px_1()
                 .h(px(21.0))
+                .flex_1()
+                .min_w(px(0.0))
                 .flex()
                 .flex_row()
                 .items_center()
                 .gap_1()
-                .text_color(to_gpui_color(if enabled {
-                    tokens.fg
-                } else {
-                    tokens.disabled
-                }))
                 .child(
                     div().w(px(16.0)).flex_none().child(
                         entry
@@ -8417,7 +9019,7 @@ impl MainWindow {
                     ),
                 );
             if let Some(checked) = entry.checked {
-                row = row.child(icons::icon(
+                main = main.child(icons::icon(
                     &self.theme,
                     if checked {
                         icons::keys::CHECKBOX_ON
@@ -8427,27 +9029,33 @@ impl MainWindow {
                     12.0,
                 ));
             }
-            row = row.child(
+            main = main.child(
                 div()
                     .flex_1()
                     .truncate()
                     .child(SharedString::from(label.clone())),
             );
             if let Some(accel) = entry.accelerator {
-                row = row.child(
+                main = main.child(
                     div()
                         .flex_none()
                         .text_color(to_gpui_color(tokens.menu_accelerator))
                         .child(SharedString::from(accel.to_owned())),
                 );
             }
-            if entry.is_submenu() {
-                let expanded = self.menu_submenu.as_deref() == Some(entry.label_key);
-                row = row
-                    .child(SharedString::from(if expanded { "▾" } else { "▸" }))
-                    .when(enabled, |this| {
-                        let key = entry.label_key.to_owned();
-                        this.on_click(cx.listener(move |this, _, _, cx| {
+            if enabled {
+                if let Some(action) = entry.action {
+                    main = main
+                        .hover(|this| this.bg(to_gpui_color(tokens.hover_row)))
+                        .on_click(cx.listener(move |this, _, _, cx| {
+                            this.menu_submenu = None;
+                            this.on_downloads_menu_action(action, cx);
+                        }));
+                } else if has_children {
+                    let key = entry.label_key.to_owned();
+                    main = main
+                        .hover(|this| this.bg(to_gpui_color(tokens.hover_row)))
+                        .on_click(cx.listener(move |this, _, _, cx| {
                             this.menu_submenu =
                                 if this.menu_submenu.as_deref() == Some(key.as_str()) {
                                     None
@@ -8455,29 +9063,43 @@ impl MainWindow {
                                     Some(key.clone())
                                 };
                             cx.notify();
-                        }))
-                    });
-                out.push(row.into_any_element());
-                if expanded {
-                    let children =
-                        self.render_downloads_context_entries(&entry.children, depth + 1, cx);
-                    let mut nested = div().flex().flex_col().pl(px(12.0));
-                    for child in children {
-                        nested = nested.child(child);
-                    }
-                    out.push(nested.into_any_element());
-                }
-                continue;
-            }
-            if enabled {
-                if let Some(action) = entry.action {
-                    row = row
-                        .hover(|this| this.bg(to_gpui_color(tokens.hover_row)))
-                        .on_click(cx.listener(move |this, _, _, cx| {
-                            this.menu_submenu = None;
-                            this.on_downloads_menu_action(action, cx);
                         }));
                 }
+            }
+            let mut row = div()
+                .id(format!("ctx-row-{}-{}", entry.label_key, depth))
+                .flex()
+                .flex_row()
+                .items_center()
+                .text_color(to_gpui_color(if enabled {
+                    tokens.fg
+                } else {
+                    tokens.disabled
+                }))
+                .child(main);
+            if has_children {
+                let key = entry.label_key.to_owned();
+                let mut chevron = div()
+                    .id(format!("ctx-expand-{}-{}", entry.label_key, depth))
+                    .px_1()
+                    .h(px(21.0))
+                    .flex()
+                    .items_center()
+                    .child(SharedString::from(if expanded { "▾" } else { "▸" }));
+                if enabled {
+                    chevron = chevron
+                        .hover(|this| this.bg(to_gpui_color(tokens.hover_row)))
+                        .on_click(cx.listener(move |this, _, _, cx| {
+                            this.menu_submenu =
+                                if this.menu_submenu.as_deref() == Some(key.as_str()) {
+                                    None
+                                } else {
+                                    Some(key.clone())
+                                };
+                            cx.notify();
+                        }));
+                }
+                row = row.child(chevron);
             }
             row = with_tooltip(
                 row,
@@ -8486,6 +9108,15 @@ impl MainWindow {
                 to_gpui_color(tokens.tooltip_fg),
             );
             out.push(row.into_any_element());
+            if expanded && enabled {
+                let children =
+                    self.render_downloads_context_entries(&entry.children, depth + 1, cx);
+                let mut nested = div().flex().flex_col().pl(px(12.0));
+                for child in children {
+                    nested = nested.child(child);
+                }
+                out.push(nested.into_any_element());
+            }
         }
         out
     }
@@ -8499,15 +9130,25 @@ impl MainWindow {
         let tokens = &self.theme.tokens;
         let mut out = Vec::new();
         for item in items {
-            let enabled = item.state.enabled;
+            let has_children = item.action.is_submenu();
+            let supported = if has_children {
+                item.children.is_empty() || item.children.iter().any(lg_item_supported)
+            } else {
+                lg_action_supported(&item.action)
+            };
+            let enabled = item.state.enabled && supported;
+            let reason = if supported {
+                item.state.reason_key
+            } else {
+                Some("disabled.not_available")
+            };
             let label = self.i18n.t(item.label_key).to_owned();
             let tooltip = if enabled {
                 label.clone()
             } else {
                 format!(
                     "{label} - {}",
-                    self.i18n
-                        .t(item.state.reason_key.unwrap_or("disabled.nothing_selected"))
+                    self.i18n.t(reason.unwrap_or("disabled.nothing_selected"))
                 )
             };
             let icon_key = lg_menu_icon(&item.action);
@@ -8615,6 +9256,20 @@ impl MainWindow {
 impl Render for MainWindow {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.refresh(cx);
+        if !self.close_handler_registered {
+            self.close_handler_registered = true;
+            let weak = cx.entity().downgrade();
+            window.on_window_should_close(cx, move |_window, cx| {
+                weak.update(cx, |this, cx| this.handle_window_close(cx))
+                    .unwrap_or(true)
+            });
+        }
+        if let Some(action) = self.pending_window_action.take() {
+            match action {
+                WindowAction::Minimize => window.minimize_window(),
+                WindowAction::Activate => window.activate_window(),
+            }
+        }
         let tokens = self.theme.tokens.clone();
         let avg_speed = if self.status.speed_meter.is_empty() {
             0
@@ -8686,6 +9341,15 @@ impl Render for MainWindow {
         }
         if let Some(popover) = self.render_status_overflow(cx) {
             root = root.child(popover);
+        }
+        if let Some(popover) = self.render_quick_filter_popover(cx) {
+            root = root.child(popover);
+        }
+        if let Some(dialog) = self.render_about(cx) {
+            root = root.child(dialog);
+        }
+        if let Some(dialog) = self.render_comment_prompt(cx) {
+            root = root.child(dialog);
         }
         if let Some(tray) = self.render_tray_menu(cx) {
             root = root.child(tray);
@@ -8923,6 +9587,88 @@ fn filter_nodes(nodes: &[NodeId], filter: DeleteFilter, proj: &TableProjection) 
         .collect()
 }
 
+fn column_is_numeric(column: Column) -> bool {
+    matches!(
+        column,
+        Column::Part
+            | Column::Size
+            | Column::Remaining
+            | Column::Duration
+            | Column::Speed
+            | Column::Eta
+            | Column::Loaded
+            | Column::Progress
+            | Column::Priority
+            | Column::CaptchaAttempts
+            | Column::FileSize
+            | Column::FileCount
+            | Column::EnabledFileCount
+            | Column::Index
+    )
+}
+
+fn downloads_action_supported(action: DownloadsMenuAction) -> bool {
+    matches!(
+        action,
+        DownloadsMenuAction::AddLinks
+            | DownloadsMenuAction::AddContainer
+            | DownloadsMenuAction::Rename
+            | DownloadsMenuAction::OpenInBrowser
+            | DownloadsMenuAction::OpenFile
+            | DownloadsMenuAction::OpenDirectory
+            | DownloadsMenuAction::PackageName
+            | DownloadsMenuAction::SetDownloadFolder
+            | DownloadsMenuAction::SetDownloadPassword
+            | DownloadsMenuAction::SetComment
+            | DownloadsMenuAction::SetPriority(_)
+            | DownloadsMenuAction::SetChunks(_)
+            | DownloadsMenuAction::MoveUp
+            | DownloadsMenuAction::MoveDown
+            | DownloadsMenuAction::MoveTop
+            | DownloadsMenuAction::MoveBottom
+            | DownloadsMenuAction::ToggleEnabled
+            | DownloadsMenuAction::ForceDownload
+            | DownloadsMenuAction::SetStopMark
+            | DownloadsMenuAction::ClearStopMark
+            | DownloadsMenuAction::DeleteSelected
+            | DownloadsMenuAction::DeleteRecycle
+            | DownloadsMenuAction::DeleteFiltered { .. }
+            | DownloadsMenuAction::OpenProperties
+            | DownloadsMenuAction::Collapse
+            | DownloadsMenuAction::Expand
+            | DownloadsMenuAction::Copy
+    )
+}
+
+fn lg_action_supported(action: &LinkGrabberMenuAction) -> bool {
+    matches!(
+        action,
+        LinkGrabberMenuAction::AddLinks
+            | LinkGrabberMenuAction::Paste
+            | LinkGrabberMenuAction::AddContainer
+            | LinkGrabberMenuAction::ConfirmSelection
+            | LinkGrabberMenuAction::ConfirmAll
+            | LinkGrabberMenuAction::Rename
+            | LinkGrabberMenuAction::SetDownloadFolder
+            | LinkGrabberMenuAction::SetDownloadPassword
+            | LinkGrabberMenuAction::SetComment
+            | LinkGrabberMenuAction::SetPriority(_)
+            | LinkGrabberMenuAction::Enabled(_)
+            | LinkGrabberMenuAction::OpenInBrowser
+            | LinkGrabberMenuAction::Delete
+            | LinkGrabberMenuAction::Cleanup(_)
+            | LinkGrabberMenuAction::Properties
+    )
+}
+
+fn lg_item_supported(item: &LinkGrabberMenuItem) -> bool {
+    if item.action.is_submenu() {
+        !item.children.is_empty() && item.children.iter().any(lg_item_supported)
+    } else {
+        lg_action_supported(&item.action)
+    }
+}
+
 fn settings_error_text(i18n: &I18n, err: &SettingsError) -> String {
     match err {
         SettingsError::Invalid { reason_key, .. } => i18n.t(reason_key).to_owned(),
@@ -9028,10 +9774,103 @@ mod tests {
     #[test]
     fn password_hash_verifies_without_plaintext_storage() {
         let hash = password_hash("s3cret");
-        assert!(hash.starts_with("sha256:"));
+        assert!(hash.starts_with("argon2id$"));
         assert!(!hash.contains("s3cret"));
         assert!(verify_password("s3cret", &hash));
         assert!(!verify_password("wrong", &hash));
+        assert_ne!(hash, password_hash("s3cret"), "salt must be random");
+        assert!(!verify_password("s3cret", "argon2id$bad$bad"));
+        assert!(!verify_password("s3cret", "plaintext"));
+    }
+
+    #[test]
+    fn legacy_sha256_hash_still_verifies() {
+        use sha2::{Digest, Sha256};
+        let mut hasher = Sha256::new();
+        hasher.update(b"s3cret");
+        let stored = format!("sha256:{}", hex::encode(hasher.finalize()));
+        assert!(verify_password("s3cret", &stored));
+        assert!(!verify_password("nope", &stored));
+    }
+
+    #[test]
+    fn password_setting_hashes_raw_input_once() {
+        let stored = prepare_config_value(
+            "gui",
+            "password_protection_hash",
+            Value::String("s3cret".into()),
+        );
+        let stored_text = stored.as_str().expect("string");
+        assert!(stored_text.starts_with("argon2id$"));
+        assert!(!stored_text.contains("s3cret"));
+        assert!(verify_password("s3cret", stored_text));
+        assert_eq!(
+            prepare_config_value(
+                "gui",
+                "password_protection_hash",
+                Value::String(stored_text.into()),
+            ),
+            stored,
+            "already-hashed values stay unchanged"
+        );
+        assert_eq!(
+            prepare_config_value(
+                "gui",
+                "password_protection_hash",
+                Value::String(String::new()),
+            ),
+            Value::String(String::new())
+        );
+        assert_eq!(
+            prepare_config_value("gui", "theme", Value::String("dark".into())),
+            Value::String("dark".into())
+        );
+    }
+
+    #[test]
+    fn unsupported_menu_actions_and_numeric_columns_are_classified() {
+        assert!(column_is_numeric(Column::Size));
+        assert!(column_is_numeric(Column::Speed));
+        assert!(column_is_numeric(Column::Eta));
+        assert!(column_is_numeric(Column::Progress));
+        assert!(!column_is_numeric(Column::File));
+        assert!(!column_is_numeric(Column::Hoster));
+        assert!(downloads_action_supported(DownloadsMenuAction::SetChunks(
+            4
+        )));
+        assert!(downloads_action_supported(DownloadsMenuAction::SetComment));
+        for action in [
+            DownloadsMenuAction::CheckStatus,
+            DownloadsMenuAction::UrlEditor,
+            DownloadsMenuAction::Skip,
+            DownloadsMenuAction::Resume,
+            DownloadsMenuAction::Reset,
+            DownloadsMenuAction::SplitPackagesByHost,
+            DownloadsMenuAction::MergeSameNamedPackages,
+            DownloadsMenuAction::RunChecksum,
+            DownloadsMenuAction::ConfirmHashValues,
+            DownloadsMenuAction::CreateDlc,
+            DownloadsMenuAction::MarkFinished,
+            DownloadsMenuAction::MarkExistingAsFinished,
+            DownloadsMenuAction::MenuEditor,
+            DownloadsMenuAction::MergeToPackage,
+        ] {
+            assert!(!downloads_action_supported(action), "{action:?}");
+        }
+        for action in [
+            LinkGrabberMenuAction::UrlEditor,
+            LinkGrabberMenuAction::Chunks,
+            LinkGrabberMenuAction::Sort,
+            LinkGrabberMenuAction::CheckStatus,
+            LinkGrabberMenuAction::CreateDlc,
+            LinkGrabberMenuAction::MergeToPackage,
+            LinkGrabberMenuAction::SplitPackagesByHost,
+            LinkGrabberMenuAction::MergeSameNamedPackages,
+            LinkGrabberMenuAction::Editor,
+        ] {
+            assert!(!lg_action_supported(&action), "{action:?}");
+        }
+        assert!(lg_action_supported(&LinkGrabberMenuAction::SetComment));
     }
 
     #[test]

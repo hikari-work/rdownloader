@@ -5107,10 +5107,12 @@ dependencies = [
 name = "rd-gpui"
 version = "0.1.0"
 dependencies = [
+ "argon2",
  "chrono",
  "gpui",
  "gpui_platform",
  "hex",
+ "rand 0.9.5",
  "rd-core",
  "rd-crawler",
  "rd-engine",

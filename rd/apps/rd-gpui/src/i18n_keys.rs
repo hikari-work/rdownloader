@@ -256,6 +256,22 @@ pub const EXTRA_EN: &[(&str, &str)] = &[
     ("if_file_exists.auto_rename", "Auto rename"),
     ("if_file_exists.ask", "Ask for each file"),
     // Source JDownloader settings section labels and tray/bubble panels.
+    ("settings.section.basicauth", "Basic Authentication"),
+    (
+        "settings.basicauth.empty.title",
+        "No Basic Authentication Entries",
+    ),
+    (
+        "settings.basicauth.empty.hint",
+        "Basic authentication rules will appear here.",
+    ),
+    ("settings.gui.tray_start_minimized", "Start minimized"),
+    (
+        "settings.gui.tray_only_if_window_hidden",
+        "Show tray icon only when window hidden",
+    ),
+    ("menu.captcha_quick_settings", "Captcha Settings"),
+    ("disabled.not_available", "Not available in this build"),
     ("settings.section.proxy", "Connection Manager"),
     ("settings.section.hoster", "Account Manager"),
     ("settings.section.captcha", "Captchas"),
@@ -300,6 +316,11 @@ pub const EXTRA_EN: &[(&str, &str)] = &[
     ("overview.links", "Links: %s1"),
     ("overview.loaded", "Loaded: %s1"),
     ("overview.speed", "Speed: %s1"),
+    ("overview.packages", "Packages: %s1"),
+    ("about.product", "RDownloader desktop"),
+    ("about.version", "Version %s1"),
+    ("statusbar.traffic", "%s1: %s2 / %s3"),
+    ("settings.section.extraction", "Archive Extractor"),
     // Window title.
     ("window.title", "RDownloader"),
     ("window.title.speed", "%s1/s"),

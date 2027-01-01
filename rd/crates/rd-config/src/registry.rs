@@ -988,6 +988,30 @@ pub mod gui {
         false,
         &["TrayConfig.clipboardIndicator"]
     );
+
+    simple_key!(
+        START_MINIMIZED,
+        bool,
+        "gui",
+        "start_minimized",
+        false,
+        "start the main window minimized",
+        &["start", "minimized", "window", "tray"],
+        false,
+        &["TrayConfig.startMinimized"]
+    );
+
+    simple_key!(
+        TRAY_ONLY_IF_WINDOW_HIDDEN,
+        bool,
+        "gui",
+        "tray_only_if_window_hidden",
+        false,
+        "show the tray icon only while the main window is hidden",
+        &["tray", "window", "hidden", "minimized"],
+        false,
+        &["TrayConfig.trayOnlyIfWindowHidden"]
+    );
 }
 
 /// `linkgrabber` namespace entries (`LinkgrabberSettings`).
@@ -1652,6 +1676,8 @@ pub static ALL_KEYS: &[&dyn ConfigKeyDef] = &[
     &gui::TRAY_TOOLTIP_ENABLED,
     &gui::TRAY_SINGLE_CLICK_TOGGLE,
     &gui::TRAY_CLIPBOARD_INDICATOR,
+    &gui::START_MINIMIZED,
+    &gui::TRAY_ONLY_IF_WINDOW_HIDDEN,
     &linkgrabber::AUTO_CONFIRM_ENABLED,
     &linkgrabber::AUTO_START_ENABLED,
     &linkgrabber::ADD_AT_TOP,
@@ -1853,6 +1879,8 @@ mod tests {
         ("gui", "menu_structures"),
         ("gui", "search_history_max_length"),
         ("gui", "ClipboardMonitored"),
+        ("gui", "start_minimized"),
+        ("gui", "tray_only_if_window_hidden"),
         ("linkgrabber", "auto_confirm_enabled"),
         ("linkgrabber", "auto_start_enabled"),
         ("linkgrabber", "add_at_top"),

@@ -249,7 +249,12 @@ impl AppBackend for HostBackend {
                 });
                 Ok(())
             }
-            UiCommand::AddContainer { input, .. } => {
+            UiCommand::AddContainer { input, password } => {
+                if let Some(password) = password.as_deref().filter(|p| !p.is_empty()) {
+                    self.host
+                        .add_extraction_passwords(&[password.to_string()])
+                        .map_err(|err| ServiceError::Internal(err.to_string()))?;
+                }
                 let host = self.host.clone();
                 self.spawn_host(async move {
                     if input.contains("://") {
@@ -421,6 +426,37 @@ impl AppBackend for HostBackend {
                 });
                 Ok(())
             }
+            UiCommand::SetChunks { nodes, chunks } => {
+                let state = self.snapshot();
+                let NodeTargets {
+                    download_links,
+                    download_packages,
+                    grabber_links,
+                    grabber_packages,
+                } = self.resolve_nodes(&nodes);
+                if !grabber_links.is_empty() || !grabber_packages.is_empty() {
+                    return Err(ServiceError::Internal(
+                        "setting chunks on linkgrabber entries is not exposed by the current rd-host handle"
+                            .to_string(),
+                    ));
+                }
+                let mut link_ids = download_links;
+                for package_id in &download_packages {
+                    for link in state.links.values() {
+                        if link.package_id == *package_id && !link_ids.contains(&link.id) {
+                            link_ids.push(link.id);
+                        }
+                    }
+                }
+                let host = self.host.clone();
+                self.spawn_host(async move {
+                    for id in link_ids {
+                        host.set_link_chunks(id, u32::from(chunks)).await?;
+                    }
+                    Ok(())
+                });
+                Ok(())
+            }
             UiCommand::SetComment { nodes, comment } => {
                 let NodeTargets {
                     download_links,
@@ -579,6 +615,28 @@ impl AppBackend for HostBackend {
                 .map(|_| ())
                 .map_err(|err| ServiceError::Config(err.to_string())),
             UiCommand::RequestSnapshot => Ok(()),
+            UiCommand::CheckForUpdates => Ok(()),
+            UiCommand::OpenDownloadFolder(folder) => {
+                if folder.trim().is_empty() {
+                    return Err(ServiceError::InvalidInput(
+                        "download folder path is empty".to_string(),
+                    ));
+                }
+                let opener = if cfg!(target_os = "windows") {
+                    "explorer"
+                } else if cfg!(target_os = "macos") {
+                    "open"
+                } else {
+                    "xdg-open"
+                };
+                std::process::Command::new(opener)
+                    .arg(&folder)
+                    .spawn()
+                    .map(|_| ())
+                    .map_err(|err| {
+                        ServiceError::Internal(format!("failed to open folder {folder}: {err}"))
+                    })
+            }
             other => Err(ServiceError::Internal(format!(
                 "command is not exposed by the current rd-host handle: {other:?}"
             ))),
@@ -890,6 +948,43 @@ mod tests {
             .await,
             "package renamed"
         );
+
+        backend
+            .send(UiCommand::SetChunks {
+                nodes: vec![NodeId::Package(package_id)],
+                chunks: 3,
+            })
+            .expect("set package chunks");
+        assert!(
+            wait_backend(&backend, |state| state.links[&link_id].chunks == 3).await,
+            "package chunks applied to child link"
+        );
+
+        backend
+            .send(UiCommand::SetChunks {
+                nodes: vec![NodeId::Link(link_id)],
+                chunks: 6,
+            })
+            .expect("set link chunks");
+        assert!(
+            wait_backend(&backend, |state| state.links[&link_id].chunks == 6).await,
+            "link chunks applied"
+        );
+
+        backend
+            .send(UiCommand::CheckForUpdates)
+            .expect("check for updates");
+        assert!(matches!(
+            backend.send(UiCommand::OpenDownloadFolder(String::new())),
+            Err(ServiceError::InvalidInput(_))
+        ));
+
+        backend
+            .send(UiCommand::AddContainer {
+                input: home.path().join("pack.dlc").to_string_lossy().into_owned(),
+                password: Some("secret".to_string()),
+            })
+            .expect("add container with password");
 
         backend
             .send(UiCommand::SetComment {

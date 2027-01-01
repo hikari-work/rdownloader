@@ -330,14 +330,19 @@ impl MenuBarModel {
                     "file.backup",
                     "menu.file.backup",
                     vec![
-                        MenuItem::action("backup_create", "action.backup_create").icon("save"),
-                        MenuItem::action("backup_restore", "action.backup_restore").icon("load"),
+                        MenuItem::action("backup_create", "action.backup_create")
+                            .icon("save")
+                            .disabled("disabled.not_available"),
+                        MenuItem::action("backup_restore", "action.backup_restore")
+                            .icon("load")
+                            .disabled("disabled.not_available"),
                     ],
                 )
                 .icon("save"),
                 MenuItem::action("restart", "action.restart")
                     .icon("restart")
-                    .accel("Ctrl+Shift+R"),
+                    .accel("Ctrl+Shift+R")
+                    .disabled("disabled.not_available"),
                 MenuItem::action("exit", "action.exit")
                     .icon("exit")
                     .accel("Ctrl+Q"),
@@ -383,12 +388,20 @@ impl MenuBarModel {
             "help",
             "menu.help",
             vec![
-                MenuItem::action("knowledge", "action.online_help").icon("help"),
-                MenuItem::action("log_send", "action.create_log").icon("log"),
+                MenuItem::action("knowledge", "action.online_help")
+                    .icon("help")
+                    .disabled("disabled.not_available"),
+                MenuItem::action("log_send", "action.create_log")
+                    .icon("log")
+                    .disabled("disabled.not_available"),
                 MenuItem::separator(),
                 check_for_updates,
-                MenuItem::action("latest_changes", "action.changelog").icon("changelog"),
-                MenuItem::action("contribute", "action.contribute").icon("extension"),
+                MenuItem::action("latest_changes", "action.changelog")
+                    .icon("changelog")
+                    .disabled("disabled.not_available"),
+                MenuItem::action("contribute", "action.contribute")
+                    .icon("extension")
+                    .disabled("disabled.not_available"),
                 MenuItem::separator(),
                 MenuItem::action("about_app", "action.about").icon("about"),
             ],
@@ -396,7 +409,7 @@ impl MenuBarModel {
 
         let captcha = MenuItem::submenu(
             "captcha_quick_settings",
-            "settings.section.captcha",
+            "menu.captcha_quick_settings",
             vec![
                 MenuItem::action("captcha_mode", "menu.captcha.mode").icon("dialogOCR"),
                 MenuItem::toggle("captcha_solver_services", "menu.captcha.solver_services")
@@ -633,10 +646,18 @@ mod tests {
         assert_eq!(add_container.accelerator, Some("Ctrl+O"));
         assert_eq!(child(file, "restart").accelerator, Some("Ctrl+Shift+R"));
         assert_eq!(child(file, "exit").accelerator, Some("Ctrl+Q"));
+        let restart = child(file, "restart");
+        assert_eq!(restart.enabled_reason, Some("disabled.not_available"));
         let backup = child(file, "file.backup");
         assert_eq!(backup.kind, MenuItemKind::Submenu);
         assert_eq!(child_ids(backup), vec!["backup_create", "backup_restore"]);
         assert_eq!(backup.children.len(), 2);
+        for id in ["backup_create", "backup_restore"] {
+            assert_eq!(
+                child(backup, id).enabled_reason,
+                Some("disabled.not_available")
+            );
+        }
     }
 
     #[test]
@@ -686,10 +707,12 @@ mod tests {
         assert_eq!(update.label_key, "action.find_updates");
         assert!(!update.is_enabled());
         assert_eq!(update.enabled_reason, Some("disabled.update_unavailable"));
-        assert!(child(help, "knowledge").is_enabled());
-        assert!(child(help, "log_send").is_enabled());
-        assert!(child(help, "latest_changes").is_enabled());
-        assert!(child(help, "contribute").is_enabled());
+        for id in ["knowledge", "log_send", "latest_changes", "contribute"] {
+            assert_eq!(
+                child(help, id).enabled_reason,
+                Some("disabled.not_available")
+            );
+        }
         assert!(child(help, "about_app").is_enabled());
         assert!(help.children.iter().any(MenuItem::is_separator));
 
@@ -705,6 +728,7 @@ mod tests {
     fn captcha_quick_settings_has_three_entries() {
         let bar = MenuBarModel::default();
         let captcha = bar.menu("captcha_quick_settings").expect("captcha menu");
+        assert_eq!(captcha.label_key, "menu.captcha_quick_settings");
         assert_eq!(bar.menu("help").expect("help menu").label_key, "menu.help");
         assert_eq!(
             bar.menu("tools").expect("tools menu").label_key,

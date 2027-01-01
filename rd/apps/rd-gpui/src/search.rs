@@ -594,6 +594,21 @@ impl SearchField {
         Some(self.query())
     }
 
+    /// Removes one history suggestion through the [`SearchKey::Delete`] path
+    /// without applying or changing the current query.
+    pub fn remove_suggestion(&mut self, suggestion: &str, now_ms: i64) -> SearchOutcome {
+        let Some(index) = self
+            .suggestions()
+            .iter()
+            .position(|entry| *entry == suggestion)
+        else {
+            return SearchOutcome::None;
+        };
+        self.popup_open = true;
+        self.popup_selected = Some(index);
+        self.handle_key(SearchKey::Delete, now_ms)
+    }
+
     /// Accepts the pending inline completion, keeping the typed spelling as prefix.
     pub fn accept_completion(&mut self, now_ms: i64) -> bool {
         if self.completion.is_empty() {
@@ -1057,5 +1072,26 @@ mod tests {
         assert_eq!(down.popup_selected(), Some(0));
         down.handle_key(SearchKey::Up, 20);
         assert_eq!(down.popup_selected(), None);
+    }
+
+    #[test]
+    fn remove_suggestion_removes_entry_without_applying_query() {
+        let mut field = SearchField::new(PopupDirection::Up);
+        for term in ["one", "two"] {
+            field.set_text(term, 0);
+            field.handle_key(SearchKey::Enter, 0);
+        }
+        field.clear(10);
+        assert_eq!(
+            field.remove_suggestion("one", 20),
+            SearchOutcome::HistoryRemoved
+        );
+        assert_eq!(field.history().entries().collect::<Vec<_>>(), vec!["two"]);
+        assert_eq!(field.text(), "");
+        assert!(
+            field.due_query(20).is_none(),
+            "removal must not apply a query"
+        );
+        assert_eq!(field.remove_suggestion("missing", 20), SearchOutcome::None);
     }
 }
