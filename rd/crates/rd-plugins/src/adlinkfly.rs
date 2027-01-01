@@ -12,7 +12,7 @@ use std::time::Duration;
 
 use async_trait::async_trait;
 use rd_core::{CrawledLink, LinkId, PluginId};
-use rd_http::{HttpError, RequestSpec, Response};
+use rd_http::{BrowserProfile, HttpError, RequestSpec, Response};
 use rd_plugin_api::{
     CrawlContext, CryptedLink, DecrypterPlugin, DecrypterRetryReason, EntryKind, ManifestEntry,
     PluginError, PluginFeatures, PluginKind, PluginManifest,
@@ -80,28 +80,29 @@ pub enum AdLinkFlyCaptchaType {
     Wtf,
 }
 
-struct FetchedPage {
-    status: u16,
-    url: Url,
-    body: String,
-    redirect: Option<String>,
-    content_type: Option<String>,
-    refresh_header: Option<String>,
+#[derive(Clone)]
+pub(crate) struct FetchedPage {
+    pub(crate) status: u16,
+    pub(crate) url: Url,
+    pub(crate) body: String,
+    pub(crate) redirect: Option<String>,
+    pub(crate) content_type: Option<String>,
+    pub(crate) refresh_header: Option<String>,
 }
 
-enum PreCrawlOutcome {
+pub(crate) enum PreCrawlOutcome {
     Page(FetchedPage),
     External(Vec<Url>),
 }
 
-fn check_cancelled(cx: &CrawlContext) -> Result<(), PluginError> {
+pub(crate) fn check_cancelled(cx: &CrawlContext) -> Result<(), PluginError> {
     if cx.cancel.is_cancelled() {
         return Err(PluginError::stopped());
     }
     Ok(())
 }
 
-fn map_decrypt_http_error(err: HttpError) -> PluginError {
+pub(crate) fn map_decrypt_http_error(err: HttpError) -> PluginError {
     match err {
         HttpError::Cancelled => PluginError::stopped(),
         HttpError::TooManyRedirects => PluginError::decrypter(
@@ -112,11 +113,11 @@ fn map_decrypt_http_error(err: HttpError) -> PluginError {
     }
 }
 
-fn defect(message: &str) -> PluginError {
+pub(crate) fn defect(message: &str) -> PluginError {
     PluginError::decrypter(DecrypterRetryReason::PluginDefect, message)
 }
 
-fn file_not_found(message: &str) -> PluginError {
+pub(crate) fn file_not_found(message: &str) -> PluginError {
     PluginError::decrypter(DecrypterRetryReason::FileNotFound, message)
 }
 
@@ -292,7 +293,7 @@ fn post_process_scripts(body: &str) -> String {
     out
 }
 
-fn resolve_redirect(base: &Url, location: &str) -> Result<Url, PluginError> {
+pub(crate) fn resolve_redirect(base: &Url, location: &str) -> Result<Url, PluginError> {
     base.join(location)
         .map_err(|_| defect(&format!("invalid redirect location: {location}")))
 }
@@ -396,7 +397,7 @@ fn page_meta_refresh_redirect(page: &FetchedPage) -> Option<String> {
     None
 }
 
-fn validate_added_link(url: &Url) -> Result<(), PluginError> {
+pub(crate) fn validate_added_link(url: &Url) -> Result<(), PluginError> {
     let path = url.path();
     let folded = path.to_ascii_lowercase();
     let has_digits = folded.chars().any(|c| c.is_ascii_digit());
@@ -492,22 +493,79 @@ fn hook_after_captcha_form(page: &FetchedPage, last_submit: Option<&Form>) -> Op
     ret
 }
 
+/// Subclass hooks that cannot be expressed as [`AdLinkFlyConfig`] data.
+#[async_trait]
+pub(crate) trait AdLinkFlyOverrides: Send + Sync {
+    /// Replace the configured content URL rewriting.
+    fn content_url(&self, _config: &AdLinkFlyConfig, _input: &CryptedLink) -> Option<String> {
+        None
+    }
+
+    /// Add request headers before the first request.
+    fn prepare_profile(&self, _config: &AdLinkFlyConfig, _profile: &mut BrowserProfile) {}
+
+    /// Replace the default pre-crawl flow. Returning `None` runs the engine default.
+    async fn pre_crawl(
+        &self,
+        _plugin: &AdLinkFlyPlugin,
+        _url: &Url,
+        _cx: &CrawlContext,
+        _profile: &mut BrowserProfile,
+    ) -> Result<Option<PreCrawlOutcome>, PluginError> {
+        Ok(None)
+    }
+
+    /// Replace the default landing redirect flow. Returning `None` runs the engine default.
+    async fn handle_landing_redirect(
+        &self,
+        _plugin: &AdLinkFlyPlugin,
+        _input: &CryptedLink,
+        _page: FetchedPage,
+        _cx: &CrawlContext,
+        _profile: &mut BrowserProfile,
+    ) -> Result<Option<FetchedPage>, PluginError> {
+        Ok(None)
+    }
+}
+
+#[derive(Debug, Default, Clone, Copy)]
+pub(crate) struct DefaultAdLinkFlyOverrides;
+
+impl AdLinkFlyOverrides for DefaultAdLinkFlyOverrides {}
+
 /// Config-driven `MightyScriptAdLinkFly` engine.
 pub struct AdLinkFlyPlugin {
     id: PluginId,
     config: AdLinkFlyConfig,
     patterns: Vec<Regex>,
+    overrides: Arc<dyn AdLinkFlyOverrides>,
 }
 
 impl AdLinkFlyPlugin {
     /// Build the engine from a per-site config.
     pub fn new(config: AdLinkFlyConfig) -> Self {
+        Self::with_overrides_inner(config, Arc::new(DefaultAdLinkFlyOverrides))
+    }
+
+    #[allow(dead_code)] // wiring happens in the parent integration slice
+    pub(crate) fn with_overrides(
+        config: AdLinkFlyConfig,
+        overrides: Arc<dyn AdLinkFlyOverrides>,
+    ) -> Self {
+        Self::with_overrides_inner(config, overrides)
+    }
+
+    fn with_overrides_inner(
+        config: AdLinkFlyConfig,
+        overrides: Arc<dyn AdLinkFlyOverrides>,
+    ) -> Self {
         let patterns = compile_patterns(&config.url_patterns);
         let id = PluginId::decrypter(&config.id);
         Self {
             id,
             config,
             patterns,
+            overrides,
         }
     }
 
@@ -567,7 +625,7 @@ impl AdLinkFlyPlugin {
         forms_with_id(&forms, "before-captcha").is_some() || has_links_go_form(&forms)
     }
 
-    async fn request_page(
+    pub(crate) async fn request_page(
         &self,
         request: RequestSpec,
         cx: &CrawlContext,
@@ -595,7 +653,7 @@ impl AdLinkFlyPlugin {
         })
     }
 
-    async fn get_page(
+    pub(crate) async fn get_page(
         &self,
         url: &Url,
         cx: &CrawlContext,
@@ -606,7 +664,7 @@ impl AdLinkFlyPlugin {
         self.request_page(request, cx, profile).await
     }
 
-    async fn submit_form(
+    pub(crate) async fn submit_form(
         &self,
         form: &Form,
         base: &Url,
@@ -637,7 +695,7 @@ impl AdLinkFlyPlugin {
         self.request_page(request, cx, profile).await
     }
 
-    async fn handle_pre_crawl(
+    pub(crate) async fn handle_pre_crawl(
         &self,
         url: &Url,
         cx: &CrawlContext,
@@ -679,7 +737,7 @@ impl AdLinkFlyPlugin {
         Ok(PreCrawlOutcome::Page(second_page))
     }
 
-    async fn handle_landing_redirect(
+    pub(crate) async fn handle_landing_redirect(
         &self,
         page: FetchedPage,
         cx: &CrawlContext,
@@ -726,14 +784,28 @@ impl AdLinkFlyPlugin {
         input: &CryptedLink,
         cx: &CrawlContext,
     ) -> Result<Vec<CrawledLink>, PluginError> {
-        let content_url = self.content_url(input);
+        let content_url = match self.overrides.content_url(&self.config, input) {
+            Some(url) => url,
+            None => self.content_url(input),
+        };
         let parsed = Url::parse(content_url.trim()).map_err(|_| defect("invalid url"))?;
-        validate_added_link(&parsed)?;
         let mut profile = plugin_profile();
         if let Some(referer) = &self.config.special_referer {
             profile.set_header("Referer", referer);
         }
-        let mut page = match self.handle_pre_crawl(&parsed, cx, &mut profile).await? {
+        self.overrides.prepare_profile(&self.config, &mut profile);
+        let pre_crawl = match self
+            .overrides
+            .pre_crawl(self, &parsed, cx, &mut profile)
+            .await?
+        {
+            Some(outcome) => outcome,
+            None => {
+                validate_added_link(&parsed)?;
+                self.handle_pre_crawl(&parsed, cx, &mut profile).await?
+            }
+        };
+        let mut page = match pre_crawl {
             PreCrawlOutcome::External(urls) => return Ok(make_links(&urls)),
             PreCrawlOutcome::Page(page) => page,
         };
@@ -751,7 +823,14 @@ impl AdLinkFlyPlugin {
                 .submit_form(&form, &page.url, cx, &mut profile, true, &[])
                 .await?;
         }
-        page = self.handle_landing_redirect(page, cx, &mut profile).await?;
+        page = match self
+            .overrides
+            .handle_landing_redirect(self, input, page.clone(), cx, &mut profile)
+            .await?
+        {
+            Some(page) => page,
+            None => self.handle_landing_redirect(page, cx, &mut profile).await?,
+        };
         let mut app_vars = regex_app_vars(&page.body);
         let content_host = parsed.host_str().unwrap_or("").to_ascii_lowercase();
         let mut last_submit: Option<Form> = None;
@@ -864,7 +943,7 @@ impl AdLinkFlyPlugin {
     }
 }
 
-fn make_link(id: u64, url: &Url) -> CrawledLink {
+pub(crate) fn make_link(id: u64, url: &Url) -> CrawledLink {
     let host = url.host_str().unwrap_or("").to_ascii_lowercase();
     CrawledLink::new(LinkId(id), url.as_str(), PluginId::hoster(&host), 0)
 }

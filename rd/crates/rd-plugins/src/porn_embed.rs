@@ -5,6 +5,8 @@
 //! [`PornEmbedOverrides`] hooks for subclass quirks. Also hosts the shared HTML/form
 //! helpers used by the other decrypter family engines in this crate.
 
+use std::future::Future;
+use std::pin::Pin;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -62,6 +64,15 @@ pub struct PornEmbedConfig {
     pub parse_source_pattern: Option<String>,
     /// Regexes an embed URL must match to be emitted (`FEATURE.XXX` plugin match analogue).
     pub embed_allow_patterns: Vec<String>,
+    /// Regexes an embed URL must not match (legacy subclass `allowResult` denials).
+    pub embed_deny_patterns: Vec<String>,
+    /// 1-based capture group read from the first matching URL pattern when no title body regex matched
+    /// (legacy `new Regex(param.getCryptedUrl(), getSupportedLinks()).getMatch(n)`).
+    pub title_url_group: Option<usize>,
+    /// Replace `-` with spaces in the URL-derived title before trimming (legacy `replace("-", " ").trim()`).
+    pub title_url_replace_dashes: bool,
+    /// Body regexes that must all be absent for the page to be offline (legacy `!containsHTML(...)`).
+    pub offline_if_body_lacks: Vec<String>,
 }
 
 impl Default for PornEmbedConfig {
@@ -84,6 +95,10 @@ impl Default for PornEmbedConfig {
             title_regex: None,
             parse_source_pattern: None,
             embed_allow_patterns: Vec::new(),
+            embed_deny_patterns: Vec::new(),
+            title_url_group: None,
+            title_url_replace_dashes: false,
+            offline_if_body_lacks: Vec::new(),
         }
     }
 }
@@ -133,6 +148,15 @@ pub trait PornEmbedOverrides: Send + Sync {
         body
     }
 
+    /// Replace the whole flow before any HTTP request (`CryptedLink` pre-processing).
+    fn pre_process(
+        &self,
+        _config: &PornEmbedConfig,
+        _input: &CryptedLink,
+    ) -> Option<Vec<CrawledLink>> {
+        None
+    }
+
     /// Override embed URL extraction (`getEmbedURLs`).
     fn embed_urls(
         &self,
@@ -147,7 +171,32 @@ pub trait PornEmbedOverrides: Send + Sync {
     fn allow_result(&self, _url: &Url) -> Option<bool> {
         None
     }
+
+    /// Mutate every produced link (`decryptIt` post-processing overrides).
+    fn post_process(
+        &self,
+        _config: &PornEmbedConfig,
+        _input: &CryptedLink,
+        _page: Option<&PornEmbedPage<'_>>,
+        _link: &mut CrawledLink,
+    ) {
+    }
+
+    /// Extra fallback links fetched after the main page produced no results.
+    fn extra_links<'a>(
+        &'a self,
+        _config: &'a PornEmbedConfig,
+        _input: &'a CryptedLink,
+        _page: &'a PornEmbedPage<'a>,
+        _cx: &'a CrawlContext,
+    ) -> Option<PornEmbedExtraLinks<'a>> {
+        None
+    }
 }
+
+/// Boxed future returned by [`PornEmbedOverrides::extra_links`].
+pub type PornEmbedExtraLinks<'a> =
+    Pin<Box<dyn Future<Output = Result<Vec<CrawledLink>, PluginError>> + Send + 'a>>;
 
 /// Default strategy: every hook defers to [`PornEmbedConfig`].
 #[derive(Debug, Default, Clone, Copy)]
@@ -162,6 +211,8 @@ struct CompiledPornEmbed {
     title: Option<Regex>,
     parse_source: Option<Regex>,
     embed_allow: Vec<Regex>,
+    embed_deny: Vec<Regex>,
+    offline_body_lacks: Vec<Regex>,
 }
 
 fn compile_all(patterns: &[String]) -> Vec<Regex> {
@@ -189,6 +240,8 @@ impl CompiledPornEmbed {
                 .as_ref()
                 .map(|pattern| compile_one(pattern, "parse_source_pattern")),
             embed_allow: compile_all(&config.embed_allow_patterns),
+            embed_deny: compile_all(&config.embed_deny_patterns),
+            offline_body_lacks: compile_all(&config.offline_if_body_lacks),
         }
     }
 }
@@ -301,6 +354,15 @@ impl PornEmbedPlugin {
         {
             return true;
         }
+        if !self.rules.offline_body_lacks.is_empty()
+            && !self
+                .rules
+                .offline_body_lacks
+                .iter()
+                .any(|pattern| pattern.is_match(page.body))
+        {
+            return true;
+        }
         let url = page.url.as_str();
         self.config.offline_url_contains.iter().any(|needle| {
             url.contains(needle.as_str())
@@ -326,16 +388,49 @@ impl PornEmbedPlugin {
             let title = html::html_unescape(&title).trim().to_string();
             return (!title.is_empty()).then_some(title);
         }
-        let pattern = self.rules.title.as_ref()?;
-        let caps = pattern.captures(page.body)?;
-        let raw = caps.get(1).or_else(|| caps.get(0))?.as_str();
-        let title = html::html_unescape(raw).trim().to_string();
-        (!title.is_empty()).then_some(title)
+        if let Some(pattern) = self.rules.title.as_ref() {
+            if let Some(caps) = pattern.captures(page.body) {
+                let raw = caps.get(1).or_else(|| caps.get(0))?.as_str();
+                let title = html::html_unescape(raw).trim().to_string();
+                if !title.is_empty() {
+                    return Some(title);
+                }
+            }
+        }
+        self.url_title(input)
+    }
+
+    fn url_title(&self, input: &CryptedLink) -> Option<String> {
+        let group = self.config.title_url_group?;
+        let raw_url = input.url.trim();
+        for pattern in &self.rules.self_patterns {
+            let Some(caps) = pattern.captures(raw_url) else {
+                continue;
+            };
+            let Some(matched) = caps.get(group) else {
+                continue;
+            };
+            let mut title = matched.as_str().to_string();
+            if self.config.title_url_replace_dashes {
+                title = title.replace('-', " ");
+            }
+            let title = html::html_unescape(&title).trim().to_string();
+            return (!title.is_empty()).then_some(title);
+        }
+        None
     }
 
     fn allow_result(&self, url: &Url) -> bool {
         if let Some(flag) = self.overrides.allow_result(url) {
             return flag;
+        }
+        if self
+            .rules
+            .embed_deny
+            .iter()
+            .any(|pattern| pattern.is_match(url.as_str()))
+        {
+            return false;
         }
         if self.can_handle(url) {
             return false;
@@ -389,7 +484,19 @@ impl PornEmbedPlugin {
             };
         let mut seen = Vec::new();
         let mut links = Vec::new();
+        let page_host = page.url.host_str().unwrap_or("").to_ascii_lowercase();
         for url in urls {
+            let same_host = url
+                .host_str()
+                .is_some_and(|host| host.eq_ignore_ascii_case(&page_host));
+            let allow_listed = self
+                .rules
+                .embed_allow
+                .iter()
+                .any(|pattern| pattern.is_match(url.as_str()));
+            if same_host && !allow_listed {
+                continue;
+            }
             if !self.allow_result(&url) {
                 continue;
             }
@@ -495,6 +602,9 @@ impl PornEmbedPlugin {
         input: &CryptedLink,
         cx: &CrawlContext,
     ) -> Result<Vec<CrawledLink>, PluginError> {
+        if let Some(links) = self.overrides.pre_process(&self.config, input) {
+            return Ok(links);
+        }
         let content_url = self.content_url(input);
         let mut profile = self.profile();
         let page = match self
@@ -502,12 +612,14 @@ impl PornEmbedPlugin {
             .await?
         {
             FetchOutcome::ExternalRedirect(target) => {
-                return Ok(vec![make_link(
+                let mut links = vec![make_link(
                     LinkId(1),
                     target.as_str(),
                     "external redirect",
                     0,
-                )]);
+                )];
+                self.post_process_links(input, None, &mut links);
+                return Ok(links);
             }
             FetchOutcome::Page(page) => page,
         };
@@ -524,9 +636,16 @@ impl PornEmbedPlugin {
             ));
         }
         if self.is_selfhosted(&view) {
-            return Ok(vec![self.selfhosted_link(input, &page)]);
+            let mut links = vec![self.selfhosted_link(input, &page)];
+            self.post_process_links(input, Some(&view), &mut links);
+            return Ok(links);
         }
         let mut links = self.embed_links(&page);
+        if links.is_empty() {
+            if let Some(future) = self.overrides.extra_links(&self.config, input, &view, cx) {
+                links = future.await?;
+            }
+        }
         if links.is_empty() && self.config.assume_selfhosted_on_no_results {
             links.push(self.selfhosted_link(input, &page));
         }
@@ -536,11 +655,23 @@ impl PornEmbedPlugin {
                 "no results and assume offline",
             ));
         }
+        self.post_process_links(input, Some(&view), &mut links);
         Ok(links)
+    }
+
+    fn post_process_links(
+        &self,
+        input: &CryptedLink,
+        page: Option<&PornEmbedPage<'_>>,
+        links: &mut [CrawledLink],
+    ) {
+        for link in links {
+            self.overrides.post_process(&self.config, input, page, link);
+        }
     }
 }
 
-fn make_link(id: LinkId, raw: &str, _label: &str, now: i64) -> CrawledLink {
+pub(crate) fn make_link(id: LinkId, raw: &str, _label: &str, now: i64) -> CrawledLink {
     let host = Url::parse(raw)
         .ok()
         .and_then(|url| url.host_str().map(str::to_string))

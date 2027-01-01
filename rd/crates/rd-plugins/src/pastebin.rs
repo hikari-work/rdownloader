@@ -43,6 +43,8 @@ pub struct PastebinConfig {
     pub content_url_template: Option<String>,
     /// Regex extracting paste text (capture group 1, else whole match).
     pub text_regex: Option<String>,
+    /// Additional text regexes tried in order when [`Self::text_regex`] finds nothing.
+    pub fallback_text_regexes: Vec<String>,
     /// Raw paste URL template fetched when [`Self::text_regex`] finds nothing.
     pub raw_url_template: Option<String>,
     /// Regex extracting the paste title (capture group 1).
@@ -85,6 +87,7 @@ impl Default for PastebinConfig {
             fid_pattern: String::new(),
             content_url_template: None,
             text_regex: None,
+            fallback_text_regexes: Vec::new(),
             raw_url_template: None,
             title_regex: None,
             username_regex: None,
@@ -207,6 +210,7 @@ struct CompiledPastebin {
     fid: Regex,
     self_patterns: Vec<Regex>,
     text: Option<Regex>,
+    fallback_text: Vec<Regex>,
     title: Option<Regex>,
     username: Option<Regex>,
     description: Option<Regex>,
@@ -240,6 +244,7 @@ impl CompiledPastebin {
             fid: compile(&config.fid_pattern, "fid_pattern"),
             self_patterns: compile_list(&config.url_patterns, "url_patterns"),
             text: compile_opt(&config.text_regex, "text_regex"),
+            fallback_text: compile_list(&config.fallback_text_regexes, "fallback_text_regexes"),
             title: compile_opt(&config.title_regex, "title_regex"),
             username: compile_opt(&config.username_regex, "username_regex"),
             description: compile_opt(&config.description_regex, "description_regex"),
@@ -259,14 +264,14 @@ struct FetchedPage {
     body: String,
 }
 
-fn check_cancelled(cx: &CrawlContext) -> Result<(), PluginError> {
+pub(crate) fn check_cancelled(cx: &CrawlContext) -> Result<(), PluginError> {
     if cx.cancel.is_cancelled() {
         return Err(PluginError::stopped());
     }
     Ok(())
 }
 
-fn map_decrypt_http_error(err: HttpError) -> PluginError {
+pub(crate) fn map_decrypt_http_error(err: HttpError) -> PluginError {
     match err {
         HttpError::Cancelled => PluginError::stopped(),
         HttpError::TooManyRedirects => PluginError::decrypter(
@@ -277,11 +282,11 @@ fn map_decrypt_http_error(err: HttpError) -> PluginError {
     }
 }
 
-fn defect(message: &str) -> PluginError {
+pub(crate) fn defect(message: &str) -> PluginError {
     PluginError::decrypter(DecrypterRetryReason::PluginDefect, message)
 }
 
-fn password_error(message: &str) -> PluginError {
+pub(crate) fn password_error(message: &str) -> PluginError {
     PluginError::decrypter(DecrypterRetryReason::Password, message)
 }
 
@@ -527,6 +532,13 @@ impl PastebinPlugin {
             .text
             .as_ref()
             .and_then(|pattern| capture_raw(pattern, &page.body));
+        if text.is_none() {
+            text = self
+                .rules
+                .fallback_text
+                .iter()
+                .find_map(|pattern| capture_raw(pattern, &page.body));
+        }
         if text.is_none() {
             if let Some(template) = self.config.raw_url_template.as_deref() {
                 let raw_url = expand_template(template, &self.config.host, fid, &page.url)
