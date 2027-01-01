@@ -1,0 +1,107 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/rd-core",
+    "crates/rd-security",
+    "crates/rd-config",
+    "crates/rd-store",
+    "crates/rd-http",
+    "crates/rd-plugin-api",
+    "crates/rd-plugins",
+    "crates/rd-plugin-decl",
+    "crates/rd-plugin-wasm",
+    "crates/rd-crawler",
+    "crates/rd-engine",
+    "crates/rd-accounts",
+    "crates/rd-captcha",
+    "crates/rd-automation",
+    "crates/rd-extract",
+    "crates/rd-reconnect",
+    "crates/rd-api",
+    "crates/rd-extensions",
+    "crates/rd-i18n",
+    "crates/rd-theme",
+    "crates/rd-update",
+    "crates/rd-host",
+    "apps/rd-gpui",
+    "apps/rd-daemon",
+    "xtask",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+
+[workspace.dependencies]
+rd-core = { path = "crates/rd-core" }
+rd-security = { path = "crates/rd-security" }
+rd-config = { path = "crates/rd-config" }
+rd-store = { path = "crates/rd-store" }
+rd-http = { path = "crates/rd-http" }
+rd-plugin-api = { path = "crates/rd-plugin-api" }
+rd-plugins = { path = "crates/rd-plugins" }
+rd-plugin-decl = { path = "crates/rd-plugin-decl" }
+rd-plugin-wasm = { path = "crates/rd-plugin-wasm" }
+rd-crawler = { path = "crates/rd-crawler" }
+rd-engine = { path = "crates/rd-engine" }
+rd-accounts = { path = "crates/rd-accounts" }
+rd-captcha = { path = "crates/rd-captcha" }
+rd-automation = { path = "crates/rd-automation" }
+rd-extract = { path = "crates/rd-extract" }
+rd-reconnect = { path = "crates/rd-reconnect" }
+rd-api = { path = "crates/rd-api" }
+rd-extensions = { path = "crates/rd-extensions" }
+rd-i18n = { path = "crates/rd-i18n" }
+rd-theme = { path = "crates/rd-theme" }
+rd-host = { path = "crates/rd-host" }
+
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "fs", "io-util", "net", "signal", "process"] }
+tokio-util = { version = "0.7", features = ["rt"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+thiserror = "2"
+async-trait = "0.1"
+bitflags = { version = "2", features = ["serde"] }
+chrono = { version = "0.4", features = ["serde", "clock"], default-features = false }
+regex = "1"
+url = { version = "2", features = ["serde"] }
+futures = "0.3"
+bytes = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+tempfile = "3"
+clap = { version = "4", features = ["derive", "env"] }
+libc = "0.2"
+semver = { version = "1", features = ["serde"] }
+base64 = "0.22"
+hex = "0.4"
+rand = "0.9"
+sha2 = "0.10"
+sha1 = "0.10"
+md-5 = "0.10"
+crc32fast = "1"
+hmac = "0.12"
+aes = "0.8"
+cbc = { version = "0.1", features = ["alloc"] }
+argon2 = "0.5"
+chacha20poly1305 = "0.10"
+zeroize = { version = "1", features = ["derive"] }
+subtle = "2"
+dirs = "6"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "gzip", "brotli", "deflate", "stream", "socks", "charset", "http2"] }
+rusqlite = { version = "0.32", features = ["bundled"] }
+zip = { version = "2", default-features = false, features = ["deflate"] }
+flate2 = "1"
+brotli = "8"
+httpdate = "1"
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "json", "query"] }
+resvg = { version = "0.45", default-features = false }
+gpui = "0.3.0"
+gpui_platform = "0.3.0"
+
+[profile.dev]
+debug = 0
+[profile.dev.package."*"]
+debug = 0
+opt-level = 1
