@@ -5255,8 +5255,11 @@ dependencies = [
 name = "rd-plugins"
 version = "0.1.0"
 dependencies = [
+ "aes 0.8.4",
  "async-trait",
  "base64 0.22.1",
+ "cbc 0.1.2",
+ "hex",
  "rd-core",
  "rd-http",
  "rd-plugin-api",
