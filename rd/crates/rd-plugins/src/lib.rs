@@ -16,6 +16,7 @@ mod fallback;
 mod family_hooks;
 pub mod family_overlays;
 pub mod first_wave_cloud;
+pub mod gdrive;
 pub mod gta5mods;
 pub mod hosters;
 mod html;
@@ -71,6 +72,7 @@ fn host_plugins() -> Vec<(PluginManifest, Arc<dyn HostPlugin>)> {
             mediafire::manifest(),
             Arc::new(mediafire::MediafireCom::new()),
         ),
+        (gdrive::manifest(), Arc::new(gdrive::GoogleDrive::new())),
         (vidara::manifest(), Arc::new(vidara::VidaraTo::new())),
         (mixcloud::manifest(), Arc::new(mixcloud::MixCloudCom::new())),
         (
@@ -157,7 +159,7 @@ mod tests {
         let manifests = builtin_manifests();
         assert_eq!(
             manifests.len(),
-            12 + xfs_hosts().len()
+            13 + xfs_hosts().len()
                 + hosters::builtin_hosters().len()
                 + kvs::kvs_hosts().len()
                 + decrypter_plugins().len()
