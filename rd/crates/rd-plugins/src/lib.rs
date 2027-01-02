@@ -33,6 +33,7 @@ pub mod mixcloud;
 pub mod moddb;
 pub mod odysee;
 pub mod pastebin;
+pub mod pixiv;
 pub mod porn_embed;
 pub mod safe_linking;
 pub mod soundcloud;
@@ -93,6 +94,7 @@ fn host_plugins() -> Vec<(PluginManifest, Arc<dyn HostPlugin>)> {
             Arc::new(keep2share_host::Keep2ShareCc::new()),
         ),
         (moddb::hoster_manifest(), Arc::new(moddb::ModDbCom::new())),
+        (pixiv::manifest(), Arc::new(pixiv::PixivNet::new())),
     ];
     for config in xfs::xfs_hosts() {
         plugins.push((xfs::manifest(config), Arc::new(XfsPlugin::new(config))));
@@ -174,7 +176,7 @@ mod tests {
         let manifests = builtin_manifests();
         assert_eq!(
             manifests.len(),
-            17 + xfs_hosts().len()
+            18 + xfs_hosts().len()
                 + hosters::builtin_hosters().len()
                 + kvs::kvs_hosts().len()
                 + yeti_hosts().len()
