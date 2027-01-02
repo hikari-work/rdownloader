@@ -808,6 +808,20 @@ pub fn url_file_name(url: &str) -> Option<String> {
     }
 }
 
+/// Name HLS output `.mp4`: replace `.ts`, keep `.mp4`, append otherwise.
+pub fn hls_output_filename(name: &str) -> String {
+    let base = name.trim();
+    let base = if base.is_empty() { "video" } else { base };
+    let lower = base.to_ascii_lowercase();
+    if lower.ends_with(".mp4") {
+        base.to_string()
+    } else if lower.ends_with(".ts") {
+        format!("{}.mp4", &base[..base.len() - 3])
+    } else {
+        format!("{base}.mp4")
+    }
+}
+
 fn percent_decode(s: &str) -> String {
     let bytes = s.as_bytes();
     let mut out = Vec::with_capacity(bytes.len());

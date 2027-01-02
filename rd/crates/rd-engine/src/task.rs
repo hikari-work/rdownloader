@@ -9,7 +9,7 @@ use std::time::{Duration, SystemTime};
 
 use bytes::Bytes;
 use futures::StreamExt;
-use rd_core::domain::url_file_name;
+use rd_core::domain::{hls_output_filename, url_file_name};
 use rd_core::{
     topics, CandidateResult, Clock, DownloadLink, EventBus, FinalLinkState, HashInfo, HashKind,
     IfFileExistsAction, LinkId, LinkStatus, LinkStatusInfo, PackageId, SharedClock, SkipReason,
@@ -478,6 +478,12 @@ async fn download(
         .filter(|n| !n.is_empty())
         .unwrap_or_else(|| link.name.clone());
     let filename = sanitize_filename(&raw_name, &link.url);
+    let filename = if is_hls {
+        // Rename only: EXT-X-MAP fMP4 is valid MP4; pure MPEG-TS stays TS bytes under .mp4.
+        hls_output_filename(&filename)
+    } else {
+        filename
+    };
     if filename.len() > 255 {
         return (
             TaskOutcome::Skipped {
@@ -2378,15 +2384,16 @@ mod tests {
                 bytes_loaded,
                 ..
             } => {
-                assert_eq!(final_path, &folder.join("video.ts"));
+                assert_eq!(final_path, &folder.join("video.mp4"));
                 assert_eq!(*bytes_loaded, 14);
             }
             other => panic!("expected finished HLS download, got {other:?}"),
         }
         let mut expected = seg_one;
         expected.extend_from_slice(&seg_two);
-        assert_eq!(std::fs::read(folder.join("video.ts")).unwrap(), expected);
-        assert!(!folder.join("video.ts.part").exists());
+        assert_eq!(std::fs::read(folder.join("video.mp4")).unwrap(), expected);
+        assert!(!folder.join("video.mp4.part").exists());
+        assert!(!folder.join("video.ts").exists());
         assert_eq!(hi.requests().len(), 1);
         assert!(
             lo.requests().is_empty(),
@@ -2458,14 +2465,14 @@ mod tests {
                 bytes_loaded,
                 ..
             } => {
-                assert_eq!(final_path, &folder.join("video.ts"));
+                assert_eq!(final_path, &folder.join("video.mp4"));
                 assert_eq!(*bytes_loaded, 9);
             }
             other => panic!("expected finished HLS init download, got {other:?}"),
         }
         let mut expected = init_data;
         expected.extend_from_slice(&seg_data);
-        assert_eq!(std::fs::read(folder.join("video.ts")).unwrap(), expected);
+        assert_eq!(std::fs::read(folder.join("video.mp4")).unwrap(), expected);
         assert_eq!(init.requests().len(), 1);
         assert_eq!(seg.requests().len(), 1);
     }
@@ -2500,7 +2507,7 @@ mod tests {
             }
             other => panic!("expected failed encrypted HLS, got {other:?}"),
         }
-        assert!(!folder.join("video.ts").exists());
+        assert!(!folder.join("video.mp4").exists());
         assert_eq!(playlist.requests().len(), 1);
     }
 
@@ -2536,7 +2543,7 @@ mod tests {
             }
             other => panic!("expected failed non-2xx segment, got {other:?}"),
         }
-        assert!(!folder.join("video.ts").exists());
+        assert!(!folder.join("video.mp4").exists());
         assert_eq!(segment.requests().len(), 1);
     }
 
@@ -2574,8 +2581,8 @@ mod tests {
             }
             other => panic!("expected stopped HLS download, got {other:?}"),
         }
-        assert!(!folder.join("video.ts").exists());
-        assert!(folder.join("video.ts.part").exists());
+        assert!(!folder.join("video.mp4").exists());
+        assert!(folder.join("video.mp4.part").exists());
     }
 
     const TEMPO_UNAVAILABLE_WAIT_30: Duration = Duration::from_secs(30 * 60);

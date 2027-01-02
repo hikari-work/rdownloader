@@ -6,7 +6,7 @@
 use std::sync::LazyLock;
 
 use async_trait::async_trait;
-use rd_core::{Availability, DownloadLink, PluginId};
+use rd_core::{hls_output_filename, Availability, DownloadLink, PluginId};
 use rd_http::RequestSpec;
 use rd_plugin_api::{
     AccountHandle, DownloadableSpec, EntryKind, HostPlugin, ManifestEntry, PluginContext,
@@ -157,17 +157,25 @@ async fn fetch_html_title(
     Ok(html_title(&body))
 }
 
-fn ts_filename(title: &str) -> String {
-    format!("{}.ts", title.trim())
-}
-
 fn existing_title(link: &DownloadLink, fid: &str) -> Option<String> {
     let name = link.name.trim();
-    if name.is_empty() || name == fid || name == format!("{fid}.ts") {
+    let lower = name.to_ascii_lowercase();
+    let fid_lower = fid.to_ascii_lowercase();
+    if name.is_empty()
+        || lower == fid_lower
+        || lower == format!("{fid_lower}.ts")
+        || lower == format!("{fid_lower}.mp4")
+    {
         return None;
     }
-    let base = name.strip_suffix(".ts").unwrap_or(name).trim();
-    usable_title(base)
+    let base = if lower.ends_with(".mp4") {
+        &name[..name.len() - 4]
+    } else if lower.ends_with(".ts") {
+        &name[..name.len() - 3]
+    } else {
+        name
+    };
+    usable_title(base.trim())
 }
 
 /// `VidaraTo` hoster.
@@ -272,7 +280,7 @@ impl HostPlugin for VidaraTo {
                 _ => target.fid.clone(),
             },
         };
-        link.name = ts_filename(&title);
+        link.name = hls_output_filename(&title);
         link.availability = Availability::Online;
         Ok(Availability::Online)
     }
@@ -297,7 +305,7 @@ impl HostPlugin for VidaraTo {
                 },
             },
         };
-        let filename = ts_filename(&title);
+        let filename = hls_output_filename(&title);
         link.name = filename.clone();
         link.availability = Availability::Online;
         link.resumeable = Some(false);
@@ -365,6 +373,30 @@ mod tests {
         assert!(!validated.matches_url(&Url::parse("https://vidara.so/x/EAiboRJfc8FJY").unwrap()));
     }
 
+    #[test]
+    fn existing_title_strips_ts_and_mp4_and_rejects_fid_placeholders() {
+        let harness = new_harness();
+        let mut link = harness.link(PAGE_URL);
+        link.name = "Clip.mp4".to_string();
+        assert_eq!(
+            existing_title(&link, "EAiboRJfc8FJY").as_deref(),
+            Some("Clip")
+        );
+        link.name = "Clip.ts".to_string();
+        assert_eq!(
+            existing_title(&link, "EAiboRJfc8FJY").as_deref(),
+            Some("Clip")
+        );
+        link.name = "EAiboRJfc8FJY.mp4".to_string();
+        assert_eq!(existing_title(&link, "EAiboRJfc8FJY"), None);
+        link.name = "EAiboRJfc8FJY.ts".to_string();
+        assert_eq!(existing_title(&link, "EAiboRJfc8FJY"), None);
+        link.name = "EAiboRJfc8FJY".to_string();
+        assert_eq!(existing_title(&link, "EAiboRJfc8FJY"), None);
+        link.name = String::new();
+        assert_eq!(existing_title(&link, "EAiboRJfc8FJY"), None);
+    }
+
     #[tokio::test]
     async fn check_link_uses_api_title_and_posts_json() {
         let harness = new_harness();
@@ -386,7 +418,7 @@ mod tests {
             .await
             .expect("check");
         assert_eq!(availability, Availability::Online);
-        assert_eq!(link.name, "Belvaa 015010597.ts");
+        assert_eq!(link.name, "Belvaa 015010597.mp4");
         assert_eq!(link.availability, Availability::Online);
         harness.assert_all_consumed();
         let recorded = harness.recorded();
@@ -425,7 +457,7 @@ mod tests {
             .await
             .expect("check");
         assert_eq!(availability, Availability::Online);
-        assert_eq!(link.name, "Belvaa & Friends.ts");
+        assert_eq!(link.name, "Belvaa & Friends.mp4");
         harness.assert_all_consumed();
 
         let fallback = new_harness();
@@ -447,7 +479,7 @@ mod tests {
             .await
             .expect("check");
         assert_eq!(availability, Availability::Online);
-        assert_eq!(link.name, "EAiboRJfc8FJY.ts");
+        assert_eq!(link.name, "EAiboRJfc8FJY.mp4");
         fallback.assert_all_consumed();
     }
 
@@ -495,10 +527,10 @@ mod tests {
             spec.headers,
             vec![("Referer".to_string(), PAGE_URL.to_string())]
         );
-        assert_eq!(spec.filename.as_deref(), Some("Belvaa 015010597.ts"));
+        assert_eq!(spec.filename.as_deref(), Some("Belvaa 015010597.mp4"));
         assert!(!spec.resumeable);
         assert_eq!(spec.max_chunks, 1);
-        assert_eq!(link.name, "Belvaa 015010597.ts");
+        assert_eq!(link.name, "Belvaa 015010597.mp4");
         harness.assert_all_consumed();
     }
 

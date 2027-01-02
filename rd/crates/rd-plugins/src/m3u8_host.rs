@@ -3,10 +3,8 @@
 //! The virtual link wraps the real playlist URL (`m3u8://https://host/master.m3u8`). The engine
 //! detects HLS from the resolved `DownloadableSpec.url`; this hoster only unwraps the prefix.
 
-use std::path::Path;
-
 use async_trait::async_trait;
-use rd_core::{Availability, DownloadLink, PluginId};
+use rd_core::{hls_output_filename, Availability, DownloadLink, PluginId};
 use rd_plugin_api::{
     AccountHandle, DownloadableSpec, EntryKind, HostPlugin, ManifestEntry, PluginContext,
     PluginError, PluginFeatures, PluginKind, PluginManifest,
@@ -62,16 +60,6 @@ fn inner_url(raw: &str) -> Option<String> {
     matches!(parsed.scheme(), "http" | "https").then_some(repaired)
 }
 
-fn ts_filename(name: &str) -> String {
-    let base = name.trim();
-    let base = if base.is_empty() { "video" } else { base };
-    if Path::new(base).extension().is_some() {
-        base.to_string()
-    } else {
-        format!("{base}.ts")
-    }
-}
-
 /// Host plugin for HLS virtual links.
 pub struct M3u8Host {
     id: PluginId,
@@ -93,7 +81,7 @@ impl M3u8Host {
     fn resolve(&self, link: &mut DownloadLink) -> Result<DownloadableSpec, PluginError> {
         let url = inner_url(&link.url)
             .ok_or_else(|| PluginError::defect("m3u8 host: invalid inner url"))?;
-        let filename = ts_filename(&link.name);
+        let filename = hls_output_filename(&link.name);
         link.name = filename.clone();
         link.resumeable = Some(false);
         link.availability = Availability::Online;
@@ -193,7 +181,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn handle_strips_prefix_and_appends_ts_extension() {
+    async fn handle_strips_prefix_and_appends_mp4_extension() {
         let plugin = M3u8Host::new();
         let harness = new_harness();
         let mut link = harness.link("m3u8://https://cdn.test/master.m3u8?token=1");
@@ -203,10 +191,10 @@ mod tests {
             .await
             .expect("handle");
         assert_eq!(spec.url, "https://cdn.test/master.m3u8?token=1");
-        assert_eq!(spec.filename.as_deref(), Some("episode 1.ts"));
+        assert_eq!(spec.filename.as_deref(), Some("episode 1.mp4"));
         assert!(!spec.resumeable);
         assert_eq!(spec.max_chunks, 1);
-        assert_eq!(link.name, "episode 1.ts");
+        assert_eq!(link.name, "episode 1.mp4");
         assert_eq!(link.availability, Availability::Online);
 
         let mut named = harness.link("m3u8://https://cdn.test/master.m3u8");
@@ -215,7 +203,23 @@ mod tests {
             .handle(&plugin, &mut named, None)
             .await
             .expect("handle");
-        assert_eq!(spec.filename.as_deref(), Some("already.ts"));
+        assert_eq!(spec.filename.as_deref(), Some("already.mp4"));
+
+        let mut mp4 = harness.link("m3u8://https://cdn.test/master.m3u8");
+        mp4.name = "already.mp4".to_string();
+        let spec = harness
+            .handle(&plugin, &mut mp4, None)
+            .await
+            .expect("handle");
+        assert_eq!(spec.filename.as_deref(), Some("already.mp4"));
+
+        let mut dotted = harness.link("m3u8://https://cdn.test/master.m3u8");
+        dotted.name = "ep.1".to_string();
+        let spec = harness
+            .handle(&plugin, &mut dotted, None)
+            .await
+            .expect("handle");
+        assert_eq!(spec.filename.as_deref(), Some("ep.1.mp4"));
     }
 
     #[tokio::test]
