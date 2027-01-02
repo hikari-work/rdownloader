@@ -157,8 +157,7 @@ mod tests {
         let manifests = builtin_manifests();
         assert_eq!(
             manifests.len(),
-            12
-                + xfs_hosts().len()
+            12 + xfs_hosts().len()
                 + hosters::builtin_hosters().len()
                 + kvs::kvs_hosts().len()
                 + decrypter_plugins().len()

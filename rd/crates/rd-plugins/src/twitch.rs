@@ -13,8 +13,8 @@ use async_trait::async_trait;
 use rd_core::{Availability, DownloadLink, PluginId};
 use rd_http::{RequestSpec, Response};
 use rd_plugin_api::{
-    AccountHandle, DownloadableSpec, EntryKind, HostPlugin, ManifestEntry, PluginContext,
-    PluginError, PluginFeatures, PluginKind, PluginManifest,
+    AccountHandle, AccountLogin, AccountLoginResult, DownloadableSpec, EntryKind, HostPlugin,
+    ManifestEntry, PluginContext, PluginError, PluginFeatures, PluginKind, PluginManifest,
 };
 use regex::Regex;
 use serde_json::Value;
@@ -530,9 +530,9 @@ impl HostPlugin for TwitchTv {
 
     async fn fetch_account_info(
         &self,
-        _account: &mut AccountHandle,
+        _login: AccountLogin,
         _cx: &PluginContext,
-    ) -> Result<rd_core::AccountInfo, PluginError> {
+    ) -> Result<AccountLoginResult, PluginError> {
         Err(PluginError::premium_only(
             "Account support is currently broken!",
         ))
