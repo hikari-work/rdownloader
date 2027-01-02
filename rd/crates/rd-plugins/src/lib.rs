@@ -6,6 +6,7 @@
 
 pub mod abstract_chan;
 pub mod adlinkfly;
+pub mod archive_org_host;
 pub mod bandcamp;
 pub mod bilibili;
 pub mod booru_org;
@@ -93,6 +94,10 @@ fn host_plugins() -> Vec<(PluginManifest, Arc<dyn HostPlugin>)> {
             Arc::new(keep2share_host::Keep2ShareCc::new()),
         ),
         (moddb::hoster_manifest(), Arc::new(moddb::ModDbCom::new())),
+        (
+            archive_org_host::manifest(),
+            Arc::new(archive_org_host::ArchiveOrg::new()),
+        ),
     ];
     for config in xfs::xfs_hosts() {
         plugins.push((xfs::manifest(config), Arc::new(XfsPlugin::new(config))));
@@ -174,7 +179,7 @@ mod tests {
         let manifests = builtin_manifests();
         assert_eq!(
             manifests.len(),
-            17 + xfs_hosts().len()
+            18 + xfs_hosts().len()
                 + hosters::builtin_hosters().len()
                 + kvs::kvs_hosts().len()
                 + yeti_hosts().len()
