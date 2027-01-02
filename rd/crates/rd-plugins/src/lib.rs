@@ -29,6 +29,7 @@ pub mod m3u8_host;
 pub mod media;
 pub mod mediafire;
 pub mod mixcloud;
+pub mod moddb;
 pub mod pastebin;
 pub mod porn_embed;
 pub mod safe_linking;
@@ -85,6 +86,7 @@ fn host_plugins() -> Vec<(PluginManifest, Arc<dyn HostPlugin>)> {
             keep2share_host::manifest(),
             Arc::new(keep2share_host::Keep2ShareCc::new()),
         ),
+        (moddb::hoster_manifest(), Arc::new(moddb::ModDbCom::new())),
     ];
     for config in xfs::xfs_hosts() {
         plugins.push((xfs::manifest(config), Arc::new(XfsPlugin::new(config))));
@@ -108,6 +110,7 @@ fn decrypter_plugins() -> Vec<(PluginManifest, Arc<dyn DecrypterPlugin>)> {
     plugins.extend(family_overlays::builtin_decrypters());
     plugins.extend(first_wave_cloud::builtin_decrypters());
     plugins.push((gta5mods::manifest(), Arc::new(gta5mods::Gta5ModsCom::new())));
+    plugins.extend(moddb::builtin_decrypters());
     plugins.extend(declarative_builtins::builtin_decrypters());
     plugins.push((
         imdb_com_crawler::manifest(),
@@ -164,7 +167,7 @@ mod tests {
         let manifests = builtin_manifests();
         assert_eq!(
             manifests.len(),
-            14 + xfs_hosts().len()
+            15 + xfs_hosts().len()
                 + hosters::builtin_hosters().len()
                 + kvs::kvs_hosts().len()
                 + decrypter_plugins().len()

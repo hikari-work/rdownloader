@@ -254,6 +254,10 @@ const NATIVE_DECRYPTERS: &[(&str, &str)] = &[
         "jd.plugins.decrypter.BooruOrgCrawler",
         "native built-in decrypter:BooruOrgCrawler; tag-listing post ID pagination for tbib.org/booru.org/safebooru.org with offline fixture tests",
     ),
+    (
+        "jd.plugins.decrypter.ModDbComDecrypter",
+        "native built-in decrypter:ModDbComDecrypter; moddb.com game/mod/engine/group page and single-item flows with legacy mirror-page lookup and offline fixture tests",
+    ),
 ];
 
 /// Decrypters explicitly unsupported after source evidence review (not pending).
