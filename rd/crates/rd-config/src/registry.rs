@@ -1338,6 +1338,20 @@ pub mod api {
         &["RemoteAPIConfig.RemoteAPIPort"]
     );
 
+    pub static REMOTE_API_TOKEN: ConfigKey<String> = ConfigKey {
+        namespace: "api",
+        key: "RemoteAPIToken",
+        default: String::new,
+        validate: |_| Ok(()),
+        description: "static token for the local RemoteAPI; empty rejects every request",
+        search_keywords: &["api", "remote", "token", "auth", "secret"],
+        requires_restart: true,
+        advanced: true,
+        secret: true,
+        legacy: &["RemoteAPIConfig.RemoteAPIToken"],
+        bounds: None,
+    };
+
     simple_key!(
         CNL2_ENABLED,
         bool,
@@ -1669,6 +1683,7 @@ pub static ALL_KEYS: &[&dyn ConfigKeyDef] = &[
     &linkfilter::FILTER_LIST,
     &api::REMOTE_API_ENABLED,
     &api::REMOTE_API_PORT,
+    &api::REMOTE_API_TOKEN,
     &api::CNL2_ENABLED,
     &api::CNL2_PORT,
     &api::CNL2_WHITELIST,
@@ -1883,6 +1898,7 @@ mod tests {
         ("proxy", "ProxyList"),
         ("api", "RemoteAPIEnabled"),
         ("api", "RemoteAPIPort"),
+        ("api", "RemoteAPIToken"),
         ("api", "CNL2Enabled"),
         ("api", "CNL2Port"),
         ("api", "CNL2Whitelist"),
@@ -1968,6 +1984,8 @@ mod tests {
         assert!(extraction::KEEP_ORIGINAL_DATE.default_value());
         assert_eq!(proxy::PROXY_HOST_BAN_TIMEOUT.default_value(), 900_000);
         assert!(api::CNL2_ENABLED.default_value());
+        assert_eq!(api::REMOTE_API_TOKEN.default_value(), "");
+        assert!(api::REMOTE_API_TOKEN.secret);
         assert_eq!(api::CNL2_PORT.default_value(), 9666);
         assert!(myjdownloader::AUTO_CONNECT.default_value());
         assert_eq!(myjdownloader::DIRECT_CONNECT_MODE.default_value(), "LAN");

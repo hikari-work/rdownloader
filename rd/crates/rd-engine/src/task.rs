@@ -437,7 +437,7 @@ fn io_outcome(_link: &DownloadLink, err: &std::io::Error) -> TaskOutcome {
     }
 }
 
-fn is_no_space(err: &std::io::Error) -> bool {
+pub(crate) fn is_no_space(err: &std::io::Error) -> bool {
     #[cfg(unix)]
     {
         err.raw_os_error() == Some(libc::ENOSPC)
@@ -464,6 +464,8 @@ async fn download(
         Ok(spec) => spec,
         Err(err) => return plugin_error_outcome(link, &err),
     };
+    let hls_url = crate::hls::hls_url(&spec.url);
+    let is_hls = hls_url.is_some();
     if let Err(err) = std::fs::create_dir_all(folder) {
         return (io_outcome(link, &err), None);
     }
@@ -528,11 +530,15 @@ async fn download(
         &part_path,
         &sidecar_path,
         spec_total,
-        spec.resumeable,
+        spec.resumeable && !is_hls,
         resume_hint,
     );
     let mut ranges = loaded.ranges;
-    let mut total = spec_total.or(loaded.bytes_total);
+    let mut total = if is_hls {
+        None
+    } else {
+        spec_total.or(loaded.bytes_total)
+    };
     let chunks = clamp_chunks(link.chunks, spec.max_chunks, deps.config.max_chunks);
     let part_len = if loaded.valid { loaded.part_len } else { 0 };
 
@@ -567,7 +573,7 @@ async fn download(
         }
     } else {
         ranges.reset();
-        total = spec_total;
+        total = if is_hls { None } else { spec_total };
         let sparse = if range_mode { total } else { None };
         match PartFile::open(&part_path, true, sparse) {
             Ok(part) => part,
@@ -596,7 +602,23 @@ async fn download(
     let mut last_emit_ms: Option<i64> = None;
     let mut last_save_ms: Option<i64> = None;
     let mut last_modified: Option<String> = None;
-    let transfer_outcome = {
+    let transfer_outcome = if let Some(hls_url) = hls_url {
+        link.resumeable = Some(false);
+        let _ = std::fs::remove_file(&sidecar_path);
+        crate::hls::download(crate::hls::HlsJob {
+            url: hls_url,
+            link_id: link.id,
+            package_id: link.package_id,
+            spec: &spec,
+            part: &part,
+            ranges: &mut ranges,
+            deps,
+            profile: &mut profile,
+            cancel,
+            last_emit_ms: &mut last_emit_ms,
+        })
+        .await
+    } else {
         let mut transfer = Transfer {
             link_id: link.id,
             package_id: link.package_id,
@@ -953,7 +975,7 @@ fn load_resume(
     }
 }
 
-struct PartFile {
+pub(crate) struct PartFile {
     file: Arc<std::fs::File>,
     path: PathBuf,
 }
@@ -975,7 +997,7 @@ impl PartFile {
         })
     }
 
-    async fn write_at(&self, offset: u64, data: Bytes) -> std::io::Result<()> {
+    pub(crate) async fn write_at(&self, offset: u64, data: Bytes) -> std::io::Result<()> {
         let file = self.file.clone();
         tokio::task::spawn_blocking(move || write_all_at(&file, offset, &data))
             .await
@@ -1036,7 +1058,7 @@ fn write_all_at(file: &std::fs::File, offset: u64, data: &[u8]) -> std::io::Resu
     cloned.write_all(data)
 }
 
-enum TransferOutcome {
+pub(crate) enum TransferOutcome {
     Completed {
         total: u64,
     },
@@ -2310,6 +2332,250 @@ mod tests {
         }
         assert_eq!(result3.link.final_state, Some(FinalLinkState::PluginDefect));
         let _ = SeqIdGen::seeded(1);
+    }
+
+    #[tokio::test]
+    async fn hls_master_selects_highest_bandwidth_and_concatenates_segments_in_order() {
+        let home = TempHome::new().unwrap();
+        let seg_one = b"SEG-ONE".to_vec();
+        let seg_two = b"SEG-TWO".to_vec();
+        let seg1 = FixtureServer::start(seg_one.clone(), false);
+        let seg2 = FixtureServer::start(seg_two.clone(), false);
+        let hi_playlist = format!(
+            "#EXTM3U\n#EXTINF:1.0,\n{}\n#EXTINF:1.0,\n{}\n#EXT-X-ENDLIST\n",
+            seg1.url("seg1.js"),
+            seg2.url("seg2.js")
+        );
+        let hi = FixtureServer::start(hi_playlist.into_bytes(), false);
+        let lo_seg = FixtureServer::start(b"LOW".to_vec(), false);
+        let lo_playlist = format!(
+            "#EXTM3U\n#EXTINF:1.0,\n{}\n#EXT-X-ENDLIST\n",
+            lo_seg.url("low.js")
+        );
+        let lo = FixtureServer::start(lo_playlist.into_bytes(), false);
+        let master_text = format!(
+            "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=100000\n{}\n#EXT-X-STREAM-INF:BANDWIDTH=3000000\n{}\n",
+            lo.url("low.m3u8"),
+            hi.url("high.m3u8")
+        );
+        let master = FixtureServer::start(master_text.into_bytes(), false);
+        let events = EventBus::new(256);
+        let mut rx = events.subscribe();
+        let clock = FixedClock::shared(80_000);
+        let deps = Arc::new(task_deps(&home, events, clock, base_config(1)).1);
+        let mut link = direct_link(&master.url("master.m3u8"), 0);
+        link.name = "video.ts".to_string();
+        let folder = home.path("dl");
+        let result = run_link_task(
+            direct_input(link, folder.clone()),
+            deps,
+            CancellationToken::new(),
+        )
+        .await;
+        match &result.outcome {
+            TaskOutcome::Finished {
+                final_path,
+                bytes_loaded,
+                ..
+            } => {
+                assert_eq!(final_path, &folder.join("video.ts"));
+                assert_eq!(*bytes_loaded, 14);
+            }
+            other => panic!("expected finished HLS download, got {other:?}"),
+        }
+        let mut expected = seg_one;
+        expected.extend_from_slice(&seg_two);
+        assert_eq!(std::fs::read(folder.join("video.ts")).unwrap(), expected);
+        assert!(!folder.join("video.ts.part").exists());
+        assert_eq!(hi.requests().len(), 1);
+        assert!(
+            lo.requests().is_empty(),
+            "lower bandwidth variant must not be fetched"
+        );
+        assert!(lo_seg.requests().is_empty());
+        assert_eq!(result.link.resumeable, Some(false));
+        let mut final_progress = None;
+        while let Ok(ev) = rx.try_recv() {
+            if ev.topic == topics::DOWNLOADS_PROGRESS {
+                final_progress = Some(ev);
+            }
+        }
+        let ev = final_progress.expect("progress event");
+        assert_eq!(ev.payload["bytes_loaded"], 14);
+        assert_eq!(ev.payload["bytes_total"], 14);
+    }
+
+    #[tokio::test]
+    async fn hls_ext_x_map_init_segment_is_prepended_from_m3u8_virtual_spec_url() {
+        let home = TempHome::new().unwrap();
+        let init_data = b"INIT".to_vec();
+        let seg_data = b"FRAME".to_vec();
+        let init = FixtureServer::start(init_data.clone(), false);
+        let seg = FixtureServer::start(seg_data.clone(), false);
+        let variant_text = format!(
+            "#EXTM3U\n#EXT-X-MAP:URI=\"{}\"\n#EXTINF:1.0,\n{}\n#EXT-X-ENDLIST\n",
+            init.url("init.mp4"),
+            seg.url("seg1.m4s")
+        );
+        let variant = FixtureServer::start(variant_text.into_bytes(), false);
+        let events = EventBus::new(128);
+        let clock = FixedClock::shared(81_000);
+        let deps = Arc::new(task_deps(&home, events, clock.clone(), base_config(1)).1);
+        let id = PluginId::hoster("testplugin");
+        let mut spec = DownloadableSpec::new(format!("m3u8://{}", variant.url("variant.m3u8")));
+        spec.filename = Some("video.ts".to_string());
+        spec.resumeable = false;
+        let plugin: Arc<dyn HostPlugin> = Arc::new(TestPlugin {
+            id: id.clone(),
+            spec,
+            error: None,
+        });
+        let cx = Arc::new(plugin_ctx(&id, clock, home.path("tmp")));
+        let link = DownloadLink::new(
+            LinkId(11),
+            PackageId(1),
+            "https://vidara.test/v/abc".to_string(),
+            id,
+            10,
+        );
+        let folder = home.path("dl");
+        let result = run_link_task(
+            TaskInput {
+                link,
+                folder: folder.clone(),
+                plugin: Some(plugin),
+                plugin_ctx: Some(cx),
+                account: None,
+                resume_hint: None,
+            },
+            deps,
+            CancellationToken::new(),
+        )
+        .await;
+        match &result.outcome {
+            TaskOutcome::Finished {
+                final_path,
+                bytes_loaded,
+                ..
+            } => {
+                assert_eq!(final_path, &folder.join("video.ts"));
+                assert_eq!(*bytes_loaded, 9);
+            }
+            other => panic!("expected finished HLS init download, got {other:?}"),
+        }
+        let mut expected = init_data;
+        expected.extend_from_slice(&seg_data);
+        assert_eq!(std::fs::read(folder.join("video.ts")).unwrap(), expected);
+        assert_eq!(init.requests().len(), 1);
+        assert_eq!(seg.requests().len(), 1);
+    }
+
+    #[tokio::test]
+    async fn hls_encrypted_playlist_fails_with_clear_message_and_no_final_file() {
+        let home = TempHome::new().unwrap();
+        let playlist = FixtureServer::start(
+            b"#EXTM3U\n#EXT-X-KEY:METHOD=AES-128,URI=\"key.bin\"\n#EXTINF:1.0,\nseg.ts\n#EXT-X-ENDLIST\n"
+                .to_vec(),
+            false,
+        );
+        let events = EventBus::new(128);
+        let clock = FixedClock::shared(82_000);
+        let deps = Arc::new(task_deps(&home, events, clock, base_config(1)).1);
+        let mut link = direct_link(&playlist.url("encrypted.m3u8"), 0);
+        link.name = "video.ts".to_string();
+        let folder = home.path("dl");
+        let result = run_link_task(
+            direct_input(link, folder.clone()),
+            deps,
+            CancellationToken::new(),
+        )
+        .await;
+        match &result.outcome {
+            TaskOutcome::Failed { message, .. } => {
+                assert!(
+                    message.to_ascii_lowercase().contains("encrypted"),
+                    "clear failure message: {message}"
+                );
+                assert!(message.contains("AES-128"), "method in message: {message}");
+            }
+            other => panic!("expected failed encrypted HLS, got {other:?}"),
+        }
+        assert!(!folder.join("video.ts").exists());
+        assert_eq!(playlist.requests().len(), 1);
+    }
+
+    #[tokio::test]
+    async fn hls_non_2xx_segment_fails_with_status_and_no_final_file() {
+        let home = TempHome::new().unwrap();
+        let segment = FixtureServer::status(404);
+        let playlist_text = format!(
+            "#EXTM3U\n#EXTINF:1.0,\n{}\n#EXT-X-ENDLIST\n",
+            segment.url("missing.ts")
+        );
+        let playlist = FixtureServer::start(playlist_text.into_bytes(), false);
+        let events = EventBus::new(128);
+        let clock = FixedClock::shared(83_000);
+        let deps = Arc::new(task_deps(&home, events, clock, base_config(1)).1);
+        let mut link = direct_link(&playlist.url("master.m3u8"), 0);
+        link.name = "video.ts".to_string();
+        let folder = home.path("dl");
+        let result = run_link_task(
+            direct_input(link, folder.clone()),
+            deps,
+            CancellationToken::new(),
+        )
+        .await;
+        match &result.outcome {
+            TaskOutcome::Failed {
+                result: candidate,
+                message,
+                ..
+            } => {
+                assert_eq!(*candidate, CandidateResult::OfflineTrusted);
+                assert!(message.contains("404"), "status in message: {message}");
+            }
+            other => panic!("expected failed non-2xx segment, got {other:?}"),
+        }
+        assert!(!folder.join("video.ts").exists());
+        assert_eq!(segment.requests().len(), 1);
+    }
+
+    #[tokio::test]
+    async fn hls_cancel_mid_segment_stops_and_keeps_part_without_final_file() {
+        let home = TempHome::new().unwrap();
+        let data = pattern_bytes(512 * 1024);
+        let segment =
+            FixtureServer::with_throttle(data.clone(), false, 16 * 1024, Duration::from_millis(1));
+        let playlist_text = format!(
+            "#EXTM3U\n#EXTINF:1.0,\n{}\n#EXT-X-ENDLIST\n",
+            segment.url("seg.ts")
+        );
+        let playlist = FixtureServer::start(playlist_text.into_bytes(), false);
+        let events = EventBus::new(512);
+        let clock = FixedClock::shared(84_000);
+        let cancel = CancellationToken::new();
+        let mut deps = task_deps(&home, events, clock, base_config(1)).1;
+        deps.progress_hook = Some({
+            let cancel = cancel.clone();
+            Arc::new(move |progress: LinkProgress| {
+                if progress.bytes_loaded > 0 {
+                    cancel.cancel();
+                }
+            })
+        });
+        let deps = Arc::new(deps);
+        let mut link = direct_link(&playlist.url("cancel.m3u8"), 0);
+        link.name = "video.ts".to_string();
+        let folder = home.path("dl");
+        let result = run_link_task(direct_input(link, folder.clone()), deps, cancel).await;
+        match &result.outcome {
+            TaskOutcome::Stopped { bytes_loaded } => {
+                assert!(*bytes_loaded > 0 && *bytes_loaded < data.len() as u64);
+            }
+            other => panic!("expected stopped HLS download, got {other:?}"),
+        }
+        assert!(!folder.join("video.ts").exists());
+        assert!(folder.join("video.ts.part").exists());
     }
 
     const TEMPO_UNAVAILABLE_WAIT_30: Duration = Duration::from_secs(30 * 60);

@@ -3,7 +3,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock, Weak};
 use std::time::{Duration, Instant};
 
 use rd_accounts::{AccountHandle, AccountManager, InMemoryAccountRepository, ManagerDeps};
@@ -17,7 +17,9 @@ use rd_core::{
     AccountProvider, Availability, EventBus, IdGen, JobId, LinkFilterHook, LinkId, LinkOrigin,
     PackageId, PackagizerHook, Priority, ServiceError, SharedClock, SystemClock, TimeIdGen,
 };
-use rd_crawler::{LinkGrabberHandle, LinkGrabberService, LinkGrabberSnapshot};
+use rd_crawler::{
+    AutoAction, ConfirmBatch, LinkGrabberHandle, LinkGrabberService, LinkGrabberSnapshot,
+};
 use rd_engine::{
     AddLinks, DownloadEngine, EngineDeps, EngineHandle, EngineJoin, ListSnapshot, NewLink,
     NewPackage, WatchdogSnapshot,
@@ -882,6 +884,7 @@ impl Host {
         let packagizer_hook: Arc<dyn PackagizerHook> = packagizer.clone();
         let filter_hook: Arc<dyn LinkFilterHook> = packagizer.clone();
 
+        let auto_action_slot: Arc<OnceLock<Weak<HostInner>>> = Arc::new(OnceLock::new());
         let crawler_deps = rd_crawler::LinkGrabberDeps::new(
             registry.clone(),
             http.clone(),
@@ -892,7 +895,10 @@ impl Host {
         .with_config_service(&config)
         .with_store(store.clone() as Arc<dyn rd_crawler::CrawledStore>)
         .with_packagizer(packagizer_hook)
-        .with_link_filter(filter_hook);
+        .with_link_filter(filter_hook)
+        .with_auto_action(Arc::new(HostAutoAction {
+            slot: Arc::clone(&auto_action_slot),
+        }));
         let (crawler, crawler_task) = LinkGrabberService::spawn(crawler_deps);
 
         let accounts_repo = Arc::new(InMemoryAccountRepository::new());
@@ -956,6 +962,7 @@ impl Host {
             shutdown_lock: AsyncMutex::new(None),
             crate_versions: versions,
         });
+        let _ = auto_action_slot.set(Arc::downgrade(&inner));
 
         spawn_snapshot_task(&inner);
         start_api_servers(&inner, &config).await;
@@ -1132,18 +1139,53 @@ fn spawn_snapshot_task(inner: &Arc<HostInner>) {
     });
 }
 
+struct HostAutoAction {
+    slot: Arc<OnceLock<Weak<HostInner>>>,
+}
+
+impl AutoAction for HostAutoAction {
+    fn on_confirm_ready(&self, batch: &ConfirmBatch) {
+        if batch.link_ids.is_empty() {
+            return;
+        }
+        let Some(inner) = self.slot.get().and_then(Weak::upgrade) else {
+            return;
+        };
+        let ids = batch.link_ids.clone();
+        let auto_start = batch.auto_start;
+        tokio::spawn(async move {
+            if let Err(err) = inner.confirm_crawl(ids).await {
+                tracing::warn!(%err, "auto-confirm failed");
+                return;
+            }
+            if auto_start {
+                if let Err(err) = inner.start_downloads().await {
+                    tracing::warn!(%err, "auto-start failed");
+                }
+            }
+        });
+    }
+}
+
+fn remote_api_config(config: &ConfigService) -> ApiConfig {
+    ApiConfig {
+        enabled: config.get_key(&rd_config::keys::api::REMOTE_API_ENABLED),
+        port: config
+            .get_key(&rd_config::keys::api::REMOTE_API_PORT)
+            .clamp(1, 65_535) as u16,
+        token: config
+            .get_key(&rd_config::keys::api::REMOTE_API_TOKEN)
+            .into(),
+        ..ApiConfig::default()
+    }
+}
+
 async fn start_api_servers(inner: &Arc<HostInner>, config: &Arc<ConfigService>) {
     let backend: Arc<dyn ApiBackend> = Arc::new(HostBackend::new(Arc::clone(inner)));
 
-    let api_enabled = config.get_key(&rd_config::keys::api::REMOTE_API_ENABLED);
-    let api_port = config
-        .get_key(&rd_config::keys::api::REMOTE_API_PORT)
-        .clamp(1, 65_535) as u16;
-    let api_config = ApiConfig {
-        enabled: api_enabled,
-        port: api_port,
-        ..ApiConfig::default()
-    };
+    let api_config = remote_api_config(config);
+    let api_port = api_config.port;
+
     if api_config.enabled {
         match RemoteApi::bind(&api_config).await {
             Ok(listener) => {
@@ -1702,6 +1744,100 @@ mod tests {
         );
         assert_eq!(snapshot.downloads.links.len(), 1);
         assert!(host.shutdown().await.clean);
+    }
+
+    #[test]
+    fn remote_api_config_reads_configured_token() {
+        let home = TempHome::new().expect("temp home");
+        let paths = AppPaths::resolve(Some(home.root())).expect("paths");
+        let config = ConfigService::open(paths).expect("config");
+        let default = remote_api_config(&config);
+        assert!(default.token.expose_secret().is_empty());
+        config
+            .set_key(&rd_config::keys::api::REMOTE_API_ENABLED, true)
+            .expect("enable api");
+        config
+            .set_key(&rd_config::keys::api::REMOTE_API_PORT, 4000)
+            .expect("api port");
+        config
+            .set_key(
+                &rd_config::keys::api::REMOTE_API_TOKEN,
+                "secret-token".to_string(),
+            )
+            .expect("api token");
+        let api = remote_api_config(&config);
+        assert!(api.enabled);
+        assert_eq!(api.port, 4000);
+        assert_eq!(api.token.expose_secret(), "secret-token");
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn api_add_links_autostart_confirms_and_starts_download() {
+        let home = TempHome::new().expect("temp home");
+        let download_dir = home.root().join("downloads");
+        std::fs::create_dir_all(home.cfg_dir()).expect("cfg dir");
+        std::fs::write(
+            home.cfg_dir().join("general.json"),
+            json!({"values": {"DefaultDownloadFolder": download_dir.to_string_lossy()}})
+                .to_string(),
+        )
+        .expect("seed general config");
+
+        let transport = Arc::new(FixtureTransport::new());
+        transport.always(
+            Method::Head,
+            "http://fixture.test/*",
+            FixtureResponse::ok()
+                .header("Content-Length", "5")
+                .header("Accept-Ranges", "bytes"),
+        );
+        transport.always(
+            Method::Get,
+            "http://fixture.test/*",
+            FixtureResponse::ok()
+                .header("Content-Length", "5")
+                .body(b"hello".to_vec()),
+        );
+        let host = RuntimeBuilder::new()
+            .home(home.root())
+            .with_http(Arc::new(fixture_engine(&transport)))
+            .build()
+            .await
+            .expect("host starts");
+
+        let backend = HostBackend::new(Arc::clone(&host.inner));
+        backend
+            .add_links(rd_api::AddLinksRequest {
+                urls: vec!["http://fixture.test/auto.bin".to_string()],
+                autostart: true,
+                source: "cnl2".to_string(),
+                ..Default::default()
+            })
+            .await
+            .expect("add links");
+
+        assert!(
+            wait_until(&host, |snapshot| {
+                snapshot.linkgrabber.links.is_empty() && snapshot.downloads.links.len() == 1
+            })
+            .await,
+            "auto-confirm moved link into download list"
+        );
+        let deadline = tokio::time::Instant::now() + Duration::from_secs(3);
+        let started = loop {
+            if transport.recorded().iter().any(|req| {
+                req.method == Method::Get && req.url.as_str() == "http://fixture.test/auto.bin"
+            }) {
+                break true;
+            }
+            if tokio::time::Instant::now() >= deadline {
+                break false;
+            }
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        };
+        assert!(started, "auto-start issued a download request");
+        let report = host.shutdown().await;
+        assert!(report.clean, "{report:?}");
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

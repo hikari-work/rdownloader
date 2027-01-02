@@ -272,6 +272,14 @@ fn is_media_virtual(raw: &str) -> bool {
     lower.starts_with("m3u8://") || lower.starts_with("dash://")
 }
 
+fn media_virtual_plugin_id(raw: &str) -> PluginId {
+    if raw.to_ascii_lowercase().starts_with("m3u8://") {
+        PluginId::hoster("m3u8")
+    } else {
+        direct_http_id()
+    }
+}
+
 fn virtual_media_name(raw: &str) -> String {
     let inner = raw
         .strip_prefix("m3u8://")
@@ -617,7 +625,7 @@ fn raw_unhandled(
     error: Option<String>,
 ) -> CrawledLink {
     let plugin_id = if is_media_virtual(url) {
-        direct_http_id()
+        media_virtual_plugin_id(url)
     } else {
         Url::parse(url)
             .ok()
@@ -1080,7 +1088,7 @@ async fn process_item(
             spec,
             &meta,
             &item.url,
-            LinkSeed::new(direct_http_id(), Availability::Unchecked),
+            LinkSeed::new(media_virtual_plugin_id(&item.url), Availability::Unchecked),
         );
         return finalize_link(shared, spec, link, None, false, &meta).await;
     }
@@ -1822,5 +1830,29 @@ pub(crate) async fn run_crawl(shared: Arc<CrawlShared>, spec: JobSpec) -> CrawlR
         filtered,
         cancelled: false,
         error: None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn virtual_media_links_route_m3u8_to_m3u8_hoster_and_dash_to_directhttp() {
+        assert_eq!(
+            media_virtual_plugin_id("m3u8://https://cdn.test/master.m3u8"),
+            PluginId::hoster("m3u8")
+        );
+        assert_eq!(
+            media_virtual_plugin_id("dash://https://cdn.test/manifest.mpd"),
+            direct_http_id()
+        );
+        assert!(is_media_virtual("m3u8://https://cdn.test/master.m3u8"));
+        assert!(is_media_virtual("dash://https://cdn.test/manifest.mpd"));
+        assert_eq!(
+            virtual_media_name("m3u8://https://cdn.test/master.m3u8"),
+            "master.m3u8"
+        );
+        assert!(strip_directhttp_prefix("m3u8://https://cdn.test/master.m3u8").is_none());
     }
 }
