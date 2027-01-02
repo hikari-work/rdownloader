@@ -6,6 +6,7 @@
 
 pub mod abstract_chan;
 pub mod adlinkfly;
+pub mod bandcamp;
 pub mod bilibili;
 pub mod booru_org;
 pub mod comic_walker;
@@ -67,6 +68,7 @@ fn host_plugins() -> Vec<(PluginManifest, Arc<dyn HostPlugin>)> {
             Arc::new(UpdateRequired::new()),
         ),
         (bilibili::manifest(), Arc::new(bilibili::BilibiliCom::new())),
+        (bandcamp::manifest(), Arc::new(bandcamp::BandCampCom::new())),
         (
             soundcloud::manifest(),
             Arc::new(soundcloud::SoundcloudCom::new()),
@@ -172,7 +174,7 @@ mod tests {
         let manifests = builtin_manifests();
         assert_eq!(
             manifests.len(),
-            16 + xfs_hosts().len()
+            17 + xfs_hosts().len()
                 + hosters::builtin_hosters().len()
                 + kvs::kvs_hosts().len()
                 + yeti_hosts().len()
@@ -197,6 +199,7 @@ mod tests {
             .host_plugin_by_id(&PluginId::hoster("bilibilidecrypted.com"))
             .is_some());
         for id in [
+            "bandcamp.com",
             "m3u8",
             "mediafire.com",
             "mixcloud.com",
@@ -334,6 +337,10 @@ mod tests {
                 (
                     "http://twitchdecrypted.tv/1700000000001",
                     "hoster:twitch.tv",
+                ),
+                (
+                    "https://artist.bandcamp.com/track/test-song",
+                    "hoster:bandcamp.com",
                 ),
                 ("http://example.test/file.iso", "hoster:directhttp"),
                 (
