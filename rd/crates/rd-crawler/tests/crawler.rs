@@ -559,6 +559,69 @@ async fn cancelling_job_mid_crawl_discards_all_links() {
 }
 
 #[tokio::test]
+async fn self_returning_decrypter_child_hands_off_to_hoster() {
+    let calls = Arc::new(AtomicUsize::new(0));
+    let decrypter: Arc<dyn DecrypterPlugin> = Arc::new(RecDecrypter {
+        calls: calls.clone(),
+        seen: Arc::new(Mutex::new(Vec::new())),
+    });
+    let hoster: Arc<dyn HostPlugin> = Arc::new(FilesHoster);
+    let mut builder = PluginRegistryBuilder::new();
+    let dec_id = decrypter.id().clone();
+    builder = builder
+        .add_decrypter(
+            manifest(
+                dec_id.as_str(),
+                PluginKind::Decrypter,
+                dec_id.name(),
+                Vec::new(),
+                vec![r"^https://files\.test/start$".to_string()],
+            ),
+            decrypter,
+        )
+        .expect("decrypter manifest valid");
+    let host_id = hoster.id().clone();
+    builder = builder
+        .add_host(
+            manifest(
+                host_id.as_str(),
+                PluginKind::Host,
+                host_id.name(),
+                vec![host_id.name().to_string()],
+                Vec::new(),
+            ),
+            hoster,
+        )
+        .expect("hoster manifest valid");
+    let registry = builder.build();
+    let (_transport, _events, mut deps) = base_env(registry);
+    deps.config.direct_http_permission = DirectHttpPermission::RulesOnly;
+    let (handle, _task) = LinkGrabberService::new(deps);
+    handle
+        .add_job(job(1, "https://files.test/start"))
+        .await
+        .expect("add job");
+    let snapshot = wait_job_done(&handle, JobId(1)).await;
+    let mut urls: Vec<String> = snapshot.links.iter().map(|l| l.url.clone()).collect();
+    urls.sort();
+    assert_eq!(
+        urls,
+        vec![
+            "https://files.test/a.bin",
+            "https://files.test/b.bin",
+            "https://files.test/start",
+        ]
+    );
+    let self_link = snapshot
+        .links
+        .iter()
+        .find(|link| link.url == "https://files.test/start")
+        .expect("self url handled by hoster");
+    assert_eq!(self_link.size, Some(10));
+    assert_eq!(calls.load(Ordering::SeqCst), 1);
+}
+
+#[tokio::test]
 async fn decrypter_recursion_is_loop_safe_and_bounded() {
     let calls = Arc::new(AtomicUsize::new(0));
     let seen = Arc::new(Mutex::new(Vec::new()));
@@ -587,6 +650,7 @@ async fn decrypter_recursion_is_loop_safe_and_bounded() {
         ]
     );
     // /start and /second decrypted exactly once each; self links never re-enter the plugin.
+    assert!(snapshot.unhandled.is_empty());
     assert_eq!(calls.load(Ordering::SeqCst), 2);
 
     // Max depth guard terminates an unbounded chain.
