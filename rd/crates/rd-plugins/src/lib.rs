@@ -13,6 +13,7 @@ mod fallback;
 mod family_hooks;
 pub mod family_overlays;
 pub mod first_wave_cloud;
+pub mod gdrive;
 mod html;
 mod http_util;
 pub mod inventory;
@@ -61,6 +62,7 @@ fn host_plugins() -> Vec<(PluginManifest, Arc<dyn HostPlugin>)> {
             mediafire::manifest(),
             Arc::new(mediafire::MediafireCom::new()),
         ),
+        (gdrive::manifest(), Arc::new(gdrive::GoogleDrive::new())),
         (vidara::manifest(), Arc::new(vidara::VidaraTo::new())),
     ];
     for config in xfs::xfs_hosts() {
@@ -124,7 +126,7 @@ mod tests {
         let manifests = builtin_manifests();
         assert_eq!(
             manifests.len(),
-            9 + xfs_hosts().len() + decrypter_plugins().len()
+            10 + xfs_hosts().len() + decrypter_plugins().len()
         );
         for manifest in &manifests {
             assert_manifest_valid(manifest);
