@@ -375,7 +375,7 @@ fn build_template_manifest(
     let end = start_number
         .checked_add(count)
         .ok_or_else(|| "invalid DASH SegmentTemplate startNumber".to_string())?;
-    let mut segments = Vec::with_capacity(count as usize);
+    let mut segments = Vec::new();
     for number in start_number..end {
         let index = number - start_number;
         let time = index
@@ -540,7 +540,13 @@ pub(crate) fn parse_manifest(text: &str, base: &Url) -> Result<DashManifest, Str
             if attrs.timeline {
                 return Err("unsupported DASH SegmentTimeline in SegmentTemplate".to_string());
             }
-            build_template_manifest(&attrs, rep.attribute("id"), bandwidth, period_ns, base)
+            build_template_manifest(
+                &attrs,
+                rep.attribute("id").filter(|id| !id.is_empty()),
+                bandwidth,
+                period_ns,
+                base,
+            )
         }
         Some(Descriptor::List(node)) => build_list_manifest(node, base),
         Some(Descriptor::Base) => Err("unsupported DASH SegmentBase segment format".to_string()),
@@ -877,6 +883,16 @@ mod tests {
         let err = expand_template("$Number", Some("r"), 0, 1, 0).unwrap_err();
         assert!(
             err.contains("unterminated DASH template placeholder"),
+            "{err}"
+        );
+    }
+
+    #[test]
+    fn rejects_empty_representation_id_for_representation_id_placeholder() {
+        let mpd = r#"<MPD type="static" mediaPresentationDuration="PT4S"><Period><AdaptationSet><Representation id="" bandwidth="1"><SegmentTemplate timescale="1000" duration="2000" initialization="$RepresentationID$-init.mp4" media="seg-$Number$.m4s"/></Representation></AdaptationSet></Period></MPD>"#;
+        let err = parse(mpd).unwrap_err();
+        assert!(
+            err.contains("DASH Representation missing id for $RepresentationID$"),
             "{err}"
         );
     }
