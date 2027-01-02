@@ -40,6 +40,7 @@ pub mod vimeo;
 pub mod xfs;
 pub mod xfs_folder;
 pub mod yeti_folder;
+pub mod yeti_host;
 pub mod zophar_net;
 
 use std::sync::Arc;
@@ -54,6 +55,7 @@ pub use direct_http::{DirectHttp, DIRECT_HTTP_ID};
 pub use fallback::{Offline, UpdateRequired, OFFLINE_ID, UPDATE_REQUIRED_ID};
 pub use inventory::{InventoryCoverage, InventorySummary};
 pub use xfs::{xfs_hosts, XfsHostConfig, XfsPlugin};
+pub use yeti_host::{yeti_hosts, YetiHostConfig, YetiHostPlugin};
 
 fn host_plugins() -> Vec<(PluginManifest, Arc<dyn HostPlugin>)> {
     let mut plugins: Vec<(PluginManifest, Arc<dyn HostPlugin>)> = vec![
@@ -93,6 +95,7 @@ fn host_plugins() -> Vec<(PluginManifest, Arc<dyn HostPlugin>)> {
     }
     plugins.extend(hosters::builtin_hosters());
     plugins.extend(kvs::builtin_host_plugins());
+    plugins.extend(yeti_host::builtin_host_plugins());
     plugins
 }
 
@@ -170,6 +173,7 @@ mod tests {
             15 + xfs_hosts().len()
                 + hosters::builtin_hosters().len()
                 + kvs::kvs_hosts().len()
+                + yeti_hosts().len()
                 + decrypter_plugins().len()
         );
         for manifest in &manifests {
@@ -278,6 +282,11 @@ mod tests {
                 .host_plugin_by_id(&PluginId::hoster(config.host))
                 .is_some());
         }
+        for config in yeti_hosts() {
+            assert!(registry
+                .host_plugin_by_id(&PluginId::hoster(config.host))
+                .is_some());
+        }
     }
 
     #[test]
@@ -331,6 +340,21 @@ mod tests {
                 ),
                 (
                     "https://1cloudfile.com/folder/0123456789abcdef0123456789abcdef",
+                    "decrypter:GenericYetiShareFolder",
+                ),
+                ("https://anonzip.com/abc123", "hoster:anonzip.com"),
+                ("https://www.bippupload.com/abc123", "hoster:bippupload.com"),
+                (
+                    "https://drive.sgpedia.com/abc123",
+                    "hoster:drive.sgpedia.com",
+                ),
+                ("https://fileknot.io/abc123/Guide.txt", "hoster:fileknot.io"),
+                ("https://filestank.com/abc123", "hoster:filestank.com"),
+                ("https://sqzfile.com/abc123", "hoster:sqzfile.com"),
+                ("https://truefile.cc/abc123", "hoster:truefile.cc"),
+                ("https://udrop.com/abc123/name.zip", "hoster:udrop.com"),
+                (
+                    "https://anonzip.com/folder/0123456789abcdef0123456789abcdef",
                     "decrypter:GenericYetiShareFolder",
                 ),
                 ("https://bit.ly/abc123", "decrypter:GenericRedirectors"),
