@@ -23,6 +23,7 @@ pub mod pastebin;
 pub mod porn_embed;
 pub mod safe_linking;
 pub mod soundcloud;
+pub mod twitch;
 pub mod vidara;
 pub mod vimeo;
 pub mod xfs;
@@ -62,6 +63,7 @@ fn host_plugins() -> Vec<(PluginManifest, Arc<dyn HostPlugin>)> {
             Arc::new(mediafire::MediafireCom::new()),
         ),
         (vidara::manifest(), Arc::new(vidara::VidaraTo::new())),
+        (twitch::manifest(), Arc::new(twitch::TwitchTv::new())),
     ];
     for config in xfs::xfs_hosts() {
         plugins.push((xfs::manifest(config), Arc::new(XfsPlugin::new(config))));
@@ -124,7 +126,7 @@ mod tests {
         let manifests = builtin_manifests();
         assert_eq!(
             manifests.len(),
-            9 + xfs_hosts().len() + decrypter_plugins().len()
+            10 + xfs_hosts().len() + decrypter_plugins().len()
         );
         for manifest in &manifests {
             assert_manifest_valid(manifest);
@@ -151,6 +153,7 @@ mod tests {
             "bilibilidecrypted.com",
             "soundclouddecrypted.com",
             "vimeo.com",
+            "twitch.tv",
         ] {
             assert!(registry.host_plugin_by_id(&PluginId::hoster(id)).is_some());
         }
@@ -227,6 +230,10 @@ mod tests {
                     "hoster:soundclouddecrypted.com",
                 ),
                 ("https://vimeo.com/123456789", "hoster:vimeo.com"),
+                (
+                    "http://twitchdecrypted.tv/1700000000001",
+                    "hoster:twitch.tv",
+                ),
                 ("http://example.test/file.iso", "hoster:directhttp"),
                 (
                     "https://up-4.net/folder/123/report",
