@@ -250,6 +250,10 @@ const NATIVE_DECRYPTERS: &[(&str, &str)] = &[
     ),
     ("jd.plugins.decrypter.ComicWalkerCom", "native built-in decrypter:ComicWalkerCom; contents/detail viewer links and viewer frames API image enumeration with offline fixture tests"),
     ("jd.plugins.decrypter.Gta5ModsCom", "native built-in decrypter:Gta5ModsCom; 31-host legacy URL matcher, file-size/direct-link extraction, wait retry and offline fixture tests"),
+    (
+        "jd.plugins.decrypter.BooruOrgCrawler",
+        "native built-in decrypter:BooruOrgCrawler; tag-listing post ID pagination for tbib.org/booru.org/safebooru.org with offline fixture tests",
+    ),
 ];
 
 /// Decrypters explicitly unsupported after source evidence review (not pending).
