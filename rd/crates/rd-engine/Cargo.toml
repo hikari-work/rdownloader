@@ -30,6 +30,7 @@ base64 = { workspace = true }
 rand = { workspace = true }
 libc = { workspace = true }
 httpdate = { workspace = true }
+roxmltree = { workspace = true }
 
 [dev-dependencies]
 rd-core = { workspace = true, features = ["testkit"] }

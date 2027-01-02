@@ -5067,6 +5067,7 @@ dependencies = [
  "rd-plugin-api",
  "rd-store",
  "regex",
+ "roxmltree 0.21.3",
  "serde",
  "serde_json",
  "sha1",
