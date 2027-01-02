@@ -1749,6 +1749,7 @@ pub(crate) async fn run_crawl(shared: Arc<CrawlShared>, spec: JobSpec) -> CrawlR
         });
     }
     let mut plugin_visited: HashSet<(PluginId, String)> = HashSet::new();
+    let mut self_passed: HashSet<String> = HashSet::new();
     let mut links: Vec<CrawledLink> = Vec::new();
     let mut unhandled: Vec<CrawledLink> = Vec::new();
     let mut filtered: u64 = 0;
@@ -1768,6 +1769,7 @@ pub(crate) async fn run_crawl(shared: Arc<CrawlShared>, spec: JobSpec) -> CrawlR
         if spec.cancel.is_cancelled() {
             return CrawlReport::cancelled(spec.id);
         }
+        let parent_key = normalize_url_key(&item.url);
         let processed = process_item(&shared, &spec, item, &mut plugin_visited).await;
         drop(_permit);
         if spec.cancel.is_cancelled() {
@@ -1798,7 +1800,15 @@ pub(crate) async fn run_crawl(shared: Arc<CrawlShared>, spec: JobSpec) -> CrawlR
             Processed::Children(children) => {
                 for child in children.into_iter().rev() {
                     let key = normalize_url_key(&child.url);
-                    if visited.insert(key) {
+                    let self_pass = key == parent_key
+                        && Url::parse(&child.url)
+                            .ok()
+                            .and_then(|url| shared.registry.host_plugin_for(&url))
+                            .is_some_and(|plugin| {
+                                !plugin.features().contains(PluginFeatures::GENERIC)
+                            })
+                        && self_passed.insert(key.clone());
+                    if self_pass || visited.insert(key) {
                         queue.push_front(child);
                     }
                 }
