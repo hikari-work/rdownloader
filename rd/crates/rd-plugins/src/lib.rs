@@ -23,6 +23,7 @@ mod html;
 mod http_util;
 pub mod imdb_com_crawler;
 pub mod inventory;
+pub mod keep2share_host;
 pub mod kvs;
 pub mod m3u8_host;
 pub mod media;
@@ -80,6 +81,10 @@ fn host_plugins() -> Vec<(PluginManifest, Arc<dyn HostPlugin>)> {
             Arc::new(booru_org::BooruOrgHost::new()),
         ),
         (twitch::manifest(), Arc::new(twitch::TwitchTv::new())),
+        (
+            keep2share_host::manifest(),
+            Arc::new(keep2share_host::Keep2ShareCc::new()),
+        ),
     ];
     for config in xfs::xfs_hosts() {
         plugins.push((xfs::manifest(config), Arc::new(XfsPlugin::new(config))));
@@ -159,7 +164,7 @@ mod tests {
         let manifests = builtin_manifests();
         assert_eq!(
             manifests.len(),
-            13 + xfs_hosts().len()
+            14 + xfs_hosts().len()
                 + hosters::builtin_hosters().len()
                 + kvs::kvs_hosts().len()
                 + decrypter_plugins().len()
@@ -186,6 +191,7 @@ mod tests {
             "m3u8",
             "mediafire.com",
             "mixcloud.com",
+            "k2s.cc",
             "vidara.to",
             "bilibilidecrypted.com",
             "soundclouddecrypted.com",
