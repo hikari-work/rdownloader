@@ -55,10 +55,46 @@ pub fn yeti_hosts() -> &'static [YetiHostConfig] {
             folder_pattern: r#"https?://(?:www\.)?(?:bippupload\.com)/(?:folder/(?:[a-f0-9]{32}|\d+(?:/[^<>"]+)?(?:\?sharekey=[A-Za-z0-9\-_]+)?)|shared/[a-z0-9\-_]+)"#,
         },
         YetiHostConfig {
+            host: "bowfile.com",
+            name: "BowfileCom",
+            file_pattern: r"^https?://(?:www\.)?bowfile\.com/[A-Za-z0-9]+(?:/[^/<>]+)?",
+            folder_pattern: r#"https?://(?:www\.)?(?:bowfile\.com)/(?:folder/(?:[a-f0-9]{32}|\d+(?:/[^<>"]+)?(?:\?sharekey=[A-Za-z0-9\-_]+)?)|shared/[a-z0-9\-_]+)"#,
+        },
+        YetiHostConfig {
+            host: "dasan.co",
+            name: "DasanCo",
+            file_pattern: r"^https?://(?:www\.)?dasan\.co/[A-Za-z0-9]+(?:/[^/<>]+)?",
+            folder_pattern: r#"https?://(?:www\.)?(?:dasan\.co)/(?:folder/(?:[a-f0-9]{32}|\d+(?:/[^<>"]+)?(?:\?sharekey=[A-Za-z0-9\-_]+)?)|shared/[a-z0-9\-_]+)"#,
+        },
+        YetiHostConfig {
+            host: "devdrive.cloud",
+            name: "DevdriveCloud",
+            file_pattern: r"^https?://(?:www\.)?devdrive\.cloud/[A-Za-z0-9]+(?:/[^/<>]+)?",
+            folder_pattern: r#"https?://(?:www\.)?(?:devdrive\.cloud)/(?:folder/(?:[a-f0-9]{32}|\d+(?:/[^<>"]+)?(?:\?sharekey=[A-Za-z0-9\-_]+)?)|shared/[a-z0-9\-_]+)"#,
+        },
+        YetiHostConfig {
+            host: "dosyaupload.com",
+            name: "DosyauploadCom",
+            file_pattern: r"^https?://(?:www\.)?dosyaupload\.com/[A-Za-z0-9]+(?:/[^/<>]+)?",
+            folder_pattern: r#"https?://(?:www\.)?(?:dosyaupload\.com)/(?:folder/(?:[a-f0-9]{32}|\d+(?:/[^<>"]+)?(?:\?sharekey=[A-Za-z0-9\-_]+)?)|shared/[a-z0-9\-_]+)"#,
+        },
+        YetiHostConfig {
+            host: "dr-farfar.net",
+            name: "DrFarfarNet",
+            file_pattern: r"^https?://(?:www\.)?dr\-farfar\.net/[A-Za-z0-9]+(?:/[^/<>]+)?",
+            folder_pattern: r#"https?://(?:www\.)?(?:dr\-farfar\.net)/(?:folder/(?:[a-f0-9]{32}|\d+(?:/[^<>"]+)?(?:\?sharekey=[A-Za-z0-9\-_]+)?)|shared/[a-z0-9\-_]+)"#,
+        },
+        YetiHostConfig {
             host: "drive.sgpedia.com",
             name: "DriveSgpediaCom",
             file_pattern: r"^https?://(?:www\.)?drive\.sgpedia\.com/[A-Za-z0-9]+(?:/[^/<>]+)?",
             folder_pattern: r#"https?://(?:www\.)?(?:drive\.sgpedia\.com)/(?:folder/(?:[a-f0-9]{32}|\d+(?:/[^<>"]+)?(?:\?sharekey=[A-Za-z0-9\-_]+)?)|shared/[a-z0-9\-_]+)"#,
+        },
+        YetiHostConfig {
+            host: "fhscript.com",
+            name: "FhscriptCom",
+            file_pattern: r"^https?://(?:www\.)?fhscript\.com/[A-Za-z0-9]+(?:/[^/<>]+)?",
+            folder_pattern: r#"https?://(?:www\.)?(?:fhscript\.com)/(?:folder/(?:[a-f0-9]{32}|\d+(?:/[^<>"]+)?(?:\?sharekey=[A-Za-z0-9\-_]+)?)|shared/[a-z0-9\-_]+)"#,
         },
         YetiHostConfig {
             host: "fileknot.io",
@@ -73,10 +109,40 @@ pub fn yeti_hosts() -> &'static [YetiHostConfig] {
             folder_pattern: r#"https?://(?:www\.)?(?:filestank\.com)/(?:folder/(?:[a-f0-9]{32}|\d+(?:/[^<>"]+)?(?:\?sharekey=[A-Za-z0-9\-_]+)?)|shared/[a-z0-9\-_]+)"#,
         },
         YetiHostConfig {
+            host: "filezog.com",
+            name: "FilezogCom",
+            file_pattern: r"^https?://(?:www\.)?filezog\.com/[A-Za-z0-9]+(?:/[^/<>]+)?",
+            folder_pattern: r#"https?://(?:www\.)?(?:filezog\.com)/(?:folder/(?:[a-f0-9]{32}|\d+(?:/[^<>"]+)?(?:\?sharekey=[A-Za-z0-9\-_]+)?)|shared/[a-z0-9\-_]+)"#,
+        },
+        YetiHostConfig {
+            host: "gfxfile.com",
+            name: "GfxfileCom",
+            file_pattern: r"^https?://(?:www\.)?gfxfile\.com/[A-Za-z0-9]+(?:/[^/<>]+)?",
+            folder_pattern: r#"https?://(?:www\.)?(?:gfxfile\.com)/(?:folder/(?:[a-f0-9]{32}|\d+(?:/[^<>"]+)?(?:\?sharekey=[A-Za-z0-9\-_]+)?)|shared/[a-z0-9\-_]+)"#,
+        },
+        YetiHostConfig {
+            host: "iwara.zip",
+            name: "IwaraZip",
+            file_pattern: r"^https?://(?:www\.)?iwara\.zip/[A-Za-z0-9]+(?:/[^/<>]+)?",
+            folder_pattern: r#"https?://(?:www\.)?(?:iwara\.zip)/(?:folder/(?:[a-f0-9]{32}|\d+(?:/[^<>"]+)?(?:\?sharekey=[A-Za-z0-9\-_]+)?)|shared/[a-z0-9\-_]+)"#,
+        },
+        YetiHostConfig {
+            host: "koramaup.com",
+            name: "KoramaupCom",
+            file_pattern: r"^https?://(?:www\.)?koramaup\.com/[A-Za-z0-9]+(?:/[^/<>]+)?",
+            folder_pattern: r#"https?://(?:www\.)?(?:koramaup\.com)/(?:folder/(?:[a-f0-9]{32}|\d+(?:/[^<>"]+)?(?:\?sharekey=[A-Za-z0-9\-_]+)?)|shared/[a-z0-9\-_]+)"#,
+        },
+        YetiHostConfig {
             host: "sqzfile.com",
             name: "SqzfileCom",
             file_pattern: r"^https?://(?:www\.)?sqzfile\.com/[A-Za-z0-9]+(?:/[^/<>]+)?",
             folder_pattern: r#"https?://(?:www\.)?(?:sqzfile\.com)/(?:folder/(?:[a-f0-9]{32}|\d+(?:/[^<>"]+)?(?:\?sharekey=[A-Za-z0-9\-_]+)?)|shared/[a-z0-9\-_]+)"#,
+        },
+        YetiHostConfig {
+            host: "syncs.online",
+            name: "SyncsOnline",
+            file_pattern: r"^https?://(?:www\.)?syncs\.online/[A-Za-z0-9]+(?:/[^/<>]+)?",
+            folder_pattern: r#"https?://(?:www\.)?(?:syncs\.online)/(?:folder/(?:[a-f0-9]{32}|\d+(?:/[^<>"]+)?(?:\?sharekey=[A-Za-z0-9\-_]+)?)|shared/[a-z0-9\-_]+)"#,
         },
         YetiHostConfig {
             host: "truefile.cc",
@@ -807,6 +873,8 @@ impl HostPlugin for YetiHostPlugin {
 
 #[cfg(test)]
 mod tests {
+    use std::collections::HashSet;
+
     use rd_core::Availability;
     use rd_http::Method;
     use rd_plugin_api::testkit::{assert_manifest_valid, FixtureResponse, PluginTestHarness};
@@ -856,7 +924,12 @@ var nextLink = "https:\/\/fileknot.io\/abc123\u003Fpt\u003DtokenA";</script></he
     #[test]
     fn manifests_validate_and_registry_holds_every_host() {
         let registry = crate::registry();
-        assert_eq!(yeti_hosts().len(), 8);
+        assert_eq!(yeti_hosts().len(), 19);
+        let unique: HashSet<(&str, &str)> = yeti_hosts()
+            .iter()
+            .map(|cfg| (cfg.host, cfg.name))
+            .collect();
+        assert_eq!(unique.len(), yeti_hosts().len());
         for cfg in yeti_hosts() {
             let manifest = manifest(cfg);
             assert_manifest_valid(&manifest);
@@ -883,6 +956,16 @@ var nextLink = "https:\/\/fileknot.io\/abc123\u003Fpt\u003DtokenA";</script></he
             ))
             .expect("url");
             assert!(match_file_url(&folder).is_none());
+            let www_file =
+                Url::parse(&format!("https://www.{}/abc123/file.bin", cfg.host)).expect("url");
+            assert_eq!(
+                match_file_url(&www_file).map(|cfg| cfg.host),
+                Some(cfg.host)
+            );
+            for path in ["account/login", "faq", "upgrade"] {
+                let reserved = Url::parse(&format!("https://{}/{}", cfg.host, path)).expect("url");
+                assert!(match_file_url(&reserved).is_none(), "{}", reserved);
+            }
         }
     }
 
