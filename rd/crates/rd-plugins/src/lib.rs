@@ -5,6 +5,7 @@
 //! declarative decrypters. All manifests validate; [`registry`] builds the immutable snapshot.
 
 pub mod adlinkfly;
+pub mod bandcamp;
 pub mod bilibili;
 mod declarative_builtins;
 mod decrypter;
@@ -51,6 +52,7 @@ fn host_plugins() -> Vec<(PluginManifest, Arc<dyn HostPlugin>)> {
             Arc::new(UpdateRequired::new()),
         ),
         (bilibili::manifest(), Arc::new(bilibili::BilibiliCom::new())),
+        (bandcamp::manifest(), Arc::new(bandcamp::BandCampCom::new())),
         (
             soundcloud::manifest(),
             Arc::new(soundcloud::SoundcloudCom::new()),
@@ -124,7 +126,7 @@ mod tests {
         let manifests = builtin_manifests();
         assert_eq!(
             manifests.len(),
-            9 + xfs_hosts().len() + decrypter_plugins().len()
+            10 + xfs_hosts().len() + decrypter_plugins().len()
         );
         for manifest in &manifests {
             assert_manifest_valid(manifest);
@@ -145,6 +147,7 @@ mod tests {
             .host_plugin_by_id(&PluginId::hoster("bilibilidecrypted.com"))
             .is_some());
         for id in [
+            "bandcamp.com",
             "m3u8",
             "mediafire.com",
             "vidara.to",
@@ -227,6 +230,10 @@ mod tests {
                     "hoster:soundclouddecrypted.com",
                 ),
                 ("https://vimeo.com/123456789", "hoster:vimeo.com"),
+                (
+                    "https://artist.bandcamp.com/track/test-song",
+                    "hoster:bandcamp.com",
+                ),
                 ("http://example.test/file.iso", "hoster:directhttp"),
                 (
                     "https://up-4.net/folder/123/report",
