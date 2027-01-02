@@ -17,6 +17,7 @@ pub mod first_wave_cloud;
 pub mod hosters;
 mod html;
 mod http_util;
+pub mod imdb_com_crawler;
 pub mod inventory;
 pub mod m3u8_host;
 pub mod media;
@@ -82,6 +83,10 @@ fn decrypter_plugins() -> Vec<(PluginManifest, Arc<dyn DecrypterPlugin>)> {
     plugins.extend(family_overlays::builtin_decrypters());
     plugins.extend(first_wave_cloud::builtin_decrypters());
     plugins.extend(declarative_builtins::builtin_decrypters());
+    plugins.push((
+        imdb_com_crawler::manifest(),
+        Arc::new(imdb_com_crawler::ImdbComCrawler::new()),
+    ));
     plugins
 }
 
@@ -182,6 +187,7 @@ mod tests {
             "BadJoJoComDecrypter",
             "MightyScriptAdLinkFlyDefault",
             "PastebinComCrawler",
+            "ImdbComCrawler",
         ] {
             assert!(registry.decrypter_by_id(&PluginId::decrypter(id)).is_some());
         }

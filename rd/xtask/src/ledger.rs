@@ -240,6 +240,10 @@ const NATIVE_DECRYPTERS: &[(&str, &str)] = &[
     ("jd.plugins.decrypter.XxxBunkerCom", "native family overlay decrypter:XxxBunkerCom; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests"),
     ("jd.plugins.decrypter.AbstractChan", "native built-in decrypter:AbstractChan shared family engine (abstract base; legacy emits zero instances); engine backs UboachanNet"),
     ("jd.plugins.decrypter.UboachanNet", "native built-in decrypter:UboachanNet on shared AbstractChan engine; /res single-page and /index multi-page thread extraction, Next form pagination, deleted-post skip, directhttp links"),
+    (
+        "jd.plugins.decrypter.ImdbComCrawler",
+        "native built-in decrypter:ImdbComCrawler; IMDb videogallery/media index crawling with video/photo extraction, pagination and offline fixture tests",
+    ),
 ];
 
 /// Decrypters explicitly unsupported after source evidence review (not pending).
