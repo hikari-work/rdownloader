@@ -19,6 +19,7 @@ pub mod inventory;
 pub mod m3u8_host;
 pub mod media;
 pub mod mediafire;
+pub mod odysee;
 pub mod pastebin;
 pub mod porn_embed;
 pub mod safe_linking;
@@ -61,6 +62,7 @@ fn host_plugins() -> Vec<(PluginManifest, Arc<dyn HostPlugin>)> {
             mediafire::manifest(),
             Arc::new(mediafire::MediafireCom::new()),
         ),
+        (odysee::manifest(), Arc::new(odysee::OdyseeCom::new())),
         (vidara::manifest(), Arc::new(vidara::VidaraTo::new())),
     ];
     for config in xfs::xfs_hosts() {
@@ -124,7 +126,7 @@ mod tests {
         let manifests = builtin_manifests();
         assert_eq!(
             manifests.len(),
-            9 + xfs_hosts().len() + decrypter_plugins().len()
+            10 + xfs_hosts().len() + decrypter_plugins().len()
         );
         for manifest in &manifests {
             assert_manifest_valid(manifest);
