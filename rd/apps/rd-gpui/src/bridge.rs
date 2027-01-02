@@ -193,6 +193,8 @@ pub enum UiCommand {
     PauseDownloads,
     /// Stop downloads (abort active tasks).
     StopDownloads,
+    /// Cancel active downloads for selected nodes (abort per-link tasks).
+    CancelDownloads(Vec<NodeId>),
     SetStopMark(Vec<NodeId>),
     ForceDownload(Vec<NodeId>),
     /// Delete nodes, optionally deleting files or final-selection paths.

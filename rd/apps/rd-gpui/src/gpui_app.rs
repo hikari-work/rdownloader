@@ -2235,6 +2235,7 @@ impl MainWindow {
         match action {
             DownloadsMenuAction::AddLinks => self.open_add_links(cx),
             DownloadsMenuAction::AddContainer => self.open_add_container(cx),
+            DownloadsMenuAction::Cancel => self.send(UiCommand::CancelDownloads(nodes), cx),
             DownloadsMenuAction::Rename => {
                 if let Some(node) = node {
                     self.begin_rename(node, cx);
@@ -9895,6 +9896,7 @@ fn downloads_action_supported(action: DownloadsMenuAction) -> bool {
         action,
         DownloadsMenuAction::AddLinks
             | DownloadsMenuAction::AddContainer
+            | DownloadsMenuAction::Cancel
             | DownloadsMenuAction::Rename
             | DownloadsMenuAction::OpenInBrowser
             | DownloadsMenuAction::OpenFile
@@ -10122,6 +10124,7 @@ mod tests {
             4
         )));
         assert!(downloads_action_supported(DownloadsMenuAction::SetComment));
+        assert!(downloads_action_supported(DownloadsMenuAction::Cancel));
         for action in [
             DownloadsMenuAction::CheckStatus,
             DownloadsMenuAction::UrlEditor,

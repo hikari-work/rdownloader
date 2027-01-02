@@ -9,6 +9,7 @@ pub mod api;
 pub mod builder;
 pub mod cli;
 pub mod instance;
+pub mod trash;
 
 pub use builder::{
     config_summary, crate_versions, resolve_home, snapshot_link_count, DownloadCleanup, GateState,

@@ -115,7 +115,7 @@ pub fn project_host_snapshot(snapshot: &HostSnapshot) -> AppState {
         update_available: false,
     };
     state.has_tray = false;
-    state.trash_available = false;
+    state.trash_available = rd_host::trash::available();
     state.loading = false;
     state.revision = downloads
         .version
@@ -294,6 +294,39 @@ impl AppBackend for HostBackend {
                 self.spawn_host(async move { host.stop_downloads().await });
                 Ok(())
             }
+            UiCommand::CancelDownloads(nodes) => {
+                let NodeTargets {
+                    download_links,
+                    download_packages,
+                    grabber_links,
+                    grabber_packages,
+                } = self.resolve_nodes(&nodes);
+                if !grabber_links.is_empty() || !grabber_packages.is_empty() {
+                    return Err(ServiceError::Internal(
+                        "cancel downloads applies to the download list only".to_string(),
+                    ));
+                }
+                let state = self.snapshot();
+                let mut link_ids = download_links;
+                if !download_packages.is_empty() {
+                    link_ids.extend(
+                        state
+                            .links
+                            .values()
+                            .filter(|link| download_packages.contains(&link.package_id))
+                            .map(|link| link.id),
+                    );
+                }
+                link_ids.retain(|id| state.links.get(id).is_some_and(AppState::is_link_active));
+                link_ids.sort_unstable();
+                link_ids.dedup();
+                if link_ids.is_empty() {
+                    return Ok(());
+                }
+                let host = self.host.clone();
+                self.spawn_host(async move { host.cancel_links(link_ids).await });
+                Ok(())
+            }
             UiCommand::ConfirmLinks(selection) => {
                 let has_selection = selection.is_some();
                 let ids = self.confirm_ids(selection).unwrap_or_default();
@@ -333,9 +366,9 @@ impl AppBackend for HostBackend {
                 delete_files,
                 final_selection,
             } => {
-                if delete_files || final_selection {
+                if final_selection {
                     return Err(ServiceError::Internal(
-                        "deleting files or paths from disk is not exposed by the current rd-host handle"
+                        "deleting paths outside the list is not exposed by the current rd-host handle"
                             .to_string(),
                     ));
                 }
@@ -347,11 +380,9 @@ impl AppBackend for HostBackend {
                 } = self.resolve_nodes(&nodes);
                 let host = self.host.clone();
                 self.spawn_host(async move {
-                    if !download_links.is_empty() {
-                        host.remove_links(download_links).await?;
-                    }
-                    if !download_packages.is_empty() {
-                        host.remove_packages(download_packages).await?;
+                    if !download_links.is_empty() || !download_packages.is_empty() {
+                        host.delete_downloads(download_links, download_packages, delete_files)
+                            .await?;
                     }
                     if !grabber_links.is_empty() {
                         host.linkgrabber_remove_links(grabber_links).await?;
@@ -677,7 +708,10 @@ impl AppBackend for HostBackend {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use rd_core::{CrawledLink, CrawledPackage, DownloadLink, DownloadPackage, PluginId};
+    use rd_core::{
+        CrawledLink, CrawledPackage, DownloadLink, DownloadPackage, FinalLinkState, LinkStatus,
+        PluginId,
+    };
     use rd_core::{CrawledPackageKind, JobId, PackageId, Priority};
     use rd_crawler::{JobStatus, LinkGrabberJob, LinkGrabberSnapshot};
     use rd_engine::{ActiveSummary, ListSnapshot, WatchdogSnapshot, WatchdogState};
@@ -918,6 +952,11 @@ mod tests {
         );
 
         backend
+            .send(UiCommand::CancelDownloads(vec![NodeId::Link(link_id)]))
+            .expect("cancel link");
+        assert!(handle.snapshot().downloads.links.contains_key(&link_id));
+
+        backend
             .send(UiCommand::SetEnabled {
                 nodes: vec![NodeId::Link(link_id)],
                 enabled: false,
@@ -1078,12 +1117,195 @@ mod tests {
 
         let unsupported = backend.send(UiCommand::DeleteSelection {
             nodes: vec![NodeId::Package(package_id)],
-            delete_files: true,
-            final_selection: false,
+            delete_files: false,
+            final_selection: true,
         });
         assert!(matches!(unsupported, Err(ServiceError::Internal(_))));
 
         assert!(backend.send(UiCommand::ClearLinkgrabber).is_ok());
+
+        drop(backend);
+        let report = host.shutdown().await;
+        assert!(report.clean, "{report:?}");
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn host_backend_cancel_rejects_grabber_nodes() {
+        let home = tempfile::tempdir().expect("temp home");
+        let host = RuntimeBuilder::new()
+            .home(home.path())
+            .build()
+            .await
+            .expect("host starts");
+        let handle = host.handle();
+        let backend = HostBackend::new(handle.clone(), tokio::runtime::Handle::current());
+        handle
+            .add_links_text(
+                "http://fixture.test/grabber.bin",
+                LinkOrigin::AddLinksDialog,
+            )
+            .await
+            .expect("add grabber link");
+        handle
+            .wait_crawl_settle(std::time::Duration::from_secs(2))
+            .await;
+        assert!(
+            wait_backend(&backend, |state| !state.linkgrabber.links.is_empty()).await,
+            "grabber link present"
+        );
+        let grabber_id = *backend
+            .snapshot()
+            .linkgrabber
+            .links
+            .keys()
+            .next()
+            .expect("grabber id");
+        let error = backend
+            .send(UiCommand::CancelDownloads(vec![NodeId::Link(grabber_id)]))
+            .expect_err("grabber node rejected");
+        assert!(matches!(error, ServiceError::Internal(_)));
+        drop(backend);
+        let report = host.shutdown().await;
+        assert!(report.clean, "{report:?}");
+    }
+
+    struct XdgDataHomeGuard(Option<std::ffi::OsString>);
+
+    impl Drop for XdgDataHomeGuard {
+        fn drop(&mut self) {
+            match self.0.take() {
+                Some(value) => std::env::set_var("XDG_DATA_HOME", value),
+                None => std::env::remove_var("XDG_DATA_HOME"),
+            }
+        }
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn host_backend_delete_selection_trashes_finished_files() {
+        let home = tempfile::tempdir().expect("temp home");
+        let data_home = tempfile::tempdir().expect("temp data home");
+        let _guard = XdgDataHomeGuard(std::env::var_os("XDG_DATA_HOME"));
+        std::env::set_var("XDG_DATA_HOME", data_home.path());
+
+        let dl_folder = home.path().join("downloads");
+        std::fs::create_dir_all(&dl_folder).expect("downloads folder");
+        let host = RuntimeBuilder::new()
+            .home(home.path())
+            .build()
+            .await
+            .expect("host starts");
+        let handle = host.handle();
+        let backend = HostBackend::new(handle.clone(), tokio::runtime::Handle::current());
+        let engine = handle.engine_handle();
+        let package_id = engine
+            .add_package(rd_engine::NewPackage {
+                name: "Finished".to_string(),
+                download_folder: Some(dl_folder.to_string_lossy().into_owned()),
+                priority: None,
+                enabled: None,
+            })
+            .await
+            .expect("package");
+        let ids = engine
+            .add_links(rd_engine::AddLinks {
+                package_id: Some(package_id),
+                package: None,
+                links: vec![
+                    rd_engine::NewLink {
+                        url: "http://fixture.test/a.bin".to_string(),
+                        name: Some("a.bin".to_string()),
+                        plugin_id: None,
+                        hoster: None,
+                        size: None,
+                        final_filename: None,
+                        priority: None,
+                        enabled: None,
+                    },
+                    rd_engine::NewLink {
+                        url: "http://fixture.test/b.bin".to_string(),
+                        name: Some("b.bin".to_string()),
+                        plugin_id: None,
+                        hoster: None,
+                        size: None,
+                        final_filename: None,
+                        priority: None,
+                        enabled: None,
+                    },
+                ],
+            })
+            .await
+            .expect("links")
+            .link_ids;
+        let first = ids[0];
+        let second = ids[1];
+        for (id, filename) in [(first, "final-a.bin"), (second, "final-b.bin")] {
+            std::fs::write(dl_folder.join(filename), b"bytes").expect("seed file");
+            let mut link = engine
+                .list_handle()
+                .get_link(id)
+                .await
+                .expect("get link")
+                .expect("link exists");
+            link.final_state = Some(FinalLinkState::Finished);
+            link.status = LinkStatus::FINISHED;
+            link.final_filename = Some(filename.to_string());
+            engine
+                .list_handle()
+                .update_link(link, rd_engine::RangeUpdate::Keep)
+                .await
+                .expect("update link");
+        }
+        assert!(
+            wait_host(&handle, |snapshot| snapshot
+                .downloads
+                .links
+                .values()
+                .all(|link| link.final_state.is_some()))
+            .await,
+            "finished links visible"
+        );
+        assert!(
+            wait_backend(&backend, |state| state.links.contains_key(&first)
+                && state.links.contains_key(&second))
+            .await,
+            "backend shows finished links before delete"
+        );
+
+        backend
+            .send(UiCommand::DeleteSelection {
+                nodes: vec![NodeId::Link(first)],
+                delete_files: true,
+                final_selection: false,
+            })
+            .expect("delete with files");
+        assert!(
+            wait_backend(&backend, |state| !state.links.contains_key(&first)).await,
+            "first link removed"
+        );
+        assert!(
+            !dl_folder.join("final-a.bin").exists(),
+            "original file moved to trash"
+        );
+        assert_eq!(
+            std::fs::read(data_home.path().join("Trash/files/final-a.bin")).expect("trashed file"),
+            b"bytes"
+        );
+
+        backend
+            .send(UiCommand::DeleteSelection {
+                nodes: vec![NodeId::Link(second)],
+                delete_files: false,
+                final_selection: false,
+            })
+            .expect("delete without files");
+        assert!(
+            wait_backend(&backend, |state| !state.links.contains_key(&second)).await,
+            "second link removed"
+        );
+        assert!(
+            dl_folder.join("final-b.bin").exists(),
+            "file kept without delete_files"
+        );
 
         drop(backend);
         let report = host.shutdown().await;

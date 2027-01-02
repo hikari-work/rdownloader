@@ -3265,6 +3265,14 @@ mod tests {
         let selection = vec![NodeId::Link(LinkId(1)), NodeId::Link(LinkId(2))];
         let mut dialog = ConfirmDeleteDialog::new(2, 0, true);
         assert!(!dialog.affects_files());
+        assert_eq!(
+            dialog.command(&selection).unwrap(),
+            UiCommand::DeleteSelection {
+                nodes: selection.clone(),
+                delete_files: false,
+                final_selection: false
+            }
+        );
         dialog.toggle_delete_files();
         assert!(dialog.delete_files);
         assert!(dialog.affects_files());
@@ -3276,6 +3284,19 @@ mod tests {
                 final_selection: false
             }
         );
+        dialog.toggle_delete_files();
+        assert!(!dialog.delete_files);
+        assert!(!dialog.affects_files());
+        assert_eq!(
+            dialog.command(&selection).unwrap(),
+            UiCommand::DeleteSelection {
+                nodes: selection.clone(),
+                delete_files: false,
+                final_selection: false
+            }
+        );
+        dialog.toggle_delete_files();
+        assert!(dialog.delete_files);
         // Without OS trash, delete_files stays off.
         let mut no_trash = ConfirmDeleteDialog::new(1, 0, false);
         no_trash.toggle_delete_files();

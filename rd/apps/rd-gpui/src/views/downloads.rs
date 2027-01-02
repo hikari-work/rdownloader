@@ -1896,7 +1896,7 @@ pub fn validate_rename(name: &str, target: RenameTarget) -> Result<String, Renam
 /// Context menu group order for the Downloads table (doc 16 §3.6).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum DownloadsMenuGroup {
-    /// Add Links / Add Container.
+    /// Add Links / Add Container / Cancel.
     Top,
     /// Check status, rename, link/package properties, priority, chunks.
     Settings,
@@ -1924,6 +1924,7 @@ impl DownloadsMenuGroup {
     /// All groups in menu order.
     pub const ALL: [DownloadsMenuGroup; 11] = [
         Self::Top,
+        Self::Delete,
         Self::Settings,
         Self::PluginLinks,
         Self::Open,
@@ -1931,7 +1932,6 @@ impl DownloadsMenuGroup {
         Self::Toggle,
         Self::Force,
         Self::More,
-        Self::Delete,
         Self::Properties,
         Self::Optional,
     ];
@@ -2054,6 +2054,8 @@ impl DeleteFilter {
 pub enum DownloadsMenuAction {
     AddLinks,
     AddContainer,
+    /// Cancel active downloads for the selection.
+    Cancel,
     CheckStatus,
     /// Inline rename (F2).
     Rename,
@@ -2131,6 +2133,7 @@ impl DownloadsMenuAction {
         match self {
             Self::AddLinks => "action.add_links",
             Self::AddContainer => "action.add_container",
+            Self::Cancel => "action.cancel",
             Self::CheckStatus => "action.check_status",
             Self::Rename => "action.rename",
             Self::OpenInBrowser => "action.open_in_browser",
@@ -2186,6 +2189,7 @@ impl DownloadsMenuAction {
         match self {
             Self::AddLinks => "add_links",
             Self::AddContainer => "container",
+            Self::Cancel => "cancel",
             Self::CheckStatus => "refresh",
             Self::Rename => "rename",
             Self::OpenInBrowser => "browser",
@@ -2305,6 +2309,7 @@ struct MenuSelectionSummary {
     any_skipped: bool,
     any_unskipped: bool,
     any_unfinished: bool,
+    any_running: bool,
     any_stop_mark: bool,
     all_stop_mark: bool,
     skipped: HashSet<SkipReason>,
@@ -2332,6 +2337,7 @@ fn merge_link_flags(
     summary.any_finished |= finished;
     summary.any_failed |= failed;
     summary.any_unfinished |= !finished;
+    summary.any_running |= proj.effective_running(id);
     summary.any_offline |= link.availability == Availability::Offline;
     summary.any_disabled |= !link.enabled;
     summary.any_stop_mark |= link.stop_mark;
@@ -2456,6 +2462,13 @@ pub fn downloads_context_menu(
     let link_state = require(has_links, "disabled.no_links_selected");
     let package_state = require(has_packages, "disabled.no_package_selected");
 
+    let cancel_state = if !has_selection {
+        ActionState::disabled("disabled.nothing_selected")
+    } else if !summary.any_running {
+        ActionState::disabled("disabled.no_running_downloads")
+    } else {
+        ActionState::enabled()
+    };
     let top = vec![
         menu_entry(
             DownloadsMenuAction::AddLinks,
@@ -2467,6 +2480,7 @@ pub fn downloads_context_menu(
             ActionState::enabled(),
             platform,
         ),
+        menu_entry(DownloadsMenuAction::Cancel, cancel_state, platform),
     ];
 
     let mut priority_children = Vec::with_capacity(7);
@@ -2783,6 +2797,10 @@ pub fn downloads_context_menu(
             entries: top,
         },
         ContextMenuSection {
+            group: DownloadsMenuGroup::Delete,
+            entries: delete,
+        },
+        ContextMenuSection {
             group: DownloadsMenuGroup::Settings,
             entries: settings,
         },
@@ -2809,10 +2827,6 @@ pub fn downloads_context_menu(
         ContextMenuSection {
             group: DownloadsMenuGroup::More,
             entries: more,
-        },
-        ContextMenuSection {
-            group: DownloadsMenuGroup::Delete,
-            entries: delete,
         },
         ContextMenuSection {
             group: DownloadsMenuGroup::Properties,
@@ -3490,10 +3504,23 @@ mod tests {
         assert!(sections
             .iter()
             .all(|s| !s.entries.is_empty() && s.group.label_key().starts_with("menu.group.")));
+        assert_eq!(sections[0].group, DownloadsMenuGroup::Top);
+        assert!(sections[0]
+            .entries
+            .iter()
+            .any(|e| e.action == Some(DownloadsMenuAction::Cancel)));
+        assert_eq!(sections[1].group, DownloadsMenuGroup::Delete);
+        assert!(sections[1]
+            .entries
+            .iter()
+            .any(|e| e.action == Some(DownloadsMenuAction::DeleteSelected)));
 
         // Empty selection: actions stay present and disabled with reasons.
         let add = find_entry(&sections, DownloadsMenuAction::AddLinks).unwrap();
         assert!(add.state.enabled);
+        let cancel = find_entry(&sections, DownloadsMenuAction::Cancel).unwrap();
+        assert!(!cancel.state.enabled);
+        assert_eq!(cancel.state.reason_key, Some("disabled.nothing_selected"));
         let rename = find_entry(&sections, DownloadsMenuAction::Rename).unwrap();
         assert!(!rename.state.enabled);
         assert_eq!(rename.state.reason_key, Some("disabled.nothing_selected"));
@@ -3545,6 +3572,8 @@ mod tests {
         assert_eq!(chunks.checked, Some(true));
         let delete = find_entry(&sections, DownloadsMenuAction::DeleteSelected).unwrap();
         assert!(delete.state.enabled);
+        let cancel = find_entry(&sections, DownloadsMenuAction::Cancel).unwrap();
+        assert!(cancel.state.enabled);
         let finished_delete = find_entry(
             &sections,
             DownloadsMenuAction::DeleteFiltered {
@@ -3587,8 +3616,25 @@ mod tests {
         let recycle = find_entry(&sections, DownloadsMenuAction::DeleteRecycle).unwrap();
         assert_eq!(recycle.state.reason_key, Some("disabled.trash_unavailable"));
 
-        // Package selection enables package actions and collapse/expand reasons.
+        // Finished-only selection: Cancel disabled, Delete enabled.
         state.trash_available = true;
+        proj.clear_selection();
+        proj.select_click(NodeId::Link(LinkId(12)), crate::table::SelectMode::Replace);
+        let sections = downloads_context_menu(&proj, &state, &ctx);
+        let cancel = find_entry(&sections, DownloadsMenuAction::Cancel).unwrap();
+        assert!(!cancel.state.enabled);
+        assert_eq!(
+            cancel.state.reason_key,
+            Some("disabled.no_running_downloads")
+        );
+        assert!(
+            find_entry(&sections, DownloadsMenuAction::DeleteSelected)
+                .unwrap()
+                .state
+                .enabled
+        );
+
+        // Package selection enables package actions and collapse/expand reasons.
         proj.clear_selection();
         proj.select_click(pkg_node(), crate::table::SelectMode::Replace);
         let sections = downloads_context_menu(&proj, &state, &ctx);

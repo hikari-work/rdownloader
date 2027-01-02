@@ -1,7 +1,7 @@
 //! `DownloadWatchdog`: single scheduler owner for state transitions, slot allocation,
 //! forced links, stop marks and retry waits (docs/rust-gpui/06-download-engine.md §2, §3).
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -304,6 +304,12 @@ impl WatchdogHandle {
         self.request(|reply| WatchdogCommand::Stop { reply }).await
     }
 
+    /// Abort active links without touching the global run state; queued links are dropped.
+    pub async fn cancel_links(&self, links: Vec<LinkId>) -> Result<(), ServiceError> {
+        self.request(|reply| WatchdogCommand::CancelLinks { links, reply })
+            .await
+    }
+
     pub async fn set_stop_mark(&self, link: Option<LinkId>) -> Result<(), ServiceError> {
         self.request(|reply| WatchdogCommand::StopMark { link, reply })
             .await
@@ -391,6 +397,10 @@ enum WatchdogCommand {
     Stop {
         reply: oneshot::Sender<Result<(), ServiceError>>,
     },
+    CancelLinks {
+        links: Vec<LinkId>,
+        reply: oneshot::Sender<Result<(), ServiceError>>,
+    },
     StopMark {
         link: Option<LinkId>,
         reply: oneshot::Sender<Result<(), ServiceError>>,
@@ -453,6 +463,7 @@ impl DownloadWatchdog {
             activation: Vec::new(),
             forced_waiting: Vec::new(),
             stop_mark: None,
+            cancelled: BTreeSet::new(),
             histories: BTreeMap::new(),
             reconnect_running: false,
             offline: false,
@@ -484,6 +495,7 @@ struct Owner {
     activation: Vec<LinkId>,
     forced_waiting: Vec<LinkId>,
     stop_mark: Option<LinkId>,
+    cancelled: BTreeSet<LinkId>,
     histories: BTreeMap<LinkId, CandidateHistory>,
     reconnect_running: bool,
     offline: bool,
@@ -631,6 +643,20 @@ impl Owner {
                 self.publish(watch_tx);
                 let _ = reply.send(result);
             }
+            WatchdogCommand::CancelLinks { links, reply } => {
+                for id in links {
+                    self.activation.retain(|x| *x != id);
+                    self.forced_waiting.retain(|x| *x != id);
+                    if self.active.contains_key(&id) {
+                        self.cancelled.insert(id);
+                        (self.deps.sink)(WatchdogSignal::Abort { link_id: id });
+                    } else {
+                        self.cancelled.remove(&id);
+                    }
+                }
+                self.publish(watch_tx);
+                let _ = reply.send(Ok(()));
+            }
             WatchdogCommand::StopMark { link, reply } => {
                 self.stop_mark = link;
                 self.publish(watch_tx);
@@ -638,6 +664,7 @@ impl Owner {
             }
             WatchdogCommand::Force { links, reply } => {
                 for id in links {
+                    self.cancelled.remove(&id);
                     self.activation.retain(|x| *x != id);
                     if !self.forced_waiting.contains(&id) {
                         self.forced_waiting.push(id);
@@ -654,6 +681,7 @@ impl Owner {
             }
             WatchdogCommand::Activate { links, reply } => {
                 for id in links {
+                    self.cancelled.remove(&id);
                     if !self.forced_waiting.contains(&id)
                         && !self.activation.contains(&id)
                         && !self.active.contains_key(&id)
@@ -692,7 +720,9 @@ impl Owner {
                     .entry(link_id)
                     .or_default()
                     .record(result, wait, now);
-                let requeue = !result.is_terminal()
+                let was_cancelled = self.cancelled.remove(&link_id);
+                let requeue = !was_cancelled
+                    && !result.is_terminal()
                     && !matches!(
                         result,
                         CandidateResult::AccountRequired
@@ -810,6 +840,7 @@ impl Owner {
                 ));
             }
         }
+        self.cancelled.clear();
         self.seed_activation();
         self.schedule(watch_tx);
         Ok(())
@@ -1682,5 +1713,76 @@ mod tests {
         h.shutdown().await;
         let _ = SeqIdGen::seeded(1);
         let _ = DownloadPackage::new(PackageId(1), "p", "/tmp", 0, 0);
+    }
+
+    #[tokio::test]
+    async fn cancel_active_link_aborts_only_target() {
+        let links = vec![link(1, "h1.test"), link(2, "h2.test")];
+        let cfg = WatchdogConfig {
+            max_concurrent_normal: 2,
+            ..WatchdogConfig::default()
+        };
+        let h = Harness::new(links, cfg, Arc::new(NoDomainGate));
+        h.handle.start().await.unwrap();
+        assert_eq!(h.take_starts().len(), 2);
+        h.handle.cancel_links(vec![LinkId(1)]).await.unwrap();
+        assert_eq!(h.take_aborts(), vec![LinkId(1)]);
+        assert_eq!(h.handle.snapshot().active.len(), 2);
+        h.handle
+            .candidate_finished(LinkId(1), CandidateResult::Stopped, None)
+            .await
+            .unwrap();
+        assert!(
+            h.take_starts().is_empty(),
+            "cancelled link must not requeue"
+        );
+        let active = h.handle.snapshot().active;
+        assert_eq!(active.len(), 1);
+        assert_eq!(active[0].link_id, LinkId(2));
+        h.shutdown().await;
+    }
+
+    #[tokio::test]
+    async fn cancelled_link_stays_stopped_until_start() {
+        let h = Harness::new(
+            vec![link(1, "h1.test")],
+            WatchdogConfig::default(),
+            Arc::new(NoDomainGate),
+        );
+        h.handle.start().await.unwrap();
+        assert_eq!(h.take_starts(), vec![(LinkId(1), false)]);
+        h.handle.cancel_links(vec![LinkId(1)]).await.unwrap();
+        assert_eq!(h.take_aborts(), vec![LinkId(1)]);
+        h.handle
+            .candidate_finished(LinkId(1), CandidateResult::Stopped, None)
+            .await
+            .unwrap();
+        assert_eq!(h.handle.snapshot().pending_normal, 0);
+        assert!(h.take_starts().is_empty());
+        h.handle.start().await.unwrap();
+        assert_eq!(h.take_starts(), vec![(LinkId(1), false)]);
+        h.shutdown().await;
+    }
+
+    #[tokio::test]
+    async fn cancel_queued_link_removes_it_from_pending() {
+        let links = vec![link(1, "h1.test"), link(2, "h2.test")];
+        let cfg = WatchdogConfig {
+            max_concurrent_normal: 1,
+            ..WatchdogConfig::default()
+        };
+        let h = Harness::new(links, cfg, Arc::new(NoDomainGate));
+        h.handle.start().await.unwrap();
+        assert_eq!(h.take_starts(), vec![(LinkId(1), false)]);
+        assert_eq!(h.handle.snapshot().pending_normal, 1);
+        h.handle.cancel_links(vec![LinkId(2)]).await.unwrap();
+        assert_eq!(h.handle.snapshot().pending_normal, 0);
+        assert!(h.take_aborts().is_empty());
+        h.handle
+            .candidate_finished(LinkId(1), CandidateResult::Finished, None)
+            .await
+            .unwrap();
+        assert!(h.take_starts().is_empty());
+        h.shutdown().await;
     }
 }

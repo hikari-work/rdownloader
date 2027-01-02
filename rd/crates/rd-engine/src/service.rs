@@ -282,6 +282,11 @@ impl EngineHandle {
         self.watchdog.pause().await
     }
 
+    /// Abort selected links without stopping the session; queued links are dropped.
+    pub async fn cancel_links(&self, links: Vec<LinkId>) -> Result<(), ServiceError> {
+        self.watchdog.cancel_links(links).await
+    }
+
     /// Stop the session, aborting active tasks and waiting for detach.
     pub async fn stop(&self) -> Result<(), ServiceError> {
         let state = self.watchdog.snapshot().state;
@@ -1143,6 +1148,82 @@ mod tests {
         engine.start().await.unwrap();
         engine.wait_idle().await.unwrap();
         let snap = engine.snapshot();
+        assert_eq!(snap.links[&id].final_state, Some(FinalLinkState::Finished));
+        engine.shutdown().await.unwrap();
+        let _ = join.join().await;
+    }
+
+    #[tokio::test]
+    async fn engine_cancel_link_aborts_without_requeue_and_start_resumes() {
+        let tp = temp_paths();
+        let data = pattern_bytes(512 * 1024);
+        let server =
+            FixtureServer::with_throttle(data.clone(), false, 16 * 1024, Duration::from_millis(1));
+        let events = EventBus::new(512);
+        let clock = FixedClock::shared(70_000);
+        let deps = engine_deps(
+            events.clone(),
+            clock,
+            tp.store.clone(),
+            tp.folder.clone(),
+            1,
+        );
+        let (engine, join) = DownloadEngine::spawn(deps);
+        let added = engine
+            .add_links(AddLinks {
+                package_id: None,
+                package: Some(NewPackage {
+                    name: "pkg".into(),
+                    download_folder: Some(tp.folder.to_string_lossy().into_owned()),
+                    priority: None,
+                    enabled: None,
+                }),
+                links: vec![link_req(&server.url("file.bin"), data.len() as u64)],
+            })
+            .await
+            .unwrap();
+        let id = added.link_ids[0];
+        let mut sub = events.subscribe();
+        engine.start().await.unwrap();
+        tokio::time::timeout(Duration::from_secs(5), async {
+            loop {
+                let ev = sub.recv().await.unwrap();
+                if ev.topic == topics::DOWNLOADS_PROGRESS
+                    && ev.payload["bytes_loaded"].as_i64().unwrap_or(0) > 0
+                {
+                    return;
+                }
+            }
+        })
+        .await
+        .expect("progress event");
+
+        engine.cancel_links(vec![id]).await.unwrap();
+        let wait = async {
+            loop {
+                let snap = engine.snapshot();
+                let link = &snap.links[&id];
+                if engine.watchdog_snapshot().active.is_empty()
+                    && link.status == LinkStatus::empty()
+                    && link.final_state.is_none()
+                {
+                    return link.bytes_loaded;
+                }
+                tokio::time::sleep(Duration::from_millis(5)).await;
+            }
+        };
+        let loaded = tokio::time::timeout(Duration::from_secs(5), wait)
+            .await
+            .expect("link task should detach after cancel");
+        tokio::time::sleep(Duration::from_millis(100)).await;
+        let snap = engine.snapshot();
+        assert!(engine.watchdog_snapshot().active.is_empty(), "no requeue");
+        assert_eq!(snap.links[&id].bytes_loaded, loaded, "no new progress");
+        assert_eq!(snap.links[&id].final_state, None);
+
+        engine.start().await.unwrap();
+        engine.wait_idle().await.unwrap();
+        let snap = wait_for_final(&engine, Duration::from_secs(5)).await;
         assert_eq!(snap.links[&id].final_state, Some(FinalLinkState::Finished));
         engine.shutdown().await.unwrap();
         let _ = join.join().await;

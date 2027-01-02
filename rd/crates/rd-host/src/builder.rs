@@ -450,6 +450,24 @@ impl HostHandle {
         Ok(())
     }
 
+    /// Remove download links/packages, optionally trashing finished files first.
+    pub async fn delete_downloads(
+        &self,
+        links: Vec<LinkId>,
+        packages: Vec<PackageId>,
+        delete_files: bool,
+    ) -> Result<(), HostError> {
+        self.inner
+            .delete_downloads(links, packages, delete_files)
+            .await
+    }
+
+    /// Abort active downloads for the given links without stopping the engine.
+    pub async fn cancel_links(&self, links: Vec<LinkId>) -> Result<(), HostError> {
+        self.inner.engine.cancel_links(links).await?;
+        Ok(())
+    }
+
     pub async fn set_links_enabled(
         &self,
         ids: Vec<LinkId>,
@@ -1413,6 +1431,64 @@ impl HostInner {
 
     pub(crate) async fn stop_downloads(&self) -> Result<(), HostError> {
         self.engine.stop().await?;
+        Ok(())
+    }
+
+    pub(crate) async fn delete_downloads(
+        &self,
+        links: Vec<LinkId>,
+        packages: Vec<PackageId>,
+        delete_files: bool,
+    ) -> Result<(), HostError> {
+        if delete_files {
+            self.trash_download_files(&links, &packages)?;
+        }
+        if !links.is_empty() {
+            self.engine.remove_links(links).await?;
+        }
+        if !packages.is_empty() {
+            self.engine.remove_packages(packages).await?;
+        }
+        Ok(())
+    }
+
+    /// Move finished final files of the selected links into the OS trash.
+    pub(crate) fn trash_download_files(
+        &self,
+        links: &[LinkId],
+        packages: &[PackageId],
+    ) -> Result<(), HostError> {
+        let snapshot = self.engine.snapshot();
+        for link in snapshot.links.values() {
+            if !links.contains(&link.id) && !packages.contains(&link.package_id) {
+                continue;
+            }
+            if !link.final_state.is_some_and(|s| s.is_finished()) {
+                continue;
+            }
+            let Some(pkg) = snapshot.package(link.package_id) else {
+                continue;
+            };
+            if pkg.download_folder.is_empty() {
+                continue;
+            }
+            let filename = link
+                .final_filename
+                .as_deref()
+                .filter(|name| !name.is_empty())
+                .unwrap_or(&link.name);
+            let mut components = std::path::Path::new(filename).components();
+            let Some(std::path::Component::Normal(name)) = components.next() else {
+                tracing::warn!(link = ?link.id, filename, "skipping trash for unsafe filename");
+                continue;
+            };
+            if components.next().is_some() {
+                tracing::warn!(link = ?link.id, filename, "skipping trash for unsafe filename");
+                continue;
+            }
+            let path = std::path::Path::new(&pkg.download_folder).join(name);
+            crate::trash::trash_file(&path)?;
+        }
         Ok(())
     }
 
