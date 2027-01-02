@@ -24,6 +24,7 @@ pub mod hosters;
 mod html;
 mod http_util;
 pub mod imdb_com_crawler;
+pub mod imgur;
 pub mod inventory;
 pub mod keep2share_host;
 pub mod kvs;
@@ -83,6 +84,7 @@ fn host_plugins() -> Vec<(PluginManifest, Arc<dyn HostPlugin>)> {
             Arc::new(mediafire::MediafireCom::new()),
         ),
         (gdrive::manifest(), Arc::new(gdrive::GoogleDrive::new())),
+        (imgur::manifest(), Arc::new(imgur::ImgurComHoster::new())),
         (odysee::manifest(), Arc::new(odysee::OdyseeCom::new())),
         (vidara::manifest(), Arc::new(vidara::VidaraTo::new())),
         (mixcloud::manifest(), Arc::new(mixcloud::MixCloudCom::new())),
@@ -183,7 +185,7 @@ mod tests {
         let manifests = builtin_manifests();
         assert_eq!(
             manifests.len(),
-            20 + xfs_hosts().len()
+            21 + xfs_hosts().len()
                 + hosters::builtin_hosters().len()
                 + kvs::kvs_hosts().len()
                 + yeti_hosts().len()
