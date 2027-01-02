@@ -18,6 +18,7 @@ mod fallback;
 mod family_hooks;
 pub mod family_overlays;
 pub mod first_wave_cloud;
+pub mod flickr;
 pub mod fshare_vn;
 pub mod gdrive;
 pub mod gta5mods;
@@ -89,6 +90,7 @@ fn host_plugins() -> Vec<(PluginManifest, Arc<dyn HostPlugin>)> {
         (odysee::manifest(), Arc::new(odysee::OdyseeCom::new())),
         (vidara::manifest(), Arc::new(vidara::VidaraTo::new())),
         (mixcloud::manifest(), Arc::new(mixcloud::MixCloudCom::new())),
+        (flickr::manifest(), Arc::new(flickr::FlickrCom::new())),
         (
             booru_org::host_manifest(),
             Arc::new(booru_org::BooruOrgHost::new()),
@@ -190,7 +192,7 @@ mod tests {
         let manifests = builtin_manifests();
         assert_eq!(
             manifests.len(),
-            22 + xfs_hosts().len()
+            23 + xfs_hosts().len()
                 + hosters::builtin_hosters().len()
                 + kvs::kvs_hosts().len()
                 + yeti_hosts().len()
