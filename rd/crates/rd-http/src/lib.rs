@@ -5,6 +5,7 @@
 pub mod auth;
 pub mod block;
 pub mod client;
+pub mod cloudflare;
 pub mod cookie;
 pub mod debug;
 pub mod decode;
@@ -29,6 +30,7 @@ pub mod testkit {
 pub use auth::{Auth, AuthChallenge, AuthScheme};
 pub use block::{BlockDetector, BlockLevel, CloudflareDetector, ResponseMeta};
 pub use client::{HttpClient, HttpEngine};
+pub use cloudflare::{is_challenge_response, CloudflareConfig, CloudflareSolver};
 pub use cookie::{Cookie, CookieJar, CookieSource, SameSite};
 pub use debug::DebugCapture;
 pub use error::{AuthError, Cancelled, HttpError, NetworkKind, TimeoutPhase, TlsError};
