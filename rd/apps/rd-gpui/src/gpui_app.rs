@@ -21,6 +21,7 @@ use gpui::{
 };
 use rd_core::units::{format_bytes, format_speed};
 use rd_core::Priority;
+use rd_crawler::extract_urls;
 use rd_host::cli::apply_config;
 use rd_i18n::I18n;
 use serde_json::Value;
@@ -353,7 +354,8 @@ pub fn run_desktop(home: Option<PathBuf>, headless: bool) -> i32 {
                                 if handle
                                     .update(cx, |view, window, cx| {
                                         view.poll_forwarded(window);
-                                        view.refresh(cx)
+                                        view.refresh(cx);
+                                        view.poll_clipboard(cx)
                                     })
                                     .is_err()
                                 {
@@ -754,6 +756,8 @@ pub struct MainWindow {
     unlock_error: Option<&'static str>,
     close_model: CloseModel,
     tray_model: TrayModel,
+    clipboard_armed: bool,
+    clipboard_last: Option<String>,
     last_geometry: Option<WindowGeometry>,
     error_banner: Option<String>,
 }
@@ -903,8 +907,29 @@ impl MainWindow {
             unlock_error: None,
             close_model: CloseModel::from_state(&state),
             tray_model: TrayModel::derive(&state),
+            clipboard_armed: false,
+            clipboard_last: None,
             last_geometry: None,
             error_banner: None,
+        }
+    }
+
+    fn poll_clipboard(&mut self, cx: &mut Context<Self>) {
+        let active = self.state.status.clipboard_monitor;
+        let text = if active {
+            cx.read_from_clipboard()
+                .and_then(|item| item.text())
+                .map(|text| text.to_string())
+        } else {
+            None
+        };
+        if let Some(text) = clipboard_monitor_step(
+            &mut self.clipboard_armed,
+            &mut self.clipboard_last,
+            active,
+            text.as_deref(),
+        ) {
+            self.send(UiCommand::ClipboardLinks { text }, cx);
         }
     }
 
@@ -2661,6 +2686,9 @@ impl MainWindow {
         cx: &mut Context<Self>,
     ) -> bool {
         let now = now_ms();
+        if ctrl && key == "v" && self.paste_into_active_input(cx) {
+            return true;
+        }
         if self.input_target == InputTarget::SearchDownloads
             || self.input_target == InputTarget::SearchLinkgrabber
         {
@@ -2830,6 +2858,52 @@ impl MainWindow {
         };
         if let Some(target) = self.field_text_mut() {
             target.push_str(text);
+        }
+        cx.notify();
+        true
+    }
+
+    fn paste_into_active_input(&mut self, cx: &mut Context<Self>) -> bool {
+        let Some(raw) = cx
+            .read_from_clipboard()
+            .and_then(|item| item.text())
+            .map(|text| text.to_string())
+        else {
+            return false;
+        };
+        match self.input_target {
+            InputTarget::SearchDownloads | InputTarget::SearchLinkgrabber => {
+                let single_line = sanitize_single_line(&raw);
+                return self.handle_search_key("", Some(single_line.as_str()), false, cx);
+            }
+            InputTarget::UnlockPassword => self.unlock_draft.push_str(&raw),
+            InputTarget::SettingsField => {
+                if let Some(editor) = self.settings_editor.as_mut() {
+                    editor.draft.push_str(&raw);
+                }
+            }
+            InputTarget::AdvancedSearch => {
+                self.advanced_query_text.push_str(&raw);
+                self.advanced
+                    .input(self.advanced_query_text.clone(), now_ms());
+            }
+            InputTarget::Rename => {
+                if let Some(rename) = self.rename.as_mut() {
+                    rename.text.push_str(&raw);
+                    rename.error = None;
+                }
+            }
+            InputTarget::RuleName | InputTarget::RuleCondition | InputTarget::RuleAction => {
+                self.edit_rule_text(|value| value.push_str(&raw));
+            }
+            InputTarget::AddLinksText => self.add_links.text.push_str(&raw),
+            _ => {
+                let sanitized = sanitize_single_line(&raw);
+                let Some(target) = self.field_text_mut() else {
+                    return false;
+                };
+                target.push_str(&sanitized);
+            }
         }
         cx.notify();
         true
@@ -4596,6 +4670,7 @@ impl MainWindow {
                         .border_1()
                         .border_color(to_gpui_color(border))
                         .bg(to_gpui_color(tokens.surface))
+                        .cursor(gpui::CursorStyle::IBeam)
                         .truncate()
                         .child(SharedString::from(format!("{}|", rename.text))),
                 );
@@ -5337,6 +5412,7 @@ impl MainWindow {
                     } else {
                         "downloads-search"
                     })
+                    .cursor(gpui::CursorStyle::IBeam)
                     .flex_1()
                     .min_w(px(0.0))
                     .h(px(20.0))
@@ -5718,6 +5794,7 @@ impl MainWindow {
             .child(
                 div()
                     .id(format!("{label}-field"))
+                    .cursor(gpui::CursorStyle::IBeam)
                     .min_h(px(22.0))
                     .px_2()
                     .py(px(2.0))
@@ -5898,6 +5975,7 @@ impl MainWindow {
                 row = row.child(
                     div()
                         .id(format!("set-edit-{}", def.id()))
+                        .cursor(gpui::CursorStyle::IBeam)
                         .min_w(px(160.0))
                         .max_w(px(260.0))
                         .min_h(px(20.0))
@@ -5991,6 +6069,7 @@ impl MainWindow {
             .child(
                 div()
                     .id("advanced-search")
+                    .cursor(gpui::CursorStyle::IBeam)
                     .flex_1()
                     .min_h(px(22.0))
                     .px_2()
@@ -6545,6 +6624,7 @@ impl MainWindow {
                 .child(
                     div()
                         .id(format!("rule-cond-pattern-{index}"))
+                        .cursor(gpui::CursorStyle::IBeam)
                         .flex_1()
                         .min_w(px(120.0))
                         .min_h(px(20.0))
@@ -6673,6 +6753,7 @@ impl MainWindow {
                     .child(
                         div()
                             .id(format!("rule-action-value-{index}"))
+                            .cursor(gpui::CursorStyle::IBeam)
                             .flex_1()
                             .min_w(px(120.0))
                             .min_h(px(20.0))
@@ -7215,6 +7296,7 @@ impl MainWindow {
             .child(
                 div()
                     .id("add-links-text")
+                    .cursor(gpui::CursorStyle::IBeam)
                     .min_h(px(44.0))
                     .px_2()
                     .py(px(2.0))
@@ -9395,6 +9477,36 @@ impl Render for MainWindow {
     }
 }
 
+fn sanitize_single_line(text: &str) -> String {
+    text.chars()
+        .map(|c| if c == '\n' || c == '\r' { ' ' } else { c })
+        .collect()
+}
+
+fn clipboard_monitor_step(
+    armed: &mut bool,
+    last: &mut Option<String>,
+    active: bool,
+    text: Option<&str>,
+) -> Option<String> {
+    if !active {
+        *armed = false;
+        *last = None;
+        return None;
+    }
+    if !*armed {
+        *armed = true;
+        *last = text.map(str::to_owned);
+        return None;
+    }
+    let text = text?;
+    if last.as_deref() == Some(text) {
+        return None;
+    }
+    *last = Some(text.to_owned());
+    (!extract_urls(text).is_empty()).then(|| text.to_owned())
+}
+
 fn now_ms() -> i64 {
     use rd_core::Clock;
     rd_core::SystemClock.now_ms()
@@ -9912,5 +10024,49 @@ mod tests {
         ] {
             assert_ne!(i18n.t(key), key, "missing translation for {key}");
         }
+    }
+
+    #[test]
+    fn clipboard_monitor_primes_then_reports_changed_links() {
+        let mut armed = false;
+        let mut last = None;
+        assert_eq!(
+            clipboard_monitor_step(&mut armed, &mut last, true, Some("https://a.example/x")),
+            None
+        );
+        assert!(armed);
+        assert_eq!(last.as_deref(), Some("https://a.example/x"));
+        assert_eq!(
+            clipboard_monitor_step(&mut armed, &mut last, true, Some("https://a.example/x")),
+            None
+        );
+        assert_eq!(
+            clipboard_monitor_step(&mut armed, &mut last, true, Some("plain text")),
+            None
+        );
+        assert_eq!(last.as_deref(), Some("plain text"));
+        assert_eq!(
+            clipboard_monitor_step(&mut armed, &mut last, true, Some("https://b.example/y")),
+            Some("https://b.example/y".to_owned())
+        );
+        assert_eq!(
+            clipboard_monitor_step(&mut armed, &mut last, false, Some("https://c.example/z")),
+            None
+        );
+        assert!(!armed);
+        assert_eq!(last, None);
+        assert_eq!(
+            clipboard_monitor_step(&mut armed, &mut last, true, Some("https://c.example/z")),
+            None
+        );
+        assert_eq!(
+            clipboard_monitor_step(&mut armed, &mut last, true, Some("https://d.example/w")),
+            Some("https://d.example/w".to_owned())
+        );
+    }
+
+    #[test]
+    fn sanitize_single_line_flattens_line_breaks() {
+        assert_eq!(sanitize_single_line("a\nb\r\nc"), "a b  c");
     }
 }

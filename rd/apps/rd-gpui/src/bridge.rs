@@ -185,6 +185,10 @@ pub enum UiCommand {
         /// Deep decrypt toggle (Ctrl+Shift+V).
         deep_decrypt: bool,
     },
+    /// Link job triggered by clipboard monitoring.
+    ClipboardLinks {
+        text: String,
+    },
     StartDownloads,
     PauseDownloads,
     /// Stop downloads (abort active tasks).

@@ -10,6 +10,7 @@ path = "src/main.rs"
 
 [dependencies]
 rd-core = { workspace = true }
+rd-crawler = { workspace = true }
 rd-i18n = { workspace = true }
 rd-theme = { workspace = true, features = ["raster"] }
 rd-host = { workspace = true }
@@ -29,7 +30,6 @@ gpui_platform = { workspace = true, features = ["x11", "wayland"], optional = tr
 
 [dev-dependencies]
 tempfile = { workspace = true }
-rd-crawler = { workspace = true }
 rd-engine = { workspace = true }
 
 [features]

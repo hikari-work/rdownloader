@@ -249,6 +249,15 @@ impl AppBackend for HostBackend {
                 });
                 Ok(())
             }
+            UiCommand::ClipboardLinks { text } => {
+                let host = self.host.clone();
+                self.spawn_host(async move {
+                    host.add_links_text(text, LinkOrigin::Clipboard)
+                        .await
+                        .map(|_| ())
+                });
+                Ok(())
+            }
             UiCommand::AddContainer { input, password } => {
                 if let Some(password) = password.as_deref().filter(|p| !p.is_empty()) {
                     self.host
