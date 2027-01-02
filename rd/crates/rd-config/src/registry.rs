@@ -1157,6 +1157,51 @@ pub mod captcha {
         false,
         &["CaptchaSettings.ShowFileNameInCaptchaDialogEnabled"]
     );
+
+    simple_key!(
+        CLOUDFLARE_SOLVER_ENABLED,
+        bool,
+        "captcha",
+        "CloudflareSolverEnabled",
+        true,
+        "solve cloudflare challenges with the external cf-solve helper (env RD_CF_SOLVER_ENABLED)",
+        &["cloudflare", "challenge", "solver", "enabled", "cf-solve"],
+        false,
+        &[]
+    );
+
+    simple_key!(
+        CLOUDFLARE_SOLVER_PATH,
+        String,
+        "captcha",
+        "CloudflareSolverPath",
+        "cf-solve".to_owned(),
+        "path to the cf-solve helper binary (env RD_CF_SOLVER_PATH)",
+        &[
+            "cloudflare",
+            "challenge",
+            "solver",
+            "path",
+            "binary",
+            "cf-solve"
+        ],
+        false,
+        &[]
+    );
+
+    int_key!(
+        CLOUDFLARE_SOLVER_TIMEOUT_SECONDS,
+        validate_cloudflare_solver_timeout_seconds,
+        "captcha",
+        "CloudflareSolverTimeoutSeconds",
+        30,
+        5,
+        120,
+        "cf-solve timeout in seconds (env RD_CF_SOLVER_TIMEOUT_SECS)",
+        &["cloudflare", "challenge", "solver", "timeout", "cf-solve"],
+        false,
+        &[]
+    );
 }
 
 /// Minimal `linkcrawler` namespace entries.
@@ -1671,6 +1716,9 @@ pub static ALL_KEYS: &[&dyn ConfigKeyDef] = &[
     &captcha::ON_HOSTER_CAPTCHA_TIMEOUT_ACTION,
     &captcha::HOSTER_CAPTCHA_DIALOG_DEFAULT_ACTION,
     &captcha::SHOW_FILE_NAME_IN_CAPTCHA_DIALOG_ENABLED,
+    &captcha::CLOUDFLARE_SOLVER_ENABLED,
+    &captcha::CLOUDFLARE_SOLVER_PATH,
+    &captcha::CLOUDFLARE_SOLVER_TIMEOUT_SECONDS,
     &linkcrawler::MAX_CRAWLER_THREADS,
     &linkchecker::MAX_THREADS,
     &myjdownloader::SERVER_HOST,
@@ -1919,6 +1967,37 @@ mod tests {
                 .unwrap_or_else(|| panic!("missing shared key {namespace}.{key}"));
             def.validate_json(&def.default_json())
                 .unwrap_or_else(|e| panic!("default for {namespace}.{key} invalid: {e}"));
+        }
+    }
+
+    #[test]
+    fn cloudflare_solver_keys_defaults_and_bounds() {
+        assert!(captcha::CLOUDFLARE_SOLVER_ENABLED.default_value());
+        assert_eq!(captcha::CLOUDFLARE_SOLVER_PATH.default_value(), "cf-solve");
+        assert_eq!(
+            captcha::CLOUDFLARE_SOLVER_TIMEOUT_SECONDS.default_value(),
+            30
+        );
+        for key in [
+            "CloudflareSolverEnabled",
+            "CloudflareSolverPath",
+            "CloudflareSolverTimeoutSeconds",
+        ] {
+            assert!(lookup("captcha", key).is_some(), "missing captcha.{key}");
+        }
+        let timeout =
+            lookup("captcha", "CloudflareSolverTimeoutSeconds").expect("timeout key registered");
+        for bad in [0, 121] {
+            assert!(
+                timeout.validate_json(&serde_json::json!(bad)).is_err(),
+                "timeout {bad} must be rejected"
+            );
+        }
+        for good in [5, 120] {
+            assert!(
+                timeout.validate_json(&serde_json::json!(good)).is_ok(),
+                "timeout {good} must be accepted"
+            );
         }
     }
 

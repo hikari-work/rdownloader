@@ -7,6 +7,7 @@ use url::Url;
 
 use crate::auth::{parse_challenge, Auth, AuthScheme};
 use crate::block::ResponseMeta;
+use crate::cloudflare::{is_challenge_response, CloudflareConfig, CloudflareSolver};
 use crate::debug::DebugCapture;
 use crate::decode::{decode_body, has_supported_encoding};
 use crate::error::{AuthError, HttpError, TimeoutPhase};
@@ -34,6 +35,7 @@ pub trait HttpClient: Send + Sync {
 /// Default client implementation driving a single transport.
 pub struct HttpEngine {
     transport: Arc<dyn HttpTransport>,
+    cloudflare: Option<Arc<CloudflareSolver>>,
 }
 
 impl std::fmt::Debug for HttpEngine {
@@ -44,7 +46,10 @@ impl std::fmt::Debug for HttpEngine {
 
 impl HttpEngine {
     pub fn new(transport: Arc<dyn HttpTransport>) -> Self {
-        Self { transport }
+        Self {
+            transport,
+            cloudflare: None,
+        }
     }
 
     /// Build an engine around a concrete transport.
@@ -55,6 +60,13 @@ impl HttpEngine {
     /// Engine using the real reqwest transport.
     pub fn reqwest() -> Self {
         Self::new(Arc::new(ReqwestTransport::new()))
+            .with_cloudflare_solver(CloudflareSolver::new(CloudflareConfig::from_env()))
+    }
+
+    /// Attach a Cloudflare challenge solver (tests and custom wiring).
+    pub fn with_cloudflare_solver(mut self, solver: CloudflareSolver) -> Self {
+        self.cloudflare = Some(Arc::new(solver));
+        self
     }
 
     async fn execute(
@@ -78,12 +90,16 @@ impl HttpEngine {
         let mut hops = 0usize;
         let mut auth_retried = false;
         let mut forced_auth: Option<Auth> = None;
+        let mut solved_hosts: Vec<String> = Vec::new();
 
         loop {
             let mut hop = current.clone();
             hop.timeout = whole_timeout;
             prepare_cookie_header(profile, &mut hop);
             apply_auth_header(profile, &mut hop, url_auth.as_ref(), forced_auth.as_ref());
+            if let Some(cloudflare) = &self.cloudflare {
+                cloudflare.apply_cached(&hop.url, profile.now_ms(), &mut hop.headers);
+            }
 
             for detector in &profile.block_detectors {
                 let _ = detector.prepare(profile, &hop);
@@ -155,6 +171,41 @@ impl HttpEngine {
                     status,
                     scheme: None,
                 }));
+            }
+
+            // Solve Cloudflare challenges before block detection; fail open on any solver failure.
+            // Plugin profiles allow 4xx/5xx so they can inspect raw responses; challenge pages
+            // still need solving before the plugin sees them.
+            if matches!(status, 403 | 503) {
+                if let Some(cloudflare) = &self.cloudflare {
+                    if cloudflare.enabled() {
+                        let mut challenge = is_challenge_response(status, &resp.headers, None);
+                        if !challenge {
+                            let body = std::mem::replace(&mut resp.body, ResponseBody::Empty);
+                            let (snippet, restored) = body.peek_prefix(BLOCK_SNIPPET_LIMIT).await?;
+                            resp.body = restored;
+                            challenge =
+                                is_challenge_response(status, &resp.headers, Some(&snippet));
+                        }
+                        let host = resp.url.host_str().unwrap_or_default().to_ascii_lowercase();
+                        if challenge
+                            && !host.is_empty()
+                            && resp.url.scheme() == "https"
+                            && !solved_hosts.contains(&host)
+                        {
+                            cloudflare.invalidate(&resp.url);
+                            if cloudflare
+                                .solve_and_cache(&resp.url, profile.now_ms())
+                                .await
+                                .is_some()
+                            {
+                                solved_hosts.push(host);
+                                drop(resp);
+                                continue;
+                            }
+                        }
+                    }
+                }
             }
 
             // Block detection before the body is returned to the caller.
