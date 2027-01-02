@@ -173,6 +173,36 @@ async fn run(cli: Cli, raw_args: Vec<String>) -> i32 {
         }
     };
 
+    if cli
+        .actions
+        .iter()
+        .any(|action| matches!(action, CliAction::Config(_)))
+    {
+        let config = match rd_config::ConfigService::open(paths.clone()) {
+            Ok(config) => config,
+            Err(err) => {
+                eprintln!("config open failed: {err}");
+                return 1;
+            }
+        };
+        let assignments: Vec<_> = cli
+            .actions
+            .iter()
+            .filter_map(|action| match action {
+                CliAction::Config(assignment) => Some(assignment.clone()),
+                _ => None,
+            })
+            .collect();
+        if let Err(err) = apply_config(&config, &assignments) {
+            eprintln!("{}", err.render());
+            return action_error_exit(&err);
+        }
+        if let Err(err) = config.flush() {
+            eprintln!("config flush failed: {err}");
+            return 1;
+        }
+    }
+
     let host = match RuntimeBuilder::new().home(&home).build().await {
         Ok(host) => host,
         Err(err) => {
