@@ -6,7 +6,7 @@ mod google_drive;
 #[path = "first_wave_cloud/keep2share.rs"]
 mod keep2share;
 #[path = "first_wave_cloud/mediafire.rs"]
-mod mediafire;
+pub(crate) mod mediafire;
 #[path = "first_wave_cloud/mega.rs"]
 mod mega;
 #[path = "first_wave_cloud/one_fichier.rs"]

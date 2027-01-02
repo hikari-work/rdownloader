@@ -63,7 +63,7 @@ fn is_folder_id(content_id: &str) -> bool {
     content_id.len() == 13 && content_id.chars().all(|ch| ch.is_ascii_alphanumeric())
 }
 
-fn get_file_id_from_url(raw_url: &str) -> Option<String> {
+pub(crate) fn get_file_id_from_url(raw_url: &str) -> Option<String> {
     if let Ok(url) = Url::parse(raw_url) {
         if let Some((_, quickkey)) = url
             .query_pairs()
@@ -84,7 +84,13 @@ fn get_file_id_from_url(raw_url: &str) -> Option<String> {
 
 fn filename_from_url(raw_url: &str, file_id: &str) -> Option<String> {
     let url = Url::parse(raw_url).ok()?;
-    let segment = url.path_segments()?.next_back()?;
+    let mut segments = url.path_segments()?;
+    let segment = loop {
+        let segment = segments.next_back()?;
+        if !segment.eq_ignore_ascii_case("file") {
+            break segment;
+        }
+    };
     let decoded = html::percent_decode(segment);
     let decoded = decoded.trim();
     if decoded.is_empty() || decoded == file_id {
@@ -501,6 +507,24 @@ impl DecrypterPlugin for MediafireComFolder {
         PluginFeatures::empty()
     }
 
+    fn can_handle(&self, url: &Url, _cx: &CrawlContext) -> bool {
+        let raw = url.as_str();
+        if TYPE_DIRECT_RE.is_match(raw) {
+            return true;
+        }
+        if MULTI_QUERY_RE
+            .captures(raw)
+            .or_else(|| MULTI_FOLDER_RE.captures(raw))
+            .is_some_and(|caps| caps[1].contains(','))
+        {
+            return true;
+        }
+        if FOLDER_KEY_RE.is_match(raw) {
+            return true;
+        }
+        get_file_id_from_url(raw).is_none()
+    }
+
     async fn decrypt(&self, input: CryptedLink, cx: &mut CrawlContext) -> Result<(), PluginError> {
         check_cancel(cx)?;
         let content_url = input.url.trim().to_string();
@@ -585,29 +609,59 @@ mod tests {
         assert!(!validated.matches_url(&Url::parse("https://invalid.invalid/a").expect("url")));
     }
 
+    #[test]
+    fn filename_from_url_ignores_trailing_file_segment() {
+        assert_eq!(
+            filename_from_url(
+                "https://www.mediafire.com/file/abc123/name.zip/file",
+                "abc123"
+            )
+            .as_deref(),
+            Some("name.zip")
+        );
+        assert_eq!(
+            filename_from_url("https://www.mediafire.com/file/abc123/name.zip", "abc123")
+                .as_deref(),
+            Some("name.zip")
+        );
+        assert_eq!(
+            filename_from_url("https://www.mediafire.com/file/abc123/file", "abc123"),
+            None
+        );
+        assert_eq!(
+            filename_from_url("https://www.mediafire.com/file/abc123", "abc123"),
+            None
+        );
+    }
+
     #[tokio::test]
-    async fn single_file_and_multi_id_links() {
+    async fn single_file_is_skipped_while_direct_and_multi_still_decrypt() {
         let plugin = MediafireComFolder::new();
         let harness = CrawlHarness::new(plugin.id().clone());
-        let mut cx = harness.context();
-        plugin
-            .decrypt(
-                CryptedLink::new("https://www.mediafire.com/file/abc123/name.zip"),
-                &mut cx,
-            )
-            .await
-            .expect("single file");
-        let links = harness.links();
-        assert_eq!(links.len(), 1);
-        assert_eq!(
-            links[0].url,
-            "https://www.mediafire.com/file/abc123/name.zip"
-        );
-        assert_eq!(links[0].name, "name.zip");
-        assert_eq!(
-            links[0].properties.get("fileid").and_then(Value::as_str),
-            Some("abc123")
-        );
+        let cx = harness.context();
+        for raw in [
+            "https://www.mediafire.com/file/abc123/name.zip",
+            "https://www.mediafire.com/file/abc123/name.zip/file",
+            "https://mfi.re/file/abc123",
+            "https://www.mediafire.com/?abc123",
+            "https://www.mediafire.com/download.php?abc123",
+            "https://www.mediafire.com/?quickkey=abc123",
+        ] {
+            assert!(
+                !plugin.can_handle(&Url::parse(raw).expect("url"), &cx),
+                "single file should be skipped: {raw}"
+            );
+        }
+        for raw in [
+            "https://www.mediafire.com/folder/abcdefghijklm",
+            "https://www.mediafire.com/?a123456789012,b456",
+            "https://download123.mediafire.com/hash/abc123/name.zip",
+        ] {
+            assert!(
+                plugin.can_handle(&Url::parse(raw).expect("url"), &cx),
+                "should still decrypt: {raw}"
+            );
+        }
 
         let direct = CrawlHarness::new(plugin.id().clone());
         let mut cx = direct.context();

@@ -15,10 +15,13 @@ pub mod first_wave_cloud;
 mod html;
 mod http_util;
 pub mod inventory;
+pub mod m3u8_host;
 pub mod media;
+pub mod mediafire;
 pub mod pastebin;
 pub mod porn_embed;
 pub mod safe_linking;
+pub mod vidara;
 pub mod xfs;
 pub mod xfs_folder;
 pub mod yeti_folder;
@@ -44,6 +47,12 @@ fn host_plugins() -> Vec<(PluginManifest, Arc<dyn HostPlugin>)> {
             fallback::update_required_manifest(),
             Arc::new(UpdateRequired::new()),
         ),
+        (m3u8_host::manifest(), Arc::new(m3u8_host::M3u8Host::new())),
+        (
+            mediafire::manifest(),
+            Arc::new(mediafire::MediafireCom::new()),
+        ),
+        (vidara::manifest(), Arc::new(vidara::VidaraTo::new())),
     ];
     for config in xfs::xfs_hosts() {
         plugins.push((xfs::manifest(config), Arc::new(XfsPlugin::new(config))));
@@ -106,7 +115,7 @@ mod tests {
         let manifests = builtin_manifests();
         assert_eq!(
             manifests.len(),
-            3 + xfs_hosts().len() + decrypter_plugins().len()
+            6 + xfs_hosts().len() + decrypter_plugins().len()
         );
         for manifest in &manifests {
             assert_manifest_valid(manifest);
@@ -123,6 +132,9 @@ mod tests {
         assert!(registry
             .host_plugin_by_id(&PluginId::hoster("updaterequired"))
             .is_some());
+        for id in ["m3u8", "mediafire.com", "vidara.to"] {
+            assert!(registry.host_plugin_by_id(&PluginId::hoster(id)).is_some());
+        }
         assert!(registry
             .decrypter_by_id(&PluginId::decrypter("GenericRedirectors"))
             .is_some());
@@ -198,6 +210,16 @@ mod tests {
                 ),
                 ("https://bit.ly/abc123", "decrypter:GenericRedirectors"),
                 ("https://kprotector.com/d/abc", "decrypter:KeepLinksMe"),
+                ("https://vidara.so/v/EAiboRJfc8FJY", "hoster:vidara.to"),
+                ("https://www.vidara.to/e/EAiboRJfc8FJY", "hoster:vidara.to"),
+                (
+                    "https://www.mediafire.com/folder/abcdefghijklm",
+                    "decrypter:MediafireComFolder",
+                ),
+                (
+                    "https://download123.mediafire.com/hash/abc123/name.zip",
+                    "decrypter:MediafireComFolder",
+                ),
                 ("ftp://example.test/file.iso", "unhandled"),
             ],
         );
