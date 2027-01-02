@@ -88,12 +88,6 @@ pub fn xfs_hosts() -> &'static [XfsHostConfig] {
             folder_pattern: r"^https?://(?:www\.)?datavaults\.co/(?:folder|users)/([^/?#]+)/?$",
         },
         XfsHostConfig {
-            host: "ddownload.com",
-            name: "DdownloadCom",
-            file_pattern: r"^https?://(?:www\.)?ddownload\.com/(?:file/([a-z0-9]{6,})|(?:d|e)/([A-Za-z0-9]+)|embed-([a-z0-9]{12})\.html|([a-z0-9]{12}))(?:\.html|/[^/?#]+(?:\.html)?)?/?$",
-            folder_pattern: r"^https?://(?:www\.)?ddownload\.com/(?:(?:folder|users)/[^/?#]+(?:/[^/?#]+)?|f/[a-z0-9]{32})/?$",
-        },
-        XfsHostConfig {
             host: "desiupload.co",
             name: "DesiuploadCo",
             file_pattern: r"^https?://(?:www\.)?desiupload\.co/(?:file/)?([a-z0-9]{6,})/?$",
@@ -818,7 +812,6 @@ mod tests {
         use regex::Regex;
 
         let added = [
-            ("ddownload.com", "DdownloadCom"),
             ("filejoker.net", "FilejokerNet"),
             ("katfile.com", "KatfileCom"),
             ("mega4upload.net", "Mega4upCom"),
