@@ -1258,6 +1258,38 @@ async fn auto_confirm_flags_and_offline_never_auto_starts() {
 }
 
 #[tokio::test]
+async fn config_service_refreshes_auto_confirm_before_new_job() {
+    let hoster: Arc<dyn HostPlugin> = Arc::new(GroupHoster);
+    let registry = registry_with(None, Some(hoster));
+    let temp = rd_core::testkit::TempHome::new().expect("temp home");
+    let paths = AppPaths::from_home(temp.root());
+    let config = Arc::new(rd_config::ConfigService::open(paths).expect("open config"));
+    let (_transport, events, deps) = base_env(registry);
+    let deps = deps.with_config_service(config.clone());
+    let (handle, _task) = LinkGrabberService::new(deps);
+
+    config
+        .set("linkgrabber", "auto_confirm_enabled", Value::Bool(true))
+        .expect("set auto confirm");
+    config
+        .set("linkgrabber", "auto_start_enabled", Value::Bool(true))
+        .expect("set auto start");
+
+    let mut rx = events.subscribe();
+    handle
+        .add_job(job(1, "https://group.test/online"))
+        .await
+        .expect("add");
+    let ready = wait_event(&mut rx, "linkgrabber.confirm.ready").await;
+    assert_eq!(ready.payload["auto_start"], true);
+    let snapshot = wait_job_done(&handle, JobId(1)).await;
+    let link = snapshot.links.first().expect("link");
+    let flags = snapshot.flags(link.id).expect("flags");
+    assert!(flags.contains(CrawledLinkFlags::AUTO_CONFIRM));
+    assert!(flags.contains(CrawledLinkFlags::AUTO_START));
+}
+
+#[tokio::test]
 async fn link_filter_drops_links_and_emits_filtered_event() {
     let hoster: Arc<dyn HostPlugin> = Arc::new(GroupHoster);
     let registry = registry_with(None, Some(hoster));
