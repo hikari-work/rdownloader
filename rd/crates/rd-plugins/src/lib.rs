@@ -16,6 +16,7 @@ pub mod first_wave_cloud;
 mod html;
 mod http_util;
 pub mod inventory;
+pub mod keep2share_host;
 pub mod m3u8_host;
 pub mod media;
 pub mod mediafire;
@@ -62,6 +63,10 @@ fn host_plugins() -> Vec<(PluginManifest, Arc<dyn HostPlugin>)> {
             Arc::new(mediafire::MediafireCom::new()),
         ),
         (vidara::manifest(), Arc::new(vidara::VidaraTo::new())),
+        (
+            keep2share_host::manifest(),
+            Arc::new(keep2share_host::Keep2ShareCc::new()),
+        ),
     ];
     for config in xfs::xfs_hosts() {
         plugins.push((xfs::manifest(config), Arc::new(XfsPlugin::new(config))));
@@ -124,7 +129,7 @@ mod tests {
         let manifests = builtin_manifests();
         assert_eq!(
             manifests.len(),
-            9 + xfs_hosts().len() + decrypter_plugins().len()
+            10 + xfs_hosts().len() + decrypter_plugins().len()
         );
         for manifest in &manifests {
             assert_manifest_valid(manifest);
@@ -147,6 +152,7 @@ mod tests {
         for id in [
             "m3u8",
             "mediafire.com",
+            "k2s.cc",
             "vidara.to",
             "bilibilidecrypted.com",
             "soundclouddecrypted.com",
