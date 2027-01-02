@@ -238,6 +238,8 @@ const NATIVE_DECRYPTERS: &[(&str, &str)] = &[
     ("jd.plugins.decrypter.UnknownPornScript8Crawler", "native family overlay decrypter:UnknownPornScript8Crawler; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests"),
     ("jd.plugins.decrypter.WildPornstarsComCrawler", "native family overlay decrypter:WildPornstarsComCrawler; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests"),
     ("jd.plugins.decrypter.XxxBunkerCom", "native family overlay decrypter:XxxBunkerCom; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests"),
+    ("jd.plugins.decrypter.AbstractChan", "native built-in decrypter:AbstractChan shared family engine (abstract base; legacy emits zero instances); engine backs UboachanNet"),
+    ("jd.plugins.decrypter.UboachanNet", "native built-in decrypter:UboachanNet on shared AbstractChan engine; /res single-page and /index multi-page thread extraction, Next form pagination, deleted-post skip, directhttp links"),
 ];
 
 /// Decrypters explicitly unsupported after source evidence review (not pending).
@@ -265,10 +267,6 @@ const UNSUPPORTED_DECRYPTERS: &[(&str, &str)] = &[
     (
         "jd.plugins.decrypter.SexComCrawler",
         "unsupported: legacy family subclass implements user-profile pagination, shorts.sex.com JSON API, pin/gif extraction and direct-http headers beyond config/hook seam",
-    ),
-    (
-        "jd.plugins.decrypter.UboachanNet",
-        "unsupported: extends AbstractChan, which has no ported engine in rd-plugins",
     ),
 ];
 
