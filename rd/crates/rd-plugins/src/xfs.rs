@@ -153,6 +153,126 @@ pub fn xfs_hosts() -> &'static [XfsHostConfig] {
             file_pattern: r"^https?://(?:www\.)?usersdrive\.com/(?:file/([a-z0-9]{6,})|(?:d|e)/([A-Za-z0-9]+)|embed-([a-z0-9]{12})\.html|([a-z0-9]{12}))(?:\.html|/[^/?#]+(?:\.html)?)?/?$",
             folder_pattern: r"^https?://(?:www\.)?usersdrive\.com/(?:(?:folder|users)/[^/?#]+(?:/[^/?#]+)?|f/[a-z0-9]{32})/?$",
         },
+        XfsHostConfig {
+            host: "abstream.to",
+            name: "AbstreamTo",
+            file_pattern: r"^https?://(?:www\.)?abstream\.to/(?:file/([a-z0-9]{6,})|(?:d|e)/([A-Za-z0-9]+)|embed-([a-z0-9]{12})\.html|([a-z0-9]{12}))(?:\.html|/[^/?#]+(?:\.html)?)?/?$",
+            folder_pattern: r"^https?://(?:www\.)?abstream\.to/(?:(?:folder|users)/[^/?#]+(?:/[^/?#]+)?|f/[a-z0-9]{32})/?$",
+        },
+        XfsHostConfig {
+            host: "ani-stream.com",
+            name: "AniStreamCom",
+            file_pattern: r"^https?://(?:www\.)?ani-stream\.com/(?:file/([a-z0-9]{6,})|(?:d|e)/([A-Za-z0-9]+)|embed-([a-z0-9]{12})\.html|([a-z0-9]{12}))(?:\.html|/[^/?#]+(?:\.html)?)?/?$",
+            folder_pattern: r"^https?://(?:www\.)?ani-stream\.com/(?:(?:folder|users)/[^/?#]+(?:/[^/?#]+)?|f/[a-z0-9]{32})/?$",
+        },
+        XfsHostConfig {
+            host: "beatexs.com",
+            name: "BeatexsCom",
+            file_pattern: r"^https?://(?:www\.)?beatexs\.com/(?:file/([a-z0-9]{6,})|(?:d|e)/([A-Za-z0-9]+)|embed-([a-z0-9]{12})\.html|([a-z0-9]{12}))(?:\.html|/[^/?#]+(?:\.html)?)?/?$",
+            folder_pattern: r"^https?://(?:www\.)?beatexs\.com/(?:(?:folder|users)/[^/?#]+(?:/[^/?#]+)?|f/[a-z0-9]{32})/?$",
+        },
+        XfsHostConfig {
+            host: "bezsms.org",
+            name: "BezsmsOrg",
+            file_pattern: r"^https?://(?:www\.)?bezsms\.org/(?:file/([a-z0-9]{6,})|(?:d|e)/([A-Za-z0-9]+)|embed-([a-z0-9]{12})\.html|([a-z0-9]{12}))(?:\.html|/[^/?#]+(?:\.html)?)?/?$",
+            folder_pattern: r"^https?://(?:www\.)?bezsms\.org/(?:(?:folder|users)/[^/?#]+(?:/[^/?#]+)?|f/[a-z0-9]{32})/?$",
+        },
+        XfsHostConfig {
+            host: "clicknplay.to",
+            name: "ClicknplayTo",
+            file_pattern: r"^https?://(?:www\.)?clicknplay\.to/(?:file/([a-z0-9]{6,})|(?:d|e)/([A-Za-z0-9]+)|embed-([a-z0-9]{12})\.html|([a-z0-9]{12}))(?:\.html|/[^/?#]+(?:\.html)?)?/?$",
+            folder_pattern: r"^https?://(?:www\.)?clicknplay\.to/(?:(?:folder|users)/[^/?#]+(?:/[^/?#]+)?|f/[a-z0-9]{32})/?$",
+        },
+        XfsHostConfig {
+            host: "cloubix.com",
+            name: "CloubixCom",
+            file_pattern: r"^https?://(?:www\.)?cloubix\.com/(?:file/([a-z0-9]{6,})|(?:d|e)/([A-Za-z0-9]+)|embed-([a-z0-9]{12})\.html|([a-z0-9]{12}))(?:\.html|/[^/?#]+(?:\.html)?)?/?$",
+            folder_pattern: r"^https?://(?:www\.)?cloubix\.com/(?:(?:folder|users)/[^/?#]+(?:/[^/?#]+)?|f/[a-z0-9]{32})/?$",
+        },
+        XfsHostConfig {
+            host: "cloud-share.in",
+            name: "CloudShareIn",
+            file_pattern: r"^https?://(?:www\.)?cloud-share\.in/(?:file/([a-z0-9]{6,})|(?:d|e)/([A-Za-z0-9]+)|embed-([a-z0-9]{12})\.html|([a-z0-9]{12}))(?:\.html|/[^/?#]+(?:\.html)?)?/?$",
+            folder_pattern: r"^https?://(?:www\.)?cloud-share\.in/(?:(?:folder|users)/[^/?#]+(?:/[^/?#]+)?|f/[a-z0-9]{32})/?$",
+        },
+        XfsHostConfig {
+            host: "crockdown.com",
+            name: "CrockDownCom",
+            file_pattern: r"^https?://(?:www\.)?crockdown\.com/(?:file/([a-z0-9]{6,})|(?:d|e)/([A-Za-z0-9]+)|embed-([a-z0-9]{12})\.html|([a-z0-9]{12}))(?:\.html|/[^/?#]+(?:\.html)?)?/?$",
+            folder_pattern: r"^https?://(?:www\.)?crockdown\.com/(?:(?:folder|users)/[^/?#]+(?:/[^/?#]+)?|f/[a-z0-9]{32})/?$",
+        },
+        XfsHostConfig {
+            host: "deltabit.co",
+            name: "DeltabitCo",
+            file_pattern: r"^https?://(?:www\.)?deltabit\.co/(?:file/([a-z0-9]{6,})|(?:d|e)/([A-Za-z0-9]+)|embed-([a-z0-9]{12})\.html|([a-z0-9]{12}))(?:\.html|/[^/?#]+(?:\.html)?)?/?$",
+            folder_pattern: r"^https?://(?:www\.)?deltabit\.co/(?:(?:folder|users)/[^/?#]+(?:/[^/?#]+)?|f/[a-z0-9]{32})/?$",
+        },
+        XfsHostConfig {
+            host: "depic.me",
+            name: "DepicMe",
+            file_pattern: r"^https?://(?:www\.)?depic\.me/(?:file/([a-z0-9]{6,})|(?:d|e)/([A-Za-z0-9]+)|embed-([a-z0-9]{12})\.html|([a-z0-9]{12}))(?:\.html|/[^/?#]+(?:\.html)?)?/?$",
+            folder_pattern: r"^https?://(?:www\.)?depic\.me/(?:(?:folder|users)/[^/?#]+(?:/[^/?#]+)?|f/[a-z0-9]{32})/?$",
+        },
+        XfsHostConfig {
+            host: "earnvids.com",
+            name: "EarnvidsCom",
+            file_pattern: r"^https?://(?:www\.)?earnvids\.com/(?:file/([a-z0-9]{6,})|(?:d|e)/([A-Za-z0-9]+)|embed-([a-z0-9]{12})\.html|([a-z0-9]{12}))(?:\.html|/[^/?#]+(?:\.html)?)?/?$",
+            folder_pattern: r"^https?://(?:www\.)?earnvids\.com/(?:(?:folder|users)/[^/?#]+(?:/[^/?#]+)?|f/[a-z0-9]{32})/?$",
+        },
+        XfsHostConfig {
+            host: "europeup.com",
+            name: "EuropeupCom",
+            file_pattern: r"^https?://(?:www\.)?europeup\.com/(?:file/([a-z0-9]{6,})|(?:d|e)/([A-Za-z0-9]+)|embed-([a-z0-9]{12})\.html|([a-z0-9]{12}))(?:\.html|/[^/?#]+(?:\.html)?)?/?$",
+            folder_pattern: r"^https?://(?:www\.)?europeup\.com/(?:(?:folder|users)/[^/?#]+(?:/[^/?#]+)?|f/[a-z0-9]{32})/?$",
+        },
+        XfsHostConfig {
+            host: "fastbit.cc",
+            name: "FastbitCc",
+            file_pattern: r"^https?://(?:www\.)?fastbit\.cc/(?:file/([a-z0-9]{6,})|(?:d|e)/([A-Za-z0-9]+)|embed-([a-z0-9]{12})\.html|([a-z0-9]{12}))(?:\.html|/[^/?#]+(?:\.html)?)?/?$",
+            folder_pattern: r"^https?://(?:www\.)?fastbit\.cc/(?:(?:folder|users)/[^/?#]+(?:/[^/?#]+)?|f/[a-z0-9]{32})/?$",
+        },
+        XfsHostConfig {
+            host: "fastream.to",
+            name: "FastreamTo",
+            file_pattern: r"^https?://(?:www\.)?fastream\.to/(?:file/([a-z0-9]{6,})|(?:d|e)/([A-Za-z0-9]+)|embed-([a-z0-9]{12})\.html|([a-z0-9]{12}))(?:\.html|/[^/?#]+(?:\.html)?)?/?$",
+            folder_pattern: r"^https?://(?:www\.)?fastream\.to/(?:(?:folder|users)/[^/?#]+(?:/[^/?#]+)?|f/[a-z0-9]{32})/?$",
+        },
+        XfsHostConfig {
+            host: "fastt.gg",
+            name: "FasttGg",
+            file_pattern: r"^https?://(?:www\.)?fastt\.gg/(?:file/([a-z0-9]{6,})|(?:d|e)/([A-Za-z0-9]+)|embed-([a-z0-9]{12})\.html|([a-z0-9]{12}))(?:\.html|/[^/?#]+(?:\.html)?)?/?$",
+            folder_pattern: r"^https?://(?:www\.)?fastt\.gg/(?:(?:folder|users)/[^/?#]+(?:/[^/?#]+)?|f/[a-z0-9]{32})/?$",
+        },
+        XfsHostConfig {
+            host: "fileaxa.com",
+            name: "FileaxaCom",
+            file_pattern: r"^https?://(?:www\.)?fileaxa\.com/(?:file/([a-z0-9]{6,})|(?:d|e)/([A-Za-z0-9]+)|embed-([a-z0-9]{12})\.html|([a-z0-9]{12}))(?:\.html|/[^/?#]+(?:\.html)?)?/?$",
+            folder_pattern: r"^https?://(?:www\.)?fileaxa\.com/(?:(?:folder|users)/[^/?#]+(?:/[^/?#]+)?|f/[a-z0-9]{32})/?$",
+        },
+        XfsHostConfig {
+            host: "fileblade.com",
+            name: "FilebladeCom",
+            file_pattern: r"^https?://(?:www\.)?fileblade\.com/(?:file/([a-z0-9]{6,})|(?:d|e)/([A-Za-z0-9]+)|embed-([a-z0-9]{12})\.html|([a-z0-9]{12}))(?:\.html|/[^/?#]+(?:\.html)?)?/?$",
+            folder_pattern: r"^https?://(?:www\.)?fileblade\.com/(?:(?:folder|users)/[^/?#]+(?:/[^/?#]+)?|f/[a-z0-9]{32})/?$",
+        },
+        XfsHostConfig {
+            host: "fileq.net",
+            name: "FileqNet",
+            file_pattern: r"^https?://(?:www\.)?fileq\.net/(?:file/([a-z0-9]{6,})|(?:d|e)/([A-Za-z0-9]+)|embed-([a-z0-9]{12})\.html|([a-z0-9]{12}))(?:\.html|/[^/?#]+(?:\.html)?)?/?$",
+            folder_pattern: r"^https?://(?:www\.)?fileq\.net/(?:(?:folder|users)/[^/?#]+(?:/[^/?#]+)?|f/[a-z0-9]{32})/?$",
+        },
+        XfsHostConfig {
+            host: "fileris.com",
+            name: "FilerisCom",
+            file_pattern: r"^https?://(?:www\.)?fileris\.com/(?:file/([a-z0-9]{6,})|(?:d|e)/([A-Za-z0-9]+)|embed-([a-z0-9]{12})\.html|([a-z0-9]{12}))(?:\.html|/[^/?#]+(?:\.html)?)?/?$",
+            folder_pattern: r"^https?://(?:www\.)?fileris\.com/(?:(?:folder|users)/[^/?#]+(?:/[^/?#]+)?|f/[a-z0-9]{32})/?$",
+        },
+        XfsHostConfig {
+            host: "fileupload.pw",
+            name: "FileuploadPw",
+            file_pattern: r"^https?://(?:www\.)?fileupload\.pw/(?:file/([a-z0-9]{6,})|(?:d|e)/([A-Za-z0-9]+)|embed-([a-z0-9]{12})\.html|([a-z0-9]{12}))(?:\.html|/[^/?#]+(?:\.html)?)?/?$",
+            folder_pattern: r"^https?://(?:www\.)?fileupload\.pw/(?:(?:folder|users)/[^/?#]+(?:/[^/?#]+)?|f/[a-z0-9]{32})/?$",
+        },
     ];
     HOSTS
 }
@@ -808,10 +928,30 @@ mod tests {
     }
 
     #[test]
-    fn popular_xfs_hosts_match_own_urls_and_reject_foreign_urls() {
+    fn extended_pattern_xfs_hosts_match_own_urls_and_reject_foreign_urls() {
         use regex::Regex;
 
         let added = [
+            ("abstream.to", "AbstreamTo"),
+            ("ani-stream.com", "AniStreamCom"),
+            ("beatexs.com", "BeatexsCom"),
+            ("bezsms.org", "BezsmsOrg"),
+            ("clicknplay.to", "ClicknplayTo"),
+            ("cloubix.com", "CloubixCom"),
+            ("cloud-share.in", "CloudShareIn"),
+            ("crockdown.com", "CrockDownCom"),
+            ("deltabit.co", "DeltabitCo"),
+            ("depic.me", "DepicMe"),
+            ("earnvids.com", "EarnvidsCom"),
+            ("europeup.com", "EuropeupCom"),
+            ("fastbit.cc", "FastbitCc"),
+            ("fastream.to", "FastreamTo"),
+            ("fastt.gg", "FasttGg"),
+            ("fileaxa.com", "FileaxaCom"),
+            ("fileblade.com", "FilebladeCom"),
+            ("fileq.net", "FileqNet"),
+            ("fileris.com", "FilerisCom"),
+            ("fileupload.pw", "FileuploadPw"),
             ("filejoker.net", "FilejokerNet"),
             ("katfile.com", "KatfileCom"),
             ("mega4upload.net", "Mega4upCom"),
