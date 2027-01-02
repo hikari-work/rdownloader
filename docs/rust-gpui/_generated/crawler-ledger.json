@@ -2,16 +2,16 @@
   "schema": 1,
   "totals": {
     "classes": 662,
-    "native": 70,
+    "native": 78,
     "declarative": 35,
     "wasm": 0,
-    "unsupported": 557,
+    "unsupported": 549,
     "pending": 0,
     "by_tier": {
       "0": 10,
-      "1": 47,
-      "2": 22,
-      "3": 581,
+      "1": 54,
+      "2": 21,
+      "3": 575,
       "4": 2
     }
   },
@@ -56,8 +56,8 @@
       "class": "jd.plugins.decrypter.AbstractChan",
       "plugin_id": "decrypter:AbstractChan",
       "tier": 1,
-      "state": "unsupported",
-      "reason": "unsupported: abstract family base AbstractChan has no shared engine port in rd-plugins; legacy emits zero LazyCrawlerPlugin instances; fixture: abstract base class: no names/urls and no annotation URL method",
+      "state": "native",
+      "reason": "native built-in decrypter:AbstractChan shared family engine (abstract base; legacy emits zero instances); engine backs UboachanNet; fixture: abstract base class: no names/urls and no annotation URL method",
       "evidence": "jd/plugins/decrypter/AbstractChan.java:22; extends PluginForDecrypt; br.getPage=true",
       "url_source": "unresolved"
     },
@@ -532,9 +532,9 @@
     {
       "class": "jd.plugins.decrypter.BooruOrgCrawler",
       "plugin_id": "decrypter:BooruOrgCrawler",
-      "tier": 3,
-      "state": "unsupported",
-      "reason": "unsupported: tier 3 long-tail site-specific legacy decrypter using br.getPage for bespoke HTML/JSON parsing; no declarative-only flow verified; WASM tier on demand",
+      "tier": 1,
+      "state": "native",
+      "reason": "native built-in decrypter:BooruOrgCrawler; tag-listing post ID pagination for tbib.org/booru.org/safebooru.org with offline fixture tests",
       "evidence": "jd/plugins/decrypter/BooruOrgCrawler.java:38; extends PluginForDecrypt; br.getPage=true",
       "url_source": "generated"
     },
@@ -820,9 +820,9 @@
     {
       "class": "jd.plugins.decrypter.ComicWalkerCom",
       "plugin_id": "decrypter:ComicWalkerCom",
-      "tier": 3,
-      "state": "unsupported",
-      "reason": "unsupported: tier 3 long-tail site-specific legacy decrypter using br.getPage for bespoke HTML/JSON parsing; no declarative-only flow verified; WASM tier on demand",
+      "tier": 1,
+      "state": "native",
+      "reason": "native built-in decrypter:ComicWalkerCom; contents/detail viewer links and viewer frames API image enumeration with offline fixture tests",
       "evidence": "jd/plugins/decrypter/ComicWalkerCom.java:36; extends PluginForDecrypt; br.getPage=true",
       "url_source": "annotation"
     },
@@ -2179,9 +2179,9 @@
     {
       "class": "jd.plugins.decrypter.Gta5ModsCom",
       "plugin_id": "decrypter:Gta5ModsCom",
-      "tier": 3,
-      "state": "unsupported",
-      "reason": "unsupported: tier 3 long-tail site-specific legacy decrypter using br.getPage for bespoke HTML/JSON parsing; no declarative-only flow verified; WASM tier on demand",
+      "tier": 1,
+      "state": "native",
+      "reason": "native built-in decrypter:Gta5ModsCom; 31-host legacy URL matcher, file-size/direct-link extraction, wait retry and offline fixture tests",
       "evidence": "jd/plugins/decrypter/Gta5ModsCom.java:37; extends PluginForDecrypt; br.getPage=true",
       "url_source": "generated"
     },
@@ -2557,9 +2557,9 @@
     {
       "class": "jd.plugins.decrypter.ImdbComCrawler",
       "plugin_id": "decrypter:ImdbComCrawler",
-      "tier": 3,
-      "state": "unsupported",
-      "reason": "unsupported: tier 3 long-tail site-specific legacy decrypter using br.getPage for bespoke HTML/JSON parsing; no declarative-only flow verified; WASM tier on demand",
+      "tier": 1,
+      "state": "native",
+      "reason": "native built-in decrypter:ImdbComCrawler; IMDb videogallery/media index crawling with video/photo extraction, pagination and offline fixture tests",
       "evidence": "jd/plugins/decrypter/ImdbComCrawler.java:38; extends PluginForDecrypt; br.getPage=true",
       "url_source": "generated"
     },
@@ -3295,9 +3295,9 @@
     {
       "class": "jd.plugins.decrypter.ModDbComDecrypter",
       "plugin_id": "decrypter:ModDbComDecrypter",
-      "tier": 3,
-      "state": "unsupported",
-      "reason": "unsupported: tier 3 long-tail site-specific legacy decrypter using br.getPage for bespoke HTML/JSON parsing; no declarative-only flow verified; WASM tier on demand",
+      "tier": 1,
+      "state": "native",
+      "reason": "native built-in decrypter:ModDbComDecrypter; moddb.com game/mod/engine/group page and single-item flows with legacy mirror-page lookup and offline fixture tests",
       "evidence": "jd/plugins/decrypter/ModDbComDecrypter.java:37; extends PluginForDecrypt; br.getPage=true",
       "url_source": "generated"
     },
@@ -5356,9 +5356,9 @@
     {
       "class": "jd.plugins.decrypter.UboachanNet",
       "plugin_id": "decrypter:UboachanNet",
-      "tier": 2,
-      "state": "unsupported",
-      "reason": "unsupported: extends AbstractChan, which has no ported engine in rd-plugins",
+      "tier": 1,
+      "state": "native",
+      "reason": "native built-in decrypter:UboachanNet on shared AbstractChan engine; /res single-page and /index multi-page thread extraction, Next form pagination, deleted-post skip, directhttp links",
       "evidence": "jd/plugins/decrypter/UboachanNet.java:6; extends AbstractChan",
       "url_source": "annotation"
     },
@@ -5950,9 +5950,9 @@
     {
       "class": "jd.plugins.decrypter.ZopharNetCrawler",
       "plugin_id": "decrypter:ZopharNetCrawler",
-      "tier": 3,
-      "state": "unsupported",
-      "reason": "unsupported: tier 3 long-tail site-specific legacy decrypter using br.getPage for bespoke HTML/JSON parsing; no declarative-only flow verified; WASM tier on demand",
+      "tier": 1,
+      "state": "native",
+      "reason": "native built-in decrypter:ZopharNetCrawler; legacy page regex download_file extraction with filename/size parsing and offline fixture tests",
       "evidence": "jd/plugins/decrypter/ZopharNetCrawler.java:35; extends PluginForDecrypt; br.getPage=true",
       "url_source": "annotation"
     },
