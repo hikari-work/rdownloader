@@ -1,5 +1,6 @@
 //! Declarative plugin DSL: schema, validation and bounded interpreter.
 
+use std::borrow::Cow;
 use std::collections::BTreeMap;
 use std::sync::LazyLock;
 use std::time::Duration;
@@ -779,9 +780,9 @@ impl Machine<'_> {
             } => {
                 let regex = Regex::new(pattern)
                     .map_err(|e| DeclError::InvalidRegex(format!("{pattern}: {e}")))?;
-                let text = match source {
-                    Some(template) => self.expand(template)?,
-                    None => self.body.clone(),
+                let text: Cow<'_, str> = match source {
+                    Some(template) => Cow::Owned(self.expand(template)?),
+                    None => Cow::Borrowed(self.body.as_str()),
                 };
                 let caps = regex
                     .captures(&text)
@@ -809,9 +810,9 @@ impl Machine<'_> {
                 field,
                 source,
             } => {
-                let text = match source {
-                    Some(template) => self.expand(template)?,
-                    None => self.body.clone(),
+                let text: Cow<'_, str> = match source {
+                    Some(template) => Cow::Owned(self.expand(template)?),
+                    None => Cow::Borrowed(self.body.as_str()),
                 };
                 let value: Value =
                     serde_json::from_str(&text).map_err(|e| DeclError::Json(e.to_string()))?;
@@ -1024,7 +1025,7 @@ impl Machine<'_> {
         Ok(parsed.to_string())
     }
 
-    fn finish(&self, output: &DslOutputSpec) -> Result<DslOutput, DeclError> {
+    fn finish(&mut self, output: &DslOutputSpec) -> Result<DslOutput, DeclError> {
         let url = match self.expand_optional(output.url.as_deref())? {
             Some(raw) => Some(self.resolve_output_url(&raw)?),
             None => None,
@@ -1054,7 +1055,7 @@ impl Machine<'_> {
             size,
             headers,
             availability,
-            properties: self.properties.clone(),
+            properties: std::mem::take(&mut self.properties),
         })
     }
 }

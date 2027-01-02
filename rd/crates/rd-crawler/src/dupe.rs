@@ -1,5 +1,7 @@
 //! URL normalization for dupe detection (docs/rust-gpui/07-linkgrabber-and-crawler.md §9).
 
+use std::fmt::Write;
+
 use url::Url;
 
 /// Normalize a URL into the cross-list dupe key.
@@ -20,19 +22,30 @@ pub fn normalize_url_key(raw: &str) -> String {
         .host_str()
         .map(|h| h.to_ascii_lowercase())
         .unwrap_or_default();
-    let port = url.port().map(|p| format!(":{p}")).unwrap_or_default();
-    let path = decode_percent(url.path());
-    let query = url.query().map(|q| format!("?{q}")).unwrap_or_default();
-    let fragment = url.fragment().map(|f| format!("#{f}")).unwrap_or_default();
-    match scheme.as_str() {
-        "http" | "https" => format!("{host}{port}{path}{query}{fragment}"),
-        _ => format!("{scheme}://{host}{port}{path}{query}{fragment}"),
+    let mut out = String::with_capacity(trimmed.len());
+    if !matches!(scheme.as_str(), "http" | "https") {
+        out.push_str(&scheme);
+        out.push_str("://");
     }
+    out.push_str(&host);
+    if let Some(port) = url.port() {
+        let _ = write!(out, ":{port}");
+    }
+    out.push_str(&decode_percent(url.path()));
+    if let Some(query) = url.query() {
+        out.push('?');
+        out.push_str(query);
+    }
+    if let Some(fragment) = url.fragment() {
+        out.push('#');
+        out.push_str(fragment);
+    }
+    out
 }
 
 fn decode_percent(path: &str) -> String {
     let bytes = path.as_bytes();
-    let mut out = String::with_capacity(path.len());
+    let mut out = Vec::with_capacity(path.len());
     let mut index = 0;
     while index < bytes.len() {
         if bytes[index] == b'%' {
@@ -40,17 +53,15 @@ fn decode_percent(path: &str) -> String {
                 bytes.get(index + 1).and_then(|b| hex_value(*b)),
                 bytes.get(index + 2).and_then(|b| hex_value(*b)),
             ) {
-                if let Some(ch) = char::from_u32(u32::from(high * 16 + low)) {
-                    out.push(ch);
-                    index += 3;
-                    continue;
-                }
+                out.push(high * 16 + low);
+                index += 3;
+                continue;
             }
         }
-        out.push(char::from(bytes[index]));
+        out.push(bytes[index]);
         index += 1;
     }
-    out
+    String::from_utf8_lossy(&out).into_owned()
 }
 
 fn hex_value(byte: u8) -> Option<u8> {

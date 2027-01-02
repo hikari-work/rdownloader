@@ -106,8 +106,10 @@ impl ExtractService {
         if self.active.is_some() {
             return None;
         }
-        let job = self.queued.first().cloned()?;
-        self.queued.remove(0);
+        if self.queued.is_empty() {
+            return None;
+        }
+        let job = self.queued.remove(0);
         self.publish(
             topics::START,
             &job,
@@ -186,9 +188,11 @@ impl ExtractService {
             "files": job.files,
             "extract_to": job.extract_to,
         });
-        if let (Some(target), Some(extra_map)) = (payload.as_object_mut(), extra.as_object()) {
+        if let (Some(target), serde_json::Value::Object(extra_map)) =
+            (payload.as_object_mut(), extra)
+        {
             for (key, value) in extra_map {
-                target.insert(key.clone(), value.clone());
+                target.insert(key, value);
             }
         }
         self.bus.publish(CoreEvent::new(topic, payload));

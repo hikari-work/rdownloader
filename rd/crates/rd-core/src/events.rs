@@ -47,6 +47,7 @@ impl CoreEvent {
             ts_ms: 0,
         }
     }
+    #[must_use]
     pub fn with_ts(mut self, ts_ms: i64) -> Self {
         self.ts_ms = ts_ms;
         self

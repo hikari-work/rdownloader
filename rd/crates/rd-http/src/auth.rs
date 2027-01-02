@@ -117,7 +117,12 @@ impl Auth {
         let host = host.to_ascii_lowercase();
         match self.host() {
             None => true,
-            Some(scope) => host == scope || host.ends_with(&format!(".{scope}")),
+            Some(scope) => {
+                host == scope
+                    || (host.len() > scope.len()
+                        && host.ends_with(scope)
+                        && host.as_bytes()[host.len() - scope.len() - 1] == b'.')
+            }
         }
     }
 

@@ -17,7 +17,7 @@ const ARCHIVE_SUFFIX_PATTERNS: &[&str] = &[
 static ARCHIVE_SUFFIX_RES: LazyLock<Vec<Regex>> = LazyLock::new(|| {
     ARCHIVE_SUFFIX_PATTERNS
         .iter()
-        .filter_map(|pattern| Regex::new(pattern).ok())
+        .map(|pattern| Regex::new(pattern).expect("static archive suffix regex"))
         .collect()
 });
 

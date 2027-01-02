@@ -149,7 +149,9 @@ impl RequestSpec {
 
     /// Set an inclusive byte range; `end = None` means open-ended.
     pub fn range(mut self, start: u64, end: Option<u64>) -> Self {
-        self.range = Some((start, end));
+        if end.is_none_or(|end| end >= start) {
+            self.range = Some((start, end));
+        }
         self
     }
 

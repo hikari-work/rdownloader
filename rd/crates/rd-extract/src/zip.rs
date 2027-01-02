@@ -127,18 +127,24 @@ fn extract_entry(
         fs::create_dir_all(parent)?;
     }
     let mut out = File::create(&plan.target)?;
-    let remaining = limits.max_total_uncompressed_bytes - report.bytes_written;
-    let copied = io::copy(&mut entry.take(remaining + 1), &mut out)?;
-    if copied > remaining {
+    let copy_result = (|| -> Result<(), ExtractError> {
+        let remaining = limits.max_total_uncompressed_bytes - report.bytes_written;
+        let copied = io::copy(&mut entry.take(remaining.saturating_add(1)), &mut out)?;
+        if copied > remaining {
+            return Err(ExtractError::LimitExceeded("max_total_uncompressed_bytes"));
+        }
+        report.bytes_written += copied;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mode = plan.unix_mode.unwrap_or(0o644) & 0o755;
+            fs::set_permissions(&plan.target, fs::Permissions::from_mode(mode))?;
+        }
+        Ok(())
+    })();
+    if let Err(err) = copy_result {
         let _ = fs::remove_file(&plan.target);
-        return Err(ExtractError::LimitExceeded("max_total_uncompressed_bytes"));
-    }
-    report.bytes_written += copied;
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        let mode = plan.unix_mode.unwrap_or(0o644) & 0o755;
-        fs::set_permissions(&plan.target, fs::Permissions::from_mode(mode))?;
+        return Err(err);
     }
     report.extracted.push(plan.target.clone());
     Ok(())

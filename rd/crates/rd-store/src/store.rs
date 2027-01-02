@@ -693,7 +693,7 @@ fn prepare_existing(paths: &AppPaths, db_path: &Path) -> Result<Connection, Prep
         if version > 0 {
             pre_migrate_backup(paths, &conn, version).map_err(PrepareError::Fatal)?;
         }
-        migrate(&mut conn, version, SCHEMA_VERSION).map_err(PrepareError::Fatal)?;
+        migrate(&mut conn, version.max(0), SCHEMA_VERSION).map_err(PrepareError::Fatal)?;
     }
     Ok(conn)
 }

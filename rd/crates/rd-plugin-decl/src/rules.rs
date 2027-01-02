@@ -118,6 +118,7 @@ pub struct LinkCrawlerRule {
 
 impl LinkCrawlerRule {
     /// Build an enabled rule with default depth and no extra patterns.
+    #[must_use]
     pub fn new(id: i64, rule_type: RuleType, pattern: impl Into<String>) -> Self {
         Self {
             id,
@@ -231,7 +232,13 @@ struct CompiledRule {
 fn compile_optional(pattern: &Option<String>) -> Option<Regex> {
     pattern
         .as_deref()
-        .and_then(|pattern| Regex::new(pattern).ok())
+        .and_then(|pattern| match Regex::new(pattern) {
+            Ok(regex) => Some(regex),
+            Err(err) => {
+                tracing::warn!(pattern, %err, "invalid optional regex pattern ignored");
+                None
+            }
+        })
 }
 
 fn depth_allows(max_decrypt_depth: i32, depth: i32) -> bool {
@@ -281,11 +288,23 @@ pub struct CrawlRuleEngine {
 
 impl CrawlRuleEngine {
     /// Compile rules; rules with invalid regexes are kept but never match.
+    #[must_use]
     pub fn new(rules: Vec<LinkCrawlerRule>) -> Self {
         let rules = rules
             .into_iter()
             .map(|rule| {
-                let pattern = Regex::new(&rule.pattern).ok();
+                let pattern = match Regex::new(&rule.pattern) {
+                    Ok(regex) => Some(regex),
+                    Err(err) => {
+                        tracing::warn!(
+                            rule_id = rule.id,
+                            pattern = %rule.pattern,
+                            %err,
+                            "invalid rule pattern ignored"
+                        );
+                        None
+                    }
+                };
                 let package_name = compile_optional(&rule.package_name_pattern);
                 let password = compile_optional(&rule.password_pattern);
                 CompiledRule {

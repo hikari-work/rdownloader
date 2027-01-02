@@ -24,11 +24,11 @@ impl Default for MirrorConfig {
     }
 }
 
-fn effective_name(link: &DownloadLink) -> String {
+fn effective_name(link: &DownloadLink) -> &str {
     link.final_filename
-        .clone()
+        .as_deref()
         .filter(|n| !n.is_empty())
-        .unwrap_or_else(|| link.name.clone())
+        .unwrap_or(&link.name)
 }
 
 /// True when two links describe the same file (size threshold + filename match).
@@ -44,7 +44,7 @@ pub fn is_mirror(a: &DownloadLink, b: &DownloadLink, cfg: &MirrorConfig) -> bool
     let diff = (sa - sb).unsigned_abs();
     let permille = u64::from(cfg.size_equality_permille.min(10000));
     // permille 10000 => zero tolerance; 9000 => up to 10% of the larger size.
-    let allowed = max * (10000 - permille) / 10000;
+    let allowed = max.saturating_mul(10000 - permille) / 10000;
     if diff > allowed {
         return false;
     }
@@ -60,7 +60,7 @@ pub fn is_mirror(a: &DownloadLink, b: &DownloadLink, cfg: &MirrorConfig) -> bool
         return false;
     }
     if cfg.case_insensitive || cfg!(windows) {
-        na.eq_ignore_ascii_case(&nb)
+        na.eq_ignore_ascii_case(nb)
     } else {
         na == nb
     }

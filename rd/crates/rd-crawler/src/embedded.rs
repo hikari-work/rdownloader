@@ -30,7 +30,8 @@ pub fn extract_embedded_urls(raw: &str) -> Vec<String> {
                     normalize_embedded_candidate(&trimmed).into_iter().collect()
                 };
             for candidate in candidates {
-                if seen.insert(candidate.clone()) {
+                if !seen.contains(&candidate) {
+                    seen.insert(candidate.clone());
                     out.push(candidate);
                 }
             }
@@ -39,7 +40,8 @@ pub fn extract_embedded_urls(raw: &str) -> Vec<String> {
     for marker in ["aHR0c", "ZnRwOi"] {
         if let Some(candidate) = extract_base64_candidate(raw, marker) {
             if let Some(url) = decode_base64_url(&candidate) {
-                if seen.insert(url.clone()) {
+                if !seen.contains(&url) {
+                    seen.insert(url.clone());
                     out.push(url);
                 }
             }

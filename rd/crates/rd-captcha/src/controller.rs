@@ -321,7 +321,11 @@ impl ChallengeController {
 
     /// Build a challenge with a fresh id and the configured default timeout.
     pub fn new_challenge(&self, hoster: impl Into<String>, kind: CaptchaKind) -> CaptchaChallenge {
-        let timeout = self.settings().default_challenge_timeout_ms as i64;
+        let timeout = self
+            .settings
+            .read()
+            .expect("settings lock poisoned")
+            .default_challenge_timeout_ms as i64;
         CaptchaChallenge::new(self.ids.next_captcha(), hoster, kind, timeout)
     }
 
@@ -331,7 +335,9 @@ impl ChallengeController {
         challenge: &CaptchaChallenge,
         request_timeout_ms: i64,
     ) -> u64 {
-        self.settings()
+        self.settings
+            .read()
+            .expect("settings lock poisoned")
             .effective_timeout_ms(challenge, request_timeout_ms)
     }
 

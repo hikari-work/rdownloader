@@ -146,13 +146,14 @@ pub fn parse_retry_placeholder_url(raw: &str) -> Option<(DecrypterRetryReason, S
 }
 
 fn percent_encode(value: &str) -> String {
+    use std::fmt::Write;
+
     let mut out = String::with_capacity(value.len());
     for byte in value.as_bytes() {
         if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'.' | b'_' | b'~') {
             out.push(char::from(*byte));
         } else {
-            out.push('%');
-            out.push_str(&format!("{byte:02X}"));
+            let _ = write!(out, "%{byte:02X}");
         }
     }
     out

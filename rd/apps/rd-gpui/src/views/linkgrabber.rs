@@ -161,11 +161,7 @@ impl QuickFilterCounts {
 
 /// Sorts quick-filter rows enabled-first, then case-insensitively by name.
 pub fn sort_quick_items(mut items: Vec<QuickFilterItem>) -> Vec<QuickFilterItem> {
-    items.sort_by(|a, b| {
-        b.enabled
-            .cmp(&a.enabled)
-            .then_with(|| a.name.to_lowercase().cmp(&b.name.to_lowercase()))
-    });
+    items.sort_by_cached_key(|item| (!item.enabled, item.name.to_lowercase()));
     items
 }
 

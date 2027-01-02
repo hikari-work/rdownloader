@@ -159,6 +159,7 @@ impl LoadedDeclarative {
 ///
 /// Hidden directories (`.staging`, `.old`) and non-directory entries are ignored. Duplicate ids
 /// keep the highest semver version; losers are reported as errors.
+#[must_use]
 pub fn load_plugins_dir(plugins_dir: &Path) -> (Vec<LoadedDeclarative>, Vec<DeclarativeLoadError>) {
     let mut errors = Vec::new();
     let entries = match std::fs::read_dir(plugins_dir) {

@@ -321,28 +321,21 @@ impl<'a> Interp<'a> {
         self.class_constants(idx).get(ident).cloned()
     }
 
-    fn class_constants(&mut self, idx: usize) -> BTreeMap<String, Val> {
-        if let Some(found) = self.constants.get(&idx) {
-            return found.clone();
-        }
-        let values = parse_class_constants(self.index.class(idx));
-        self.constants.insert(idx, values.clone());
-        values
-    }
-
-    fn class_methods(&mut self, idx: usize) -> Vec<MethodDef> {
-        if let Some(found) = self.methods.get(&idx) {
-            return found.clone();
-        }
-        let values = parse_class_methods(self.index.class(idx));
-        self.methods.insert(idx, values.clone());
-        values
+    fn class_constants(&mut self, idx: usize) -> &BTreeMap<String, Val> {
+        let index = self.index;
+        self.constants
+            .entry(idx)
+            .or_insert_with(|| parse_class_constants(index.class(idx)))
     }
 
     fn find_method(&mut self, idx: usize, name: &str) -> Option<MethodDef> {
-        self.class_methods(idx)
-            .into_iter()
+        let index = self.index;
+        self.methods
+            .entry(idx)
+            .or_insert_with(|| parse_class_methods(index.class(idx)))
+            .iter()
             .find(|method| method.name == name)
+            .cloned()
     }
 
     fn call_method(&mut self, idx: usize, name: &str, args: &[Val]) -> Option<Val> {

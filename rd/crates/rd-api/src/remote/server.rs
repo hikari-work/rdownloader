@@ -125,7 +125,7 @@ fn json_response(
     cors: &CorsDecision,
     callback: Option<&str>,
 ) -> Response<Body> {
-    let (status, envelope) = match result {
+    let (mut status, envelope) = match result {
         Ok(data) => (StatusCode::OK, success_envelope(rid, data)),
         Err(err) => {
             let code =
@@ -133,7 +133,16 @@ fn json_response(
             (code, error_envelope(rid, &err))
         }
     };
-    let json = serde_json::to_string(&envelope).unwrap_or_else(|_| "{}".to_owned());
+    let json = match serde_json::to_string(&envelope) {
+        Ok(json) => json,
+        Err(_) => {
+            status = StatusCode::INTERNAL_SERVER_ERROR;
+            let fallback = ApiError::internal("response serialization failed");
+            serde_json::to_string(&error_envelope(rid, &fallback)).unwrap_or_else(|_| {
+                r#"{"rid":-1,"data":null,"error":{"code":"BACKEND_ERROR","message":"response serialization failed"}}"#.to_owned()
+            })
+        }
+    };
     let (content_type, body) = match callback {
         Some(cb) => (
             "application/javascript; charset=utf-8",
@@ -245,9 +254,8 @@ async fn handle(State(api): State<Arc<RemoteApi>>, req: Request) -> Response<Bod
     let rate_key = headers
         .get(header::AUTHORIZATION)
         .and_then(|v| v.to_str().ok())
-        .unwrap_or("anonymous")
-        .to_owned();
-    if !api.limiter.check(&rate_key) {
+        .unwrap_or("anonymous");
+    if !api.limiter.check(rate_key) {
         return json_response(
             rid,
             Err(ApiError::new(429, "RATE_LIMITED", "too many requests")),

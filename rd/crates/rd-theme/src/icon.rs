@@ -247,7 +247,7 @@ impl ScaleFactor {
     /// Converts a logical length to physical pixels (minimum 1).
     pub fn logical_to_physical(self, logical: u32) -> u32 {
         let scaled = (u64::from(logical) * u64::from(self.0)).div_ceil(1000);
-        scaled.max(1) as u32
+        scaled.max(1).min(u64::from(u32::MAX)) as u32
     }
 }
 

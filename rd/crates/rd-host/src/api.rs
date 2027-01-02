@@ -1,11 +1,14 @@
 //! `rd_api::ApiBackend` adapter over the live host services (M0 wiring; API surface lands in M3).
 
+use std::collections::HashMap;
 use std::sync::Arc;
 
 use async_trait::async_trait;
 use rd_api::backend::{AccountDto, ConfigEntry, LinkDto, PackageDto};
 use rd_api::{AddLinksRequest, ApiBackend, ApiError, ConfirmRequest, ListKind, QueryOptions};
-use rd_core::{AccountError, Availability, DownloadLink, IdGen, LinkOrigin};
+use rd_core::{
+    AccountError, Availability, CrawledLink, DownloadLink, IdGen, LinkOrigin, PackageId,
+};
 use serde_json::{json, Value};
 
 use crate::builder::HostInner;
@@ -98,6 +101,12 @@ impl ApiBackend for HostBackend {
             }
             ListKind::LinkGrabber => {
                 let snapshot = self.inner.crawler.snapshot();
+                let mut by_package: HashMap<PackageId, Vec<&CrawledLink>> = HashMap::new();
+                for link in &snapshot.links {
+                    if let Some(package_id) = link.package_id {
+                        by_package.entry(package_id).or_default().push(link);
+                    }
+                }
                 snapshot
                     .packages
                     .iter()
@@ -105,11 +114,7 @@ impl ApiBackend for HostBackend {
                         query.package_ids.is_empty() || query.package_ids.contains(&pkg.id.0)
                     })
                     .map(|pkg| {
-                        let links: Vec<_> = snapshot
-                            .links
-                            .iter()
-                            .filter(|l| l.package_id == Some(pkg.id))
-                            .collect();
+                        let links = by_package.get(&pkg.id).map(Vec::as_slice).unwrap_or(&[]);
                         PackageDto {
                             package_id: pkg.id.0,
                             name: pkg.name.clone(),

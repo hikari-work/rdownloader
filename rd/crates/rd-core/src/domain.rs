@@ -110,6 +110,7 @@ fn default_speed_limit() -> i64 {
 }
 
 impl DownloadLink {
+    #[must_use]
     pub fn new(
         id: LinkId,
         package_id: PackageId,
@@ -197,6 +198,7 @@ pub struct DownloadPackage {
 }
 
 impl DownloadPackage {
+    #[must_use]
     pub fn new(
         id: PackageId,
         name: impl Into<String>,
@@ -278,6 +280,7 @@ pub struct CrawledLink {
 }
 
 impl CrawledLink {
+    #[must_use]
     pub fn new(id: LinkId, url: impl Into<String>, plugin_id: PluginId, now_ms: i64) -> Self {
         let url = url.into();
         let name = url_file_name(&url).unwrap_or_else(|| "unknownFileName".to_string());
@@ -354,6 +357,7 @@ pub struct CrawledPackage {
 }
 
 impl CrawledPackage {
+    #[must_use]
     pub fn new(
         id: PackageId,
         name: impl Into<String>,
@@ -406,6 +410,7 @@ pub struct LinkCollectingJob {
 }
 
 impl LinkCollectingJob {
+    #[must_use]
     pub fn new(id: JobId, origin: LinkOrigin, text: impl Into<String>, now_ms: i64) -> Self {
         Self {
             id,
@@ -764,6 +769,7 @@ pub enum CaptchaAnswer {
 }
 
 impl CaptchaChallenge {
+    #[must_use]
     pub fn new(
         id: CaptchaId,
         hoster: impl Into<String>,

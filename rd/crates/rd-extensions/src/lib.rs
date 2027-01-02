@@ -43,7 +43,7 @@ impl Platforms {
         } else if cfg!(target_os = "macos") {
             Self::MACOS
         } else {
-            Self::ALL
+            Self::NONE
         }
     }
 

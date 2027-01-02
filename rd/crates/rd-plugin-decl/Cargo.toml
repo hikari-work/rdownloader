@@ -6,6 +6,7 @@ license.workspace = true
 
 [dependencies]
 rd-core = { workspace = true }
+tracing = { workspace = true }
 rd-http = { workspace = true }
 rd-plugin-api = { workspace = true }
 serde = { workspace = true }

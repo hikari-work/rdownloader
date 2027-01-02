@@ -55,7 +55,9 @@ fn atomic_write_impl(path: &Path, bytes: &[u8], private: bool) -> Result<(), Sto
         drop(file);
         fs::rename(&tmp, path)?;
         if let Ok(dir) = File::open(parent) {
-            let _ = dir.sync_all();
+            if let Err(err) = dir.sync_all() {
+                tracing::warn!(error = %err, path = %parent.display(), "directory fsync failed");
+            }
         }
         Ok(())
     })();

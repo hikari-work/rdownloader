@@ -37,6 +37,7 @@ impl I18n {
     }
 
     /// Creates a service selecting `language` (falls back to English when unknown).
+    #[must_use]
     pub fn with_language(language: impl Into<String>) -> Self {
         let mut service = Self::new();
         service.set_language(language);

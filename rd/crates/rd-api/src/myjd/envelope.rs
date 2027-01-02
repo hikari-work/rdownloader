@@ -1,5 +1,6 @@
 //! MyJD JSON envelopes, error payloads, and the rsajson secret-push surface.
 
+use std::borrow::Cow;
 use std::collections::BTreeMap;
 
 use base64::Engine as _;
@@ -66,14 +67,14 @@ impl JSonRequest {
     /// # Errors
     /// Returns [`MyJdError::InvalidPayload`] on bad base64, ciphertext, or JSON.
     pub fn decode_body(body: &[u8], encryption_token: Option<&[u8]>) -> Result<Self, MyJdError> {
-        let json = match encryption_token {
+        let json: Cow<'_, [u8]> = match encryption_token {
             Some(token) => {
                 let text = std::str::from_utf8(body).map_err(|_| {
                     MyJdError::InvalidPayload("body is not utf-8 base64".to_owned())
                 })?;
-                crypto::decrypt_base64(token, text)?
+                Cow::Owned(crypto::decrypt_base64(token, text)?)
             }
-            None => body.to_vec(),
+            None => Cow::Borrowed(body),
         };
         serde_json::from_slice(&json)
             .map_err(|e| MyJdError::InvalidPayload(format!("invalid request json: {e}")))

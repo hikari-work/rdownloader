@@ -178,6 +178,12 @@ struct PersistedStats {
     total: CaptchaCounters,
 }
 
+#[derive(Serialize)]
+struct PersistedStatsRef<'a> {
+    solvers: &'a BTreeMap<CaptchaSolverId, SolverStats>,
+    total: CaptchaCounters,
+}
+
 #[derive(Debug, Default)]
 struct StoreData {
     attempts: BTreeMap<LinkId, AttemptStats>,
@@ -218,8 +224,8 @@ impl InMemoryCaptchaStatsStore {
     pub fn with_json_path(path: impl Into<PathBuf>) -> Self {
         let path = path.into();
         let mut data = StoreData::default();
-        if let Ok(bytes) = fs::read(&path) {
-            match serde_json::from_slice::<PersistedStats>(&bytes) {
+        match fs::read(&path) {
+            Ok(bytes) => match serde_json::from_slice::<PersistedStats>(&bytes) {
                 Ok(persisted) => {
                     data.solvers = persisted.solvers;
                     data.total = persisted.total;
@@ -227,7 +233,11 @@ impl InMemoryCaptchaStatsStore {
                 Err(err) => {
                     tracing::warn!(error = %err, "ignoring unreadable captcha stats file");
                 }
+            },
+            Err(err) if err.kind() != std::io::ErrorKind::NotFound => {
+                tracing::warn!(error = %err, "ignoring unreadable captcha stats file");
             }
+            Err(_) => {}
         }
         Self {
             data: Mutex::new(data),
@@ -239,8 +249,8 @@ impl InMemoryCaptchaStatsStore {
         let Some(path) = &self.path else {
             return;
         };
-        let persisted = PersistedStats {
-            solvers: data.solvers.clone(),
+        let persisted = PersistedStatsRef {
+            solvers: &data.solvers,
             total: data.total,
         };
         let Ok(bytes) = serde_json::to_vec(&persisted) else {

@@ -4,6 +4,7 @@
 //! `rd-gpui` never touches `rd-store` or `rd-http`; this module is the only
 //! place that names `rd-host`.
 
+use std::collections::HashSet;
 use std::future::Future;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -82,7 +83,7 @@ pub fn project_host_snapshot(snapshot: &HostSnapshot) -> AppState {
     let speed_bps = watchdog
         .active
         .iter()
-        .map(|active| active.bytes_per_sec as i64)
+        .map(|active| active.bytes_per_sec.min(i64::MAX as u64) as i64)
         .sum();
     state.status = HostStatus {
         engine,
@@ -206,7 +207,7 @@ impl HostBackend {
     fn confirm_ids(&self, selection: Option<Vec<NodeId>>) -> Option<Vec<LinkId>> {
         let nodes = selection?;
         let state = self.snapshot();
-        let mut ids = Vec::new();
+        let mut ids = Vec::with_capacity(nodes.len());
         for node in nodes {
             match node {
                 NodeId::Link(id) => ids.push(id),
@@ -450,9 +451,10 @@ impl AppBackend for HostBackend {
                     ));
                 }
                 let mut link_ids = download_links;
+                let mut seen: HashSet<LinkId> = link_ids.iter().copied().collect();
                 for package_id in &download_packages {
                     for link in state.links.values() {
-                        if link.package_id == *package_id && !link_ids.contains(&link.id) {
+                        if link.package_id == *package_id && seen.insert(link.id) {
                             link_ids.push(link.id);
                         }
                     }

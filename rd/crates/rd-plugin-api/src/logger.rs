@@ -2,7 +2,7 @@
 
 use std::collections::VecDeque;
 use std::fmt;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, PoisonError};
 
 use serde::{Deserialize, Serialize};
 
@@ -54,7 +54,7 @@ impl Default for PluginLogger {
 
 impl fmt::Debug for PluginLogger {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let inner = self.inner.lock().expect("plugin logger lock poisoned");
+        let inner = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
         f.debug_struct("PluginLogger")
             .field("cap_bytes", &inner.cap_bytes)
             .field("bytes", &inner.bytes)
@@ -87,7 +87,7 @@ impl PluginLogger {
             level,
             message: redacted,
         };
-        let mut inner = self.inner.lock().expect("plugin logger lock poisoned");
+        let mut inner = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
         if inner.cap_bytes == 0 {
             return;
         }
@@ -128,7 +128,7 @@ impl PluginLogger {
     pub fn entries(&self) -> Vec<PluginLogEntry> {
         self.inner
             .lock()
-            .expect("plugin logger lock poisoned")
+            .unwrap_or_else(PoisonError::into_inner)
             .entries
             .iter()
             .cloned()
@@ -145,7 +145,7 @@ impl PluginLogger {
     }
 
     pub fn clear(&self) {
-        let mut inner = self.inner.lock().expect("plugin logger lock poisoned");
+        let mut inner = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
         inner.entries.clear();
         inner.bytes = 0;
     }
@@ -153,7 +153,7 @@ impl PluginLogger {
     pub fn len(&self) -> usize {
         self.inner
             .lock()
-            .expect("plugin logger lock poisoned")
+            .unwrap_or_else(PoisonError::into_inner)
             .entries
             .len()
     }
@@ -165,14 +165,14 @@ impl PluginLogger {
     pub fn bytes(&self) -> usize {
         self.inner
             .lock()
-            .expect("plugin logger lock poisoned")
+            .unwrap_or_else(PoisonError::into_inner)
             .bytes
     }
 
     pub fn cap_bytes(&self) -> usize {
         self.inner
             .lock()
-            .expect("plugin logger lock poisoned")
+            .unwrap_or_else(PoisonError::into_inner)
             .cap_bytes
     }
 }

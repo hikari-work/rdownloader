@@ -849,11 +849,13 @@ impl Host {
                 PluginRuntime::Container(plugin) => LoadedPlugin::container(manifest, plugin),
             };
             match loaded {
-                Ok(plugin) => {
-                    registry = registry
-                        .register(plugin)
-                        .expect("plugin registry register is infallible");
-                }
+                Ok(plugin) => match registry.register(plugin) {
+                    Ok(next) => registry = next,
+                    Err(err) => {
+                        tracing::warn!(%err, "plugin registry register rejected plugin");
+                        registry = rd_plugins::try_registry().unwrap_or_default();
+                    }
+                },
                 Err(err) => tracing::warn!(%err, "declarative plugin rejected"),
             }
         }
@@ -1154,7 +1156,7 @@ async fn start_api_servers(inner: &Arc<HostInner>, config: &Arc<ConfigService>) 
                 inner
                     .api_tasks
                     .lock()
-                    .expect("api task lock poisoned")
+                    .unwrap_or_else(|e| e.into_inner())
                     .push(handle);
                 tracing::info!(port = api_port, "remote api listening");
             }
@@ -1187,7 +1189,7 @@ async fn start_api_servers(inner: &Arc<HostInner>, config: &Arc<ConfigService>) 
                 inner
                     .api_tasks
                     .lock()
-                    .expect("api task lock poisoned")
+                    .unwrap_or_else(|e| e.into_inner())
                     .push(handle);
                 tracing::info!("cnl2 listening on loopback");
             }
@@ -1359,11 +1361,18 @@ impl HostInner {
         &self,
         passwords: &[String],
     ) -> Result<usize, HostError> {
-        let mut current: Vec<String> = self
-            .store
-            .get_setting("extraction.Passwords")?
-            .and_then(|value| serde_json::from_value(value).ok())
-            .unwrap_or_default();
+        let mut current: Vec<String> = match self.store.get_setting("extraction.Passwords")? {
+            Some(value) => match serde_json::from_value(value) {
+                Ok(passwords) => passwords,
+                Err(err) => {
+                    tracing::warn!(%err, "stored extraction password list is malformed");
+                    return Err(HostError::Internal(format!(
+                        "stored extraction password list is malformed: {err}"
+                    )));
+                }
+            },
+            None => Vec::new(),
+        };
         for password in passwords {
             if !password.is_empty() && !current.contains(password) {
                 current.push(password.clone());
@@ -1383,10 +1392,7 @@ impl HostInner {
     }
 
     pub(crate) fn request_reconnect(&self) -> Result<(), HostError> {
-        let mut reconnect = self
-            .reconnect
-            .lock()
-            .expect("reconnect state lock poisoned");
+        let mut reconnect = self.reconnect.lock().unwrap_or_else(|e| e.into_inner());
         reconnect
             .request()
             .map_err(|e| HostError::Internal(format!("reconnect request failed: {e}")))
@@ -1441,7 +1447,7 @@ impl HostInner {
         let mut errors: Vec<String> = Vec::new();
         self.shutdown_token.cancel();
 
-        let tasks = std::mem::take(&mut *self.api_tasks.lock().expect("api task lock poisoned"));
+        let tasks = std::mem::take(&mut *self.api_tasks.lock().unwrap_or_else(|e| e.into_inner()));
         for task in tasks {
             task.abort();
         }
@@ -1455,20 +1461,27 @@ impl HostInner {
 
         let remaining = deadline.saturating_duration_since(Instant::now());
         let crawler_result = tokio::time::timeout(remaining, async {
-            let _ = self.crawler.flush().await;
-            self.crawler.shutdown().await
+            let flush = self.crawler.flush().await;
+            let shutdown = self.crawler.shutdown().await;
+            (flush, shutdown)
         })
         .await;
         match crawler_result {
-            Ok(Ok(())) => {}
-            Ok(Err(err)) => errors.push(format!("crawler shutdown: {err}")),
+            Ok((flush, shutdown)) => {
+                if let Err(err) = flush {
+                    errors.push(format!("crawler flush: {err}"));
+                }
+                if let Err(err) = shutdown {
+                    errors.push(format!("crawler shutdown: {err}"));
+                }
+            }
             Err(_) => errors.push("crawler shutdown timed out".to_string()),
         }
 
         let engine_join = self
             .engine_join
             .lock()
-            .expect("engine join lock poisoned")
+            .unwrap_or_else(|e| e.into_inner())
             .take();
         if let Some(join) = engine_join {
             let remaining = deadline.saturating_duration_since(Instant::now());
@@ -1479,7 +1492,7 @@ impl HostInner {
         let crawler_task = self
             .crawler_task
             .lock()
-            .expect("crawler task lock poisoned")
+            .unwrap_or_else(|e| e.into_inner())
             .take();
         if let Some(task) = crawler_task {
             let remaining = deadline.saturating_duration_since(Instant::now());

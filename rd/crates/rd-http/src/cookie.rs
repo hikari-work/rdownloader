@@ -130,7 +130,10 @@ pub fn domain_matches(host: &str, domain: &str) -> bool {
     if domain.is_empty() {
         return false;
     }
-    host == domain || host.ends_with(&format!(".{domain}"))
+    host == domain
+        || (host.len() > domain.len()
+            && host.ends_with(domain.as_str())
+            && host.as_bytes()[host.len() - domain.len() - 1] == b'.')
 }
 
 fn is_ip_literal(host: &str) -> bool {
@@ -367,7 +370,11 @@ impl CookieJar {
                 .then_with(|| a.created_ms.cmp(&b.created_ms))
                 .then_with(|| a.key.cmp(&b.key))
         });
-        let mut out = String::new();
+        let capacity = matching
+            .iter()
+            .map(|c| c.key.len() + c.value.len() + 2)
+            .sum();
+        let mut out = String::with_capacity(capacity);
         for (i, c) in matching.iter().enumerate() {
             if i > 0 {
                 out.push_str("; ");

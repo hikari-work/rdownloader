@@ -765,7 +765,9 @@ fn normalize_host(host: &str) -> String {
 }
 
 fn wildcard_matches(host: &str, suffix: &str) -> bool {
-    host.len() > suffix.len() + 1 && host.ends_with(&format!(".{suffix}"))
+    host.len() > suffix.len() + 1
+        && host.as_bytes()[host.len() - suffix.len() - 1] == b'.'
+        && host.ends_with(suffix)
 }
 
 const _: () = {

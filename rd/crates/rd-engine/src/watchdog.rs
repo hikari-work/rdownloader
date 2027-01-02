@@ -897,7 +897,7 @@ impl Owner {
             return false;
         }
         let effective_limit = self.deps.config.download_speed_limit;
-        if effective_limit > 0 && total_speed > effective_limit * 80 / 100 {
+        if effective_limit > 0 && total_speed > effective_limit.saturating_mul(80) / 100 {
             return false;
         }
         let by_id: BTreeMap<LinkId, &DownloadLink> = links.iter().map(|l| (l.id, l)).collect();

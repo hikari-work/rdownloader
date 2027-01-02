@@ -118,8 +118,12 @@ pub fn validate_ip(ip: Ipv4Addr) -> Result<Ipv4Addr, IpCheckError> {
     if ip.is_unspecified() {
         return Err(IpCheckError::Offline);
     }
-    let [a, b, _, _] = ip.octets();
+    let [a, b, c, _] = ip.octets();
     let cgnat = a == 100 && (64..=127).contains(&b);
+    let reserved = a == 0
+        || (a == 192 && b == 0 && c == 0)
+        || (a == 198 && (b == 18 || b == 19))
+        || (240..=255).contains(&a);
     if ip.is_loopback()
         || ip.is_private()
         || ip.is_link_local()
@@ -127,6 +131,7 @@ pub fn validate_ip(ip: Ipv4Addr) -> Result<Ipv4Addr, IpCheckError> {
         || ip.is_multicast()
         || ip.is_documentation()
         || cgnat
+        || reserved
     {
         return Err(IpCheckError::InvalidRange(ip));
     }

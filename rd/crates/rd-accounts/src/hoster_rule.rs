@@ -205,9 +205,11 @@ impl HosterRuleController {
     /// Removes rules whose hoster ends with `domain` (case-insensitive); returns removed rules.
     pub fn remove_rules_by_domain(rules: &mut Vec<HosterRule>, domain: &str) -> Vec<HosterRule> {
         let needle = domain.trim().trim_start_matches('.').to_ascii_lowercase();
+        let suffix = format!(".{needle}");
         let mut removed = Vec::new();
         rules.retain(|r| {
-            if !needle.is_empty() && r.hoster.to_ascii_lowercase().ends_with(&needle) {
+            let hoster = r.hoster.to_ascii_lowercase();
+            if !needle.is_empty() && (hoster == needle || hoster.ends_with(&suffix)) {
                 removed.push(r.clone());
                 false
             } else {

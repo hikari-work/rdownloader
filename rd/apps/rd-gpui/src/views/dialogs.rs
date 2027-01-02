@@ -56,7 +56,7 @@ impl DialogError {
 }
 
 /// Add Links dialog state (modeless 700x300 in legacy).
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct AddLinksDialog {
     pub open: bool,
     /// Multiline URL/text input.
@@ -80,6 +80,27 @@ pub struct AddLinksDialog {
     pub destination_history: Vec<String>,
     /// Recent package names, newest first.
     pub package_history: Vec<String>,
+}
+
+impl fmt::Debug for AddLinksDialog {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("AddLinksDialog")
+            .field("open", &self.open)
+            .field("text", &self.text)
+            .field("destination", &self.destination)
+            .field("package_name", &self.package_name)
+            .field("archive_password", &"[redacted]")
+            .field("download_password", &"[redacted]")
+            .field("priority", &self.priority)
+            .field("comment", &self.comment)
+            .field("extract", &self.extract)
+            .field("deep_analyse", &self.deep_analyse)
+            .field("overwrite_packagizer", &self.overwrite_packagizer)
+            .field("size", &self.size)
+            .field("destination_history", &self.destination_history)
+            .field("package_history", &self.package_history)
+            .finish()
+    }
 }
 
 impl AddLinksDialog {
@@ -239,6 +260,7 @@ pub struct CaptchaDialog {
 
 impl CaptchaDialog {
     /// Creates a dialog for `challenge` with the default or challenge timeout.
+    #[must_use]
     pub fn new(challenge: &CaptchaChallenge, now_ms: i64) -> Self {
         let timeout = if challenge.timeout_ms > 0 {
             challenge.timeout_ms
@@ -1001,7 +1023,7 @@ impl AddContainerDialog {
 }
 
 /// Password prompt following an encrypted container import.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct ContainerPasswordDialog {
     pub open: bool,
     /// Container file path or URL.
@@ -1010,6 +1032,18 @@ pub struct ContainerPasswordDialog {
     pub remember: bool,
     /// Number of rejected attempts.
     pub attempts: u32,
+}
+
+impl fmt::Debug for ContainerPasswordDialog {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("ContainerPasswordDialog")
+            .field("open", &self.open)
+            .field("input", &self.input)
+            .field("password", &"[redacted]")
+            .field("remember", &self.remember)
+            .field("attempts", &self.attempts)
+            .finish()
+    }
 }
 
 impl ContainerPasswordDialog {
@@ -1373,7 +1407,7 @@ pub struct RememberFlags {
 pub const EXTRACTION_PASSWORD_TIMEOUT_MS: i64 = 600_000;
 
 /// Credential/URL prompt state for the password dialog variants.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct AskPasswordDialog {
     pub open: bool,
     pub kind: AskPasswordKind,
@@ -1389,6 +1423,22 @@ pub struct AskPasswordDialog {
     pub remember: RememberFlags,
     /// Timeout deadline in epoch milliseconds (extraction prompt only).
     pub deadline_ms: Option<i64>,
+}
+
+impl fmt::Debug for AskPasswordDialog {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("AskPasswordDialog")
+            .field("open", &self.open)
+            .field("kind", &self.kind)
+            .field("hoster", &self.hoster)
+            .field("package", &self.package)
+            .field("username", &self.username)
+            .field("password", &"[redacted]")
+            .field("link", &self.link)
+            .field("remember", &self.remember)
+            .field("deadline_ms", &self.deadline_ms)
+            .finish()
+    }
 }
 
 impl AskPasswordDialog {
@@ -1678,11 +1728,21 @@ impl Cnl2ConfirmDialog {
 }
 
 /// CNL2 request password prompt.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct Cnl2PasswordDialog {
     pub open: bool,
     pub source_domain: String,
     pub password: String,
+}
+
+impl fmt::Debug for Cnl2PasswordDialog {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Cnl2PasswordDialog")
+            .field("open", &self.open)
+            .field("source_domain", &self.source_domain)
+            .field("password", &"[redacted]")
+            .finish()
+    }
 }
 
 impl Cnl2PasswordDialog {
@@ -1708,7 +1768,7 @@ impl Cnl2PasswordDialog {
 }
 
 /// Account add/edit dialog state.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct AccountEditDialog {
     pub open: bool,
     /// Hoster plugin id.
@@ -1719,6 +1779,19 @@ pub struct AccountEditDialog {
     pub enabled: bool,
     /// Editing an existing account.
     pub editing: bool,
+}
+
+impl fmt::Debug for AccountEditDialog {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("AccountEditDialog")
+            .field("open", &self.open)
+            .field("hoster", &self.hoster)
+            .field("username", &self.username)
+            .field("password", &"[redacted]")
+            .field("enabled", &self.enabled)
+            .field("editing", &self.editing)
+            .finish()
+    }
 }
 
 impl Default for AccountEditDialog {
@@ -2000,7 +2073,10 @@ pub fn wildcard_to_regex(pattern: &str) -> String {
         match ch {
             '*' => out.push_str(".*"),
             '?' => out.push('.'),
-            other => out.push_str(&regex::escape(&other.to_string())),
+            other => {
+                let mut buf = [0u8; 4];
+                out.push_str(&regex::escape(other.encode_utf8(&mut buf)));
+            }
         }
     }
     out.push('$');

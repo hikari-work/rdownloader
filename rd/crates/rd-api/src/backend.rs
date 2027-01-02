@@ -286,17 +286,20 @@ fn select_links(state: &MemoryState, list: ListKind, query: &QueryOptions) -> Ve
         ListKind::Downloads => &state.downloads,
         ListKind::LinkGrabber => &state.grabber,
     };
-    let mut items: Vec<LinkDto> = list_ref
+    let mut items: Vec<&LinkDto> = list_ref
         .links
         .values()
         .filter(|l| {
             (query.package_ids.is_empty() || query.package_ids.contains(&l.package_id))
                 && (query.link_ids.is_empty() || query.link_ids.contains(&l.link_id))
         })
-        .cloned()
         .collect();
     items.sort_by_key(|l| l.link_id);
-    items
+    let iter = items.into_iter().skip(query.start_at.unwrap_or(0) as usize);
+    match query.max_results {
+        Some(n) => iter.take(n as usize).cloned().collect(),
+        None => iter.cloned().collect(),
+    }
 }
 
 #[async_trait]
@@ -331,12 +334,7 @@ impl ApiBackend for MemoryBackend {
         query: &QueryOptions,
     ) -> Result<Vec<LinkDto>, ApiError> {
         let state = self.lock();
-        let items = select_links(&state, list, query);
-        Ok(filter_paginate(
-            items,
-            query.start_at.unwrap_or(0) as usize,
-            query.max_results.map(|n| n as usize),
-        ))
+        Ok(select_links(&state, list, query))
     }
 
     async fn add_links(&self, request: AddLinksRequest) -> Result<Value, ApiError> {

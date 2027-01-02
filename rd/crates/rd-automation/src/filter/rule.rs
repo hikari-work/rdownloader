@@ -365,18 +365,22 @@ fn linkgrabber_dupes_view() -> LinkFilterRule {
 /// Re-adds missing built-in views by stable ID; returns true when the list changed.
 pub fn seed_filter_defaults(rules: &mut Vec<LinkFilterRule>) -> bool {
     let canonical = default_filter_rules();
-    let original = rules.clone();
+    let mut changed = false;
     let mut seen = std::collections::BTreeSet::new();
     let mut seeded = Vec::with_capacity(rules.len() + canonical.len());
     let mut present = std::collections::BTreeSet::new();
     for rule in rules.drain(..) {
         if !seen.insert(dedupe_key(&rule)) {
+            changed = true;
             continue;
         }
         if let Some(template) = canonical.iter().find(|d| d.id == rule.id) {
             let mut fresh = template.clone();
             fresh.enabled = rule.enabled;
             present.insert(fresh.id.clone());
+            if fresh != rule {
+                changed = true;
+            }
             seeded.push(fresh);
         } else {
             seeded.push(rule);
@@ -384,16 +388,26 @@ pub fn seed_filter_defaults(rules: &mut Vec<LinkFilterRule>) -> bool {
     }
     for template in &canonical {
         if !present.contains(&template.id) {
+            changed = true;
             seeded.push(template.clone());
         }
     }
-    let changed = seeded != original;
     *rules = seeded;
     changed
 }
 
 fn dedupe_key(rule: &LinkFilterRule) -> String {
-    let mut value = serde_json::to_value(rule).unwrap_or(serde_json::Value::Null);
+    let mut value = match serde_json::to_value(rule) {
+        Ok(value) => value,
+        Err(err) => {
+            tracing::warn!(
+                rule_id = %rule.id.0,
+                error = %err,
+                "link filter rule dedupe key: serialize failed, keying by rule id"
+            );
+            return rule.id.0.clone();
+        }
+    };
     if let serde_json::Value::Object(map) = &mut value {
         map.remove("created");
     }

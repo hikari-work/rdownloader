@@ -215,7 +215,7 @@ impl SeqIdGen {
 
 impl IdGen for SeqIdGen {
     fn next(&self) -> u64 {
-        self.next.fetch_add(self.step, Ordering::SeqCst)
+        self.next.fetch_add(self.step, Ordering::Relaxed)
     }
 }
 
@@ -238,11 +238,11 @@ impl IdGen for TimeIdGen {
     fn next(&self) -> u64 {
         let now = self.clock.now_ms().max(0) as u64;
         loop {
-            let last = self.last.load(Ordering::SeqCst);
+            let last = self.last.load(Ordering::Relaxed);
             let candidate = now.max(last + 1).min(i64::MAX as u64);
             if self
                 .last
-                .compare_exchange(last, candidate, Ordering::SeqCst, Ordering::SeqCst)
+                .compare_exchange(last, candidate, Ordering::Relaxed, Ordering::Relaxed)
                 .is_ok()
             {
                 return candidate;

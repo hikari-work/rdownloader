@@ -1,5 +1,7 @@
 //! Password candidate ordering and global password list bookkeeping (doc 14 §5.6).
 
+use std::collections::HashSet;
+
 use crate::detect::{detect_kind, ArchiveKind};
 
 /// Sources for the password chain, tried in order (doc 14 §5.6).
@@ -23,9 +25,10 @@ pub struct PasswordSources<'a> {
 /// form when non-empty (the trimmed variant is rejected as empty).
 pub fn password_candidates(sources: &PasswordSources<'_>) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
+    let mut seen: HashSet<String> = HashSet::new();
     let mut push = |candidate: &str| {
-        if !candidate.is_empty() && !out.iter().any(|existing| existing == candidate) {
-            out.push(candidate.to_string());
+        if !candidate.is_empty() && seen.insert(candidate.to_owned()) {
+            out.push(candidate.to_owned());
         }
     };
     let mut push_with_trim = |candidate: &str| {

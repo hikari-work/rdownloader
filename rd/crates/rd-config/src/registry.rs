@@ -31,24 +31,7 @@ pub enum TypeTag {
     Secret,
 }
 
-impl TypeTag {
-    /// Lowercase tag used in advanced metadata output.
-    #[must_use]
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Bool => "Bool",
-            Self::Int => "Int",
-            Self::Long => "Long",
-            Self::String => "String",
-            Self::Enum => "Enum",
-            Self::Color => "Color",
-            Self::StringList => "StringList",
-            Self::RuleList => "RuleList",
-            Self::Object => "Object",
-            Self::Secret => "Secret",
-        }
-    }
-}
+impl TypeTag {}
 
 /// Inclusive numeric bounds for spinner clamping and diagnostics.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -1771,15 +1754,20 @@ pub fn resolve_namespace_alias(input: &str) -> Option<&'static str> {
     if let Some(def) = ALL_KEYS.iter().find(|def| def.namespace() == input) {
         return Some(def.namespace());
     }
-    let lowered = input.to_ascii_lowercase();
-    let last_segment = lowered.rsplit('.').next().unwrap_or(&lowered);
+    let last_segment = input.rsplit('.').next().unwrap_or(input);
+    let json_stem = input
+        .len()
+        .checked_sub(5)
+        .and_then(|i| input.get(i..).map(|suffix| (i, suffix)))
+        .filter(|(_, suffix)| suffix.eq_ignore_ascii_case(".json"))
+        .map(|(i, _)| &input[..i]);
     for def in ALL_KEYS {
         let ns = def.namespace();
-        let simple = interface_simple_name(ns).unwrap_or(ns).to_ascii_lowercase();
-        if lowered == ns
-            || lowered == simple
-            || last_segment == simple
-            || lowered == format!("{simple}.json")
+        let simple = interface_simple_name(ns).unwrap_or(ns);
+        if input.eq_ignore_ascii_case(ns)
+            || input.eq_ignore_ascii_case(simple)
+            || last_segment.eq_ignore_ascii_case(simple)
+            || json_stem.is_some_and(|stem| stem.eq_ignore_ascii_case(simple))
         {
             return Some(ns);
         }

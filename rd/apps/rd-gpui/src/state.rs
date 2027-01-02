@@ -256,7 +256,7 @@ impl AppState {
 
     /// Links per package for download snapshots, preserving id order.
     pub fn links_by_package(&self) -> HashMap<PackageId, Vec<LinkId>> {
-        let mut map: HashMap<PackageId, Vec<LinkId>> = HashMap::new();
+        let mut map: HashMap<PackageId, Vec<LinkId>> = HashMap::with_capacity(self.links.len());
         for link in self.links.values() {
             map.entry(link.package_id).or_default().push(link.id);
         }

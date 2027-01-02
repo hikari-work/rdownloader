@@ -29,7 +29,7 @@ pub(crate) fn from_json<T: DeserializeOwned>(text: &str) -> Result<T, StoreError
 
 /// Encodes a JSON object map as text.
 pub(crate) fn encode_map(map: &Map<String, Value>) -> Result<String, StoreError> {
-    to_json(&Value::Object(map.clone()))
+    to_json(map)
 }
 
 /// Decodes a JSON object text into a map; empty strings yield an empty map.

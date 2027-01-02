@@ -189,9 +189,12 @@ pub fn rewrite_pattern(pattern: &str) -> Option<String> {
     while i < bytes.len() {
         let b = bytes[i];
         if b == b'\\' {
-            let end = (i + 2).min(bytes.len());
-            out.push_str(&pattern[i..end]);
-            i = end;
+            out.push('\\');
+            i += 1;
+            if let Some(ch) = pattern[i..].chars().next() {
+                out.push(ch);
+                i += ch.len_utf8();
+            }
             continue;
         }
         if b == b'[' && !in_class {

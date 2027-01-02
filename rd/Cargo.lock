@@ -5235,6 +5235,7 @@ dependencies = [
  "tempfile",
  "thiserror 2.0.30",
  "tokio",
+ "tracing",
  "url",
 ]
 

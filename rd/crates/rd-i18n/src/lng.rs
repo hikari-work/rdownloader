@@ -10,7 +10,7 @@ use crate::I18nError;
 /// without `=` are skipped. Only the first `=` separates key and value, so
 /// values may contain further `=` characters. Values may be empty.
 pub fn parse_lng(text: &str) -> HashMap<String, String> {
-    let mut out = HashMap::new();
+    let mut out = HashMap::with_capacity(text.lines().count());
     for line in text.lines() {
         let Some((key, value)) = line.split_once('=') else {
             continue;

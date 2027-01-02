@@ -59,19 +59,19 @@ impl FixedClock {
         self.advance_ms(d.as_millis() as u64);
     }
     pub fn advance_ms(&self, ms: u64) {
-        self.elapsed_ms.fetch_add(ms, Ordering::SeqCst);
+        self.elapsed_ms.fetch_add(ms, Ordering::Relaxed);
     }
     pub fn elapsed_ms(&self) -> u64 {
-        self.elapsed_ms.load(Ordering::SeqCst)
+        self.elapsed_ms.load(Ordering::Relaxed)
     }
 }
 
 impl Clock for FixedClock {
     fn now_ms(&self) -> i64 {
-        self.epoch_ms + self.elapsed_ms.load(Ordering::SeqCst) as i64
+        self.epoch_ms + self.elapsed_ms.load(Ordering::Relaxed) as i64
     }
     fn monotonic(&self) -> Instant {
-        self.base + Duration::from_millis(self.elapsed_ms.load(Ordering::SeqCst))
+        self.base + Duration::from_millis(self.elapsed_ms.load(Ordering::Relaxed))
     }
 }
 

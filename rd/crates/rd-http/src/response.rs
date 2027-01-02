@@ -118,7 +118,7 @@ impl ResponseBody {
                     }
                     out.extend_from_slice(&chunk);
                 }
-                let snippet = Bytes::from(out.clone());
+                let snippet = Bytes::from(out);
                 let mut head: Vec<Bytes> = Vec::new();
                 if !snippet.is_empty() {
                     head.push(snippet.clone());
@@ -144,8 +144,11 @@ pub struct ContentRange {
 impl ContentRange {
     /// Parse `bytes 0-99/1000` or `bytes 0-99/*`.
     pub fn parse(value: &str) -> Option<Self> {
-        let rest = value.trim().strip_prefix("bytes ")?;
-        let (range, total) = rest.split_once('/')?;
+        let (unit, rest) = value.trim().split_once(char::is_whitespace)?;
+        if !unit.eq_ignore_ascii_case("bytes") {
+            return None;
+        }
+        let (range, total) = rest.trim_start().split_once('/')?;
         let (start, end) = range.split_once('-')?;
         let start = start.trim().parse::<u64>().ok()?;
         let end = end.trim().parse::<u64>().ok()?;
@@ -162,7 +165,7 @@ impl ContentRange {
 
     /// Number of bytes covered by this range.
     pub fn len(&self) -> u64 {
-        self.end - self.start + 1
+        self.end.saturating_sub(self.start).saturating_add(1)
     }
 
     pub fn is_empty(&self) -> bool {

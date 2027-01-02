@@ -84,11 +84,12 @@ pub fn extract_html_links(html: &str, base: &Url) -> Vec<ExtractedLink> {
         if raw.is_empty() || raw.starts_with('#') {
             continue;
         }
-        let lower = raw.to_ascii_lowercase();
-        if lower.starts_with("javascript:")
-            || lower.starts_with("mailto:")
-            || lower.starts_with("data:")
-            || lower.starts_with("tel:")
+        if ["javascript:", "mailto:", "data:", "tel:"]
+            .iter()
+            .any(|prefix| {
+                raw.get(..prefix.len())
+                    .is_some_and(|head| head.eq_ignore_ascii_case(prefix))
+            })
         {
             continue;
         }

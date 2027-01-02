@@ -1144,12 +1144,12 @@ fn format_package_cell(
         }
         Column::Speed => format_speed(agg.speed_bps),
         Column::Eta => {
-            let remaining = agg.size.unwrap_or(0) - agg.loaded;
+            let remaining = agg.size.unwrap_or(0).saturating_sub(agg.loaded);
             format_eta(remaining, agg.speed_bps).unwrap_or_else(|| "-".to_owned())
         }
         Column::Loaded => format_bytes(agg.loaded),
         Column::Remaining => match agg.size {
-            Some(total) => format_bytes((total - agg.loaded).max(0)),
+            Some(total) => format_bytes(total.saturating_sub(agg.loaded)),
             None => "?".to_owned(),
         },
         Column::Duration => format_duration(agg.duration_secs.max(0) as u64),
@@ -1194,7 +1194,7 @@ fn format_link_cell(
         Column::Url => link.url.to_string(),
         Column::Task => proj.effective_status_text(link_id).unwrap_or("").to_owned(),
         Column::Remaining => match size {
-            Some(total) => format_bytes((total - loaded).max(0)),
+            Some(total) => format_bytes(total.saturating_sub(loaded)),
             None => "?".to_owned(),
         },
         Column::EnabledDisabled => {
@@ -1211,7 +1211,7 @@ fn format_link_cell(
         Column::Speed => format_speed(speed),
         Column::Eta => eta
             .map(|e| format_duration(u64::from(e)))
-            .or_else(|| size.and_then(|s| format_eta(s - loaded, speed)))
+            .or_else(|| size.and_then(|s| format_eta(s.saturating_sub(loaded), speed)))
             .unwrap_or_else(|| "-".to_owned()),
         Column::Loaded => format_bytes(loaded),
         Column::Progress => {

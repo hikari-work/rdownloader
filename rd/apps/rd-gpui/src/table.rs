@@ -464,6 +464,7 @@ pub struct TableSnapshot {
     pub links: HashMap<LinkId, TableLink>,
     /// Content version; the projection recomputes only when it changes.
     pub content_version: u64,
+    package_index: HashMap<PackageId, usize>,
 }
 
 impl TableSnapshot {
@@ -472,10 +473,15 @@ impl TableSnapshot {
         packages: Vec<TablePackage>,
         links: HashMap<LinkId, TableLink>,
     ) -> Self {
+        let mut package_index = HashMap::with_capacity(packages.len());
+        for (index, pkg) in packages.iter().enumerate() {
+            package_index.entry(pkg.id).or_insert(index);
+        }
         Self {
             packages,
             links,
             content_version,
+            package_index,
         }
     }
 
@@ -485,7 +491,7 @@ impl TableSnapshot {
         let mut packages = Vec::with_capacity(state.packages.len());
         let mut links = HashMap::with_capacity(state.links.len());
         let running_engine = state.status.engine == EngineState::Running;
-        let mut known_packages: HashSet<PackageId> = HashSet::new();
+        let mut known_packages: HashSet<PackageId> = HashSet::with_capacity(state.packages.len());
         for pkg in &state.packages {
             known_packages.insert(pkg.id);
             let child_ids = by_package.remove(&pkg.id).unwrap_or_default();
@@ -526,7 +532,8 @@ impl TableSnapshot {
     /// Projects the Linkgrabber host snapshot.
     pub fn from_linkgrabber(state: &AppState) -> Self {
         let lg = &state.linkgrabber;
-        let mut by_package: HashMap<PackageId, Vec<LinkId>> = HashMap::new();
+        let mut by_package: HashMap<PackageId, Vec<LinkId>> =
+            HashMap::with_capacity(lg.packages.len() + 1);
         let mut orphans: Vec<LinkId> = Vec::new();
         let mut known: HashSet<PackageId> = lg.packages.iter().map(|p| p.id).collect();
         for link in lg.links.values() {
@@ -591,7 +598,8 @@ impl TableSnapshot {
     }
 
     pub fn package(&self, id: PackageId) -> Option<&TablePackage> {
-        self.packages.iter().find(|p| p.id == id)
+        let index = *self.package_index.get(&id)?;
+        self.packages.get(index)
     }
 }
 
@@ -1270,9 +1278,7 @@ impl TableProjection {
             return *flag;
         }
         self.snapshot
-            .packages
-            .iter()
-            .find(|p| p.id == package)
+            .package(package)
             .map(|p| p.expanded)
             .unwrap_or(false)
     }
@@ -1920,7 +1926,8 @@ impl TableProjection {
             package_entries = keyed.into_iter().map(|(_, idx, pkg)| (idx, pkg)).collect();
         }
 
-        let mut ordered_children: HashMap<PackageId, Vec<LinkId>> = HashMap::new();
+        let mut ordered_children: HashMap<PackageId, Vec<LinkId>> =
+            HashMap::with_capacity(package_entries.len());
         for (_, pkg) in &package_entries {
             let mut children: Vec<LinkId> = pkg
                 .links

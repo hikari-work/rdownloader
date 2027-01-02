@@ -728,11 +728,20 @@ impl PackagizerRule {
 
     /// Decodes a rule stored through [`PackagizerRule::to_store`].
     pub fn from_store(core: CorePackagizerRule) -> Self {
-        let mut rule = core
-            .conditions
-            .first()
-            .and_then(|v| serde_json::from_value::<PackagizerRule>(v.clone()).ok())
-            .unwrap_or_default();
+        let mut rule = match core.conditions.first() {
+            Some(value) => match serde_json::from_value::<PackagizerRule>(value.clone()) {
+                Ok(rule) => rule,
+                Err(err) => {
+                    tracing::warn!(
+                        rule_id = %core.id.0,
+                        error = %err,
+                        "packagizer rule decode failed; falling back to default rule"
+                    );
+                    PackagizerRule::default()
+                }
+            },
+            None => PackagizerRule::default(),
+        };
         if !core.id.0.is_empty() {
             rule.id = core.id;
         }
@@ -853,11 +862,20 @@ impl LinkFilterRule {
 
     /// Decodes a rule stored through [`LinkFilterRule::to_store`].
     pub fn from_store(core: CoreLinkFilterRule) -> Self {
-        let mut rule = core
-            .conditions
-            .first()
-            .and_then(|v| serde_json::from_value::<LinkFilterRule>(v.clone()).ok())
-            .unwrap_or_default();
+        let mut rule = match core.conditions.first() {
+            Some(value) => match serde_json::from_value::<LinkFilterRule>(value.clone()) {
+                Ok(rule) => rule,
+                Err(err) => {
+                    tracing::warn!(
+                        rule_id = %core.id.0,
+                        error = %err,
+                        "link filter rule decode failed; falling back to default rule"
+                    );
+                    LinkFilterRule::default()
+                }
+            },
+            None => LinkFilterRule::default(),
+        };
         if !core.id.0.is_empty() {
             rule.id = core.id;
         }

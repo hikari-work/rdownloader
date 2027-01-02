@@ -180,7 +180,7 @@ impl SpeedLimiter {
     }
 
     fn lock(&self) -> std::sync::MutexGuard<'_, LimiterState> {
-        self.inner.lock().expect("limiter lock poisoned")
+        self.inner.lock().unwrap_or_else(|e| e.into_inner())
     }
 
     /// Update the configured global limit (0 = unlimited).

@@ -510,7 +510,8 @@ impl DownloadListHandle {
 
 impl LinkProvider for DownloadListHandle {
     fn links(&self) -> Vec<DownloadLink> {
-        self.snapshot()
+        self.watch
+            .borrow()
             .ordered_links()
             .into_iter()
             .cloned()
@@ -518,20 +519,25 @@ impl LinkProvider for DownloadListHandle {
     }
 
     fn package_priority(&self, package_id: PackageId) -> Priority {
-        self.snapshot()
+        self.watch
+            .borrow()
             .package(package_id)
             .map(|p| p.priority)
             .unwrap_or_default()
     }
 
     fn package_enabled(&self, package_id: PackageId) -> bool {
-        self.snapshot()
+        self.watch
+            .borrow()
             .package(package_id)
             .is_some_and(|p| p.enabled)
     }
 
     fn folder_for(&self, package_id: PackageId) -> Option<String> {
-        self.snapshot().folder_for(package_id).map(str::to_string)
+        self.watch
+            .borrow()
+            .folder_for(package_id)
+            .map(str::to_string)
     }
 }
 
@@ -977,7 +983,9 @@ impl ListState {
                             }
                         }
                         None => {
-                            let _ = self.flush();
+                            if let Err(err) = self.flush() {
+                                tracing::warn!(error = %err, "download list flush failed");
+                            }
                             break;
                         }
                     }

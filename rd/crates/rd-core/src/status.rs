@@ -91,17 +91,26 @@ impl HashKind {
     }
 
     pub fn parse(s: &str) -> Option<Self> {
-        match s.to_ascii_lowercase().as_str() {
-            "md5" => Some(Self::Md5),
-            "sha1" | "sha-1" => Some(Self::Sha1),
-            "sha224" | "sha-224" => Some(Self::Sha224),
-            "sha256" | "sha-256" => Some(Self::Sha256),
-            "sha384" | "sha-384" => Some(Self::Sha384),
-            "sha512" | "sha-512" => Some(Self::Sha512),
-            "crc32" => Some(Self::Crc32),
-            "crc32c" => Some(Self::Crc32c),
-            "whirlpool" => Some(Self::Whirlpool),
-            _ => None,
+        if s.eq_ignore_ascii_case("md5") {
+            Some(Self::Md5)
+        } else if s.eq_ignore_ascii_case("sha1") || s.eq_ignore_ascii_case("sha-1") {
+            Some(Self::Sha1)
+        } else if s.eq_ignore_ascii_case("sha224") || s.eq_ignore_ascii_case("sha-224") {
+            Some(Self::Sha224)
+        } else if s.eq_ignore_ascii_case("sha256") || s.eq_ignore_ascii_case("sha-256") {
+            Some(Self::Sha256)
+        } else if s.eq_ignore_ascii_case("sha384") || s.eq_ignore_ascii_case("sha-384") {
+            Some(Self::Sha384)
+        } else if s.eq_ignore_ascii_case("sha512") || s.eq_ignore_ascii_case("sha-512") {
+            Some(Self::Sha512)
+        } else if s.eq_ignore_ascii_case("crc32") {
+            Some(Self::Crc32)
+        } else if s.eq_ignore_ascii_case("crc32c") {
+            Some(Self::Crc32c)
+        } else if s.eq_ignore_ascii_case("whirlpool") {
+            Some(Self::Whirlpool)
+        } else {
+            None
         }
     }
 
@@ -163,7 +172,17 @@ impl FinalLinkState {
 
 impl std::fmt::Display for FinalLinkState {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str(&self.as_storage_str())
+        match self {
+            Self::Finished => f.write_str("finished"),
+            Self::FinishedMirror => f.write_str("finished_mirror"),
+            Self::FinishedChecksum(k) => write!(f, "finished_checksum:{}", k.as_str()),
+            Self::Failed => f.write_str("failed"),
+            Self::FailedChecksum(k) => write!(f, "failed_checksum:{}", k.as_str()),
+            Self::FailedExists => f.write_str("failed_exists"),
+            Self::Offline => f.write_str("offline"),
+            Self::FailedFatal => f.write_str("failed_fatal"),
+            Self::PluginDefect => f.write_str("plugin_defect"),
+        }
     }
 }
 

@@ -168,13 +168,13 @@ pub fn has_supported_encoding(encoding: &str) -> bool {
 
 /// Wrap `body` with a streaming decoder for the `Content-Encoding` header value.
 pub fn decode_body(body: ResponseBody, encoding: &str) -> ResponseBody {
-    let tokens: Vec<&str> = encoding
+    let mut current = body;
+    for enc in encoding
         .split(',')
         .map(str::trim)
         .filter(|s| !s.is_empty())
-        .collect();
-    let mut current = body;
-    for enc in tokens.iter().rev() {
+        .rev()
+    {
         let decoder = match enc.to_ascii_lowercase().as_str() {
             "gzip" | "x-gzip" => Some(Decoder::Gzip(GzDecoder::new(Vec::new()))),
             "br" => Some(Decoder::Brotli(Box::new(brotli::DecompressorWriter::new(

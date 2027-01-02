@@ -117,7 +117,10 @@ fn decode_link(raw: RawLink) -> Result<CrawledLink, StoreError> {
         .and_then(|s| PluginId::parse(s).ok())
         .unwrap_or_else(|| PluginId::parse(UNMAPPED_PLUGIN).expect("static plugin id"));
     let origin = match raw.origin.as_deref() {
-        Some(text) => serde_json::from_value::<LinkOrigin>(Value::String(text.to_owned())).ok(),
+        Some(text) => Some(
+            serde_json::from_value::<LinkOrigin>(Value::String(text.to_owned()))
+                .map_err(|e| StoreError::InvalidData(e.to_string()))?,
+        ),
         None => None,
     };
     let origin_details = match raw.origin_details.as_deref() {

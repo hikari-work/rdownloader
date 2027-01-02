@@ -1030,7 +1030,7 @@ fn write_all_at(file: &std::fs::File, offset: u64, data: &[u8]) -> std::io::Resu
     use std::io::{Seek, SeekFrom, Write};
     use std::sync::Mutex;
     static LOCK: Mutex<()> = Mutex::new(());
-    let _guard = LOCK.lock().expect("fallback write lock poisoned");
+    let _guard = LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let mut cloned = file.try_clone()?;
     cloned.seek(SeekFrom::Start(offset))?;
     cloned.write_all(data)
@@ -1557,12 +1557,23 @@ impl Transfer<'_> {
     }
 
     async fn save_state(&mut self) {
-        let _ = self.part.sync().await;
+        // Unsynced ranges must not be recorded as durable.
+        let synced = match self.part.sync().await {
+            Ok(()) => true,
+            Err(err) => {
+                tracing::warn!(error = %err, "failed to sync part file; skipping resume ranges");
+                false
+            }
+        };
         let part_len = self.part.len().unwrap_or(0);
         let sidecar = ResumeSidecar {
             schema_version: RESUME_SCHEMA_VERSION,
             bytes_total: *self.total,
-            ranges: self.ranges.ranges().to_vec(),
+            ranges: if synced {
+                self.ranges.ranges().to_vec()
+            } else {
+                Vec::new()
+            },
             chunks: self.chunks,
             resumeable: self.resumeable,
             hash_info: self.hash_info.clone(),
@@ -1576,10 +1587,10 @@ impl Transfer<'_> {
         }
         if let Some(store) = &self.deps.store {
             let bytes_loaded = self.ranges.total_marked() as i64;
-            let ranges_opt = if self.ranges.is_empty() {
-                None
-            } else {
+            let ranges_opt = if synced && !self.ranges.is_empty() {
                 Some(self.ranges.ranges().to_vec())
+            } else {
+                None
             };
             if let Err(err) = store.update_link_progress(
                 self.link_id,

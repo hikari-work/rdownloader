@@ -265,9 +265,7 @@ pub(crate) fn atomic_write_secret(path: &Path, bytes: &[u8]) -> Result<(), Secur
         file.sync_all()?;
         drop(file);
         fs::rename(&tmp, path)?;
-        if let Ok(dir) = fs::File::open(parent) {
-            let _ = dir.sync_all();
-        }
+        fs::File::open(parent)?.sync_all()?;
         Ok(())
     })();
     if write_result.is_err() {

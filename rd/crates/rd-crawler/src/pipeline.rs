@@ -7,8 +7,8 @@ use std::time::Duration;
 
 use futures::StreamExt;
 use rd_core::{
-    topics, ArchiveInfo, Availability, Clock, CrawledLink, EventBus, IdGen, JobId, LinkOrigin,
-    PackageId, PluginId,
+    ArchiveInfo, Availability, Clock, CrawledLink, EventBus, IdGen, JobId, LinkOrigin, PackageId,
+    PluginId,
 };
 use rd_http::{BrowserProfile, HttpClient, RequestSpec};
 use rd_plugin_api::{
@@ -199,7 +199,7 @@ struct WorkItem {
     meta: LinkMeta,
     retry_attempt: u32,
     embedded_checked: bool,
-    fallback: Option<Box<WorkItem>>,
+    fallback: Option<Arc<WorkItem>>,
 }
 
 enum Processed {
@@ -655,7 +655,7 @@ async fn handle_file_input(
     let Some(path) = file_uri_to_path(url) else {
         return Processed::Filtered;
     };
-    let Ok(metadata) = std::fs::metadata(&path) else {
+    let Ok(metadata) = tokio::fs::metadata(&path).await else {
         return Processed::Filtered;
     };
     if !metadata.is_file() {
@@ -664,7 +664,7 @@ async fn handle_file_input(
     if metadata.len() > MAX_LOCAL_CONTAINER_BYTES {
         return Processed::Failed("local container exceeds size limit".to_string());
     }
-    let Ok(bytes) = std::fs::read(&path) else {
+    let Ok(bytes) = tokio::fs::read(&path).await else {
         return Processed::Filtered;
     };
     let input = ContainerInput::new(bytes).with_path(&path);
@@ -1415,13 +1415,13 @@ async fn process_item(
         {
             let embedded = crate::embedded::extract_embedded_urls(url.as_str());
             if !embedded.is_empty() {
-                let fallback = WorkItem {
+                let fallback = Arc::new(WorkItem {
                     url: url.to_string(),
                     meta: meta.clone(),
                     retry_attempt: item.retry_attempt,
                     embedded_checked: true,
                     fallback: None,
-                };
+                });
                 let children = embedded
                     .into_iter()
                     .map(|candidate| {
@@ -1435,7 +1435,7 @@ async fn process_item(
                             meta: child_meta,
                             retry_attempt: 0,
                             embedded_checked: false,
-                            fallback: Some(Box::new(fallback.clone())),
+                            fallback: Some(Arc::clone(&fallback)),
                         }
                     })
                     .collect();
@@ -1700,7 +1700,8 @@ async fn process_item(
     }
 
     if let Some(fallback) = item.fallback {
-        return Box::pin(process_item(shared, spec, *fallback, plugin_visited)).await;
+        let fallback = Arc::unwrap_or_clone(fallback);
+        return Box::pin(process_item(shared, spec, fallback, plugin_visited)).await;
     }
     Processed::Unhandled(Box::new(raw_unhandled(
         shared,
@@ -1814,7 +1815,6 @@ pub(crate) async fn run_crawl(shared: Arc<CrawlShared>, spec: JobSpec) -> CrawlR
     if spec.cancel.is_cancelled() {
         return CrawlReport::cancelled(spec.id);
     }
-    let _ = topics::LINKGRABBER_LIST_CHANGED;
     CrawlReport {
         job_id: spec.id,
         links,

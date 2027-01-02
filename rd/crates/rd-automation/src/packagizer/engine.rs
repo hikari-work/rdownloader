@@ -616,19 +616,23 @@ pub fn seed_packagizer_defaults(
     default_download_folder: &str,
 ) -> bool {
     let canonical = default_packagizer_rules();
-    let original = rules.clone();
+    let mut changed = false;
     let mut seen_keys = std::collections::BTreeSet::new();
     let mut seeded: Vec<PackagizerRule> = Vec::with_capacity(rules.len() + canonical.len());
     let mut present_ids = std::collections::BTreeSet::new();
 
     for rule in rules.drain(..) {
         if !seen_keys.insert(dedupe_key(&rule)) {
+            changed = true;
             continue;
         }
         if let Some(template) = canonical.iter().find(|d| d.id == rule.id) {
             let mut fresh = template.clone();
             fresh.enabled = rule.enabled;
             present_ids.insert(fresh.id.clone());
+            if fresh != rule {
+                changed = true;
+            }
             seeded.push(fresh);
         } else {
             seeded.push(rule);
@@ -643,9 +647,9 @@ pub fn seed_packagizer_defaults(
         {
             continue;
         }
+        changed = true;
         seeded.push(template.clone());
     }
-    let changed = seeded != original;
     *rules = seeded;
     changed
 }

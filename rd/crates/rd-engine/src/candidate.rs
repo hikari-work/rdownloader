@@ -321,7 +321,9 @@ impl CandidateHistory {
     fn is_timed_block(result: CandidateResult) -> bool {
         matches!(
             result,
-            CandidateResult::FileUnavailable | CandidateResult::ConnectionIssues
+            CandidateResult::FileUnavailable
+                | CandidateResult::ConnectionIssues
+                | CandidateResult::HosterUnavailable
         )
     }
 

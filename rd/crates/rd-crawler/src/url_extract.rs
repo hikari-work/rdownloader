@@ -200,7 +200,8 @@ pub fn extract_urls(text: &str) -> Vec<String> {
     let mut seen = BTreeSet::new();
     let mut out = Vec::with_capacity(found.len());
     for (_, url) in found {
-        if seen.insert(url.clone()) {
+        if !seen.contains(&url) {
+            seen.insert(url.clone());
             out.push(url);
         }
     }

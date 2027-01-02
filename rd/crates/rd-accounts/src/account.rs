@@ -404,7 +404,8 @@ impl Account {
 
     /// True when the account was never checked or its refresh timeout elapsed.
     pub fn refresh_timeout_reached(&self, now_ms: i64) -> bool {
-        self.last_update <= 0 || now_ms - self.last_update >= self.get_refresh_timeout(now_ms)
+        self.last_update <= 0
+            || now_ms.saturating_sub(self.last_update) >= self.get_refresh_timeout(now_ms)
     }
 
     /// Applies the out-of-traffic gate: `traffic_left <= 0` (non-special, non-unlimited)

@@ -59,6 +59,7 @@ impl ReconnectService {
     }
 
     /// Attach the shared event bus for `reconnect.*` / `ip.*` events.
+    #[must_use]
     pub fn with_event_bus(mut self, bus: Arc<EventBus>) -> Self {
         self.bus = Some(bus);
         self

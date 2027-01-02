@@ -1,7 +1,7 @@
 //! JSON-schema-subset validation and per-plugin config storage.
 
 use std::collections::BTreeMap;
-use std::sync::Mutex;
+use std::sync::{Mutex, PoisonError};
 
 use serde_json::Value;
 
@@ -565,17 +565,14 @@ impl PluginConfigStore for MemoryPluginConfigStore {
     fn get(&self, key: &str) -> Option<Value> {
         self.inner
             .lock()
-            .expect("plugin config store lock poisoned")
+            .unwrap_or_else(PoisonError::into_inner)
             .values
             .get(key)
             .cloned()
     }
 
     fn set(&self, key: &str, value: Value) -> Result<(), ConfigError> {
-        let mut inner = self
-            .inner
-            .lock()
-            .expect("plugin config store lock poisoned");
+        let mut inner = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
         if let Some(schema) = &inner.schema {
             schema.validate_key(key, &value)?;
         }
@@ -586,7 +583,7 @@ impl PluginConfigStore for MemoryPluginConfigStore {
     fn remove(&self, key: &str) -> Result<(), ConfigError> {
         self.inner
             .lock()
-            .expect("plugin config store lock poisoned")
+            .unwrap_or_else(PoisonError::into_inner)
             .values
             .remove(key);
         Ok(())
@@ -595,7 +592,7 @@ impl PluginConfigStore for MemoryPluginConfigStore {
     fn keys(&self) -> Vec<String> {
         self.inner
             .lock()
-            .expect("plugin config store lock poisoned")
+            .unwrap_or_else(PoisonError::into_inner)
             .values
             .keys()
             .cloned()

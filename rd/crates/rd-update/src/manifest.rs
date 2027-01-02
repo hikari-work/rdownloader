@@ -38,11 +38,15 @@ impl FromStr for Channel {
     type Err = UpdateError;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        match s.trim().to_ascii_lowercase().as_str() {
-            "stable" => Ok(Self::Stable),
-            "beta" => Ok(Self::Beta),
-            "nightly" => Ok(Self::Nightly),
-            other => Err(UpdateError::InvalidChannel(other.to_string())),
+        let trimmed = s.trim();
+        if trimmed.eq_ignore_ascii_case("stable") {
+            Ok(Self::Stable)
+        } else if trimmed.eq_ignore_ascii_case("beta") {
+            Ok(Self::Beta)
+        } else if trimmed.eq_ignore_ascii_case("nightly") {
+            Ok(Self::Nightly)
+        } else {
+            Err(UpdateError::InvalidChannel(trimmed.to_string()))
         }
     }
 }
@@ -185,12 +189,13 @@ impl UpdateManifest {
     /// Server contract is absent from the legacy checkout (doc 17 §8 gap); this deterministic
     /// format is an [INFERENCE] kept independent of artifact order.
     pub fn signing_payload(&self) -> Vec<u8> {
-        let mut lines = vec![
+        let mut lines = Vec::with_capacity(4 + self.artifacts.len());
+        lines.extend([
             "rd-update-manifest-v1".to_string(),
             format!("version={}", self.version),
             format!("channel={}", self.channel.as_str()),
             format!("sha256={}", self.sha256.as_str()),
-        ];
+        ]);
         let mut artifacts: Vec<&UpdateArtifact> = self.artifacts.iter().collect();
         artifacts.sort_by(|a, b| {
             a.sha256

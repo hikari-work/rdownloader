@@ -272,10 +272,16 @@ impl RateLimiter {
         if guard.len() > 1024 {
             guard.retain(|_, b| now.duration_since(b.last) < Duration::from_secs(60));
         }
-        let bucket = guard.entry(key.to_owned()).or_insert(Bucket {
-            tokens: self.burst,
-            last: now,
-        });
+        if !guard.contains_key(key) {
+            guard.insert(
+                key.to_owned(),
+                Bucket {
+                    tokens: self.burst,
+                    last: now,
+                },
+            );
+        }
+        let bucket = guard.get_mut(key).expect("inserted above");
         let elapsed = now.duration_since(bucket.last).as_secs_f64();
         bucket.tokens = (bucket.tokens + elapsed * self.per_second).min(self.burst);
         bucket.last = now;

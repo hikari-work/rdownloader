@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use serde_json::{json, Map, Value};
+use serde_json::Value;
 
 use crate::error::ConfigError;
 use crate::paths::AppPaths;
@@ -118,26 +118,23 @@ impl PluginConfigStore {
         if !self.dirty {
             return Ok(());
         }
-        let mut values = Map::new();
-        for (key, value) in &self.data.values {
-            values.insert(key.clone(), value.clone());
-        }
-        let unknown: Map<String, Value> = self
-            .data
-            .unknown
-            .iter()
-            .map(|(k, v)| (k.clone(), v.clone()))
-            .collect();
-        let doc = json!({
-            "schema_version": SCHEMA_VERSION,
-            "values": Value::Object(values),
-            "unknown": Value::Object(unknown),
-        });
+        let doc = PluginDoc {
+            schema_version: SCHEMA_VERSION,
+            values: &self.data.values,
+            unknown: &self.data.unknown,
+        };
         let bytes = serde_json::to_vec_pretty(&doc)?;
         atomic_write(&self.path, &bytes)?;
         self.dirty = false;
         Ok(())
     }
+}
+
+#[derive(serde::Serialize)]
+struct PluginDoc<'a> {
+    schema_version: u32,
+    values: &'a BTreeMap<String, Value>,
+    unknown: &'a BTreeMap<String, Value>,
 }
 
 impl Drop for PluginConfigStore {

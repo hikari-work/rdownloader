@@ -19,7 +19,7 @@ pub enum WasmError {
     #[error("sha256 mismatch: expected {expected}, got {actual}")]
     HashMismatch { expected: String, actual: String },
     #[error("io error: {0}")]
-    Io(String),
+    Io(#[from] std::io::Error),
     #[error("capability denied: {0}")]
     Denied(String),
     #[error("guest trapped: {0}")]
@@ -34,12 +34,6 @@ pub enum WasmError {
     Malformed(String),
     #[error("wasm runtime unavailable: {0}")]
     RuntimeUnavailable(String),
-}
-
-impl From<std::io::Error> for WasmError {
-    fn from(e: std::io::Error) -> Self {
-        Self::Io(e.to_string())
-    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -325,6 +319,7 @@ pub struct CapabilityPolicy {
 }
 
 impl CapabilityPolicy {
+    #[must_use]
     pub fn new(plugin_id: rd_core::PluginId, caps: WasmCapabilities) -> Self {
         Self {
             plugin_id,
@@ -351,7 +346,10 @@ impl CapabilityPolicy {
         self.caps.http_hosts.iter().any(|pat| {
             let pat = pat.to_ascii_lowercase();
             if let Some(suffix) = pat.strip_prefix("*.") {
-                host == suffix || host.ends_with(&format!(".{suffix}"))
+                host == suffix
+                    || host
+                        .strip_suffix(suffix)
+                        .is_some_and(|rest| rest.ends_with('.'))
             } else {
                 host == pat
             }
@@ -363,9 +361,15 @@ impl CapabilityPolicy {
         self.caps.cookie_domains.iter().any(|pat| {
             let pat = pat.trim_start_matches('.').to_ascii_lowercase();
             if let Some(suffix) = pat.strip_prefix("*.") {
-                domain == suffix || domain.ends_with(&format!(".{suffix}"))
+                domain == suffix
+                    || domain
+                        .strip_suffix(suffix)
+                        .is_some_and(|rest| rest.ends_with('.'))
             } else {
-                domain == pat || domain.ends_with(&format!(".{pat}"))
+                domain == pat
+                    || domain
+                        .strip_suffix(&pat)
+                        .is_some_and(|rest| rest.ends_with('.'))
             }
         })
     }
@@ -374,9 +378,10 @@ impl CapabilityPolicy {
         self.caps.config_keys.iter().any(|allowed| {
             allowed == key
                 || allowed == "*"
-                || allowed
-                    .strip_suffix(".*")
-                    .is_some_and(|p| key.starts_with(&format!("{p}.")))
+                || allowed.strip_suffix(".*").is_some_and(|p| {
+                    key.strip_prefix(p)
+                        .is_some_and(|rest| rest.starts_with('.'))
+                })
         })
     }
 
@@ -503,6 +508,7 @@ pub struct HostDispatch<B: HostBackend> {
 }
 
 impl<B: HostBackend> HostDispatch<B> {
+    #[must_use]
     pub fn new(policy: CapabilityPolicy, backend: B) -> Self {
         Self { policy, backend }
     }

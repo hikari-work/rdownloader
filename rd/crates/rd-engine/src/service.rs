@@ -198,22 +198,14 @@ impl EngineHandle {
 
     /// Remove packages and their links.
     pub async fn remove_packages(&self, packages: Vec<PackageId>) -> Result<(), ServiceError> {
-        let ids: Vec<LinkId> = self
-            .list
-            .snapshot()
+        let snapshot = self.list.snapshot();
+        let ids: Vec<LinkId> = snapshot
             .packages
             .iter()
             .filter(|p| packages.contains(&p.id))
-            .flat_map(|p| {
-                self.list
-                    .snapshot()
-                    .link_order
-                    .get(&p.id)
-                    .cloned()
-                    .unwrap_or_default()
-            })
+            .flat_map(|p| snapshot.link_order.get(&p.id).cloned().unwrap_or_default())
             .collect();
-        for id in ids {
+        for &id in &ids {
             let (tx, rx) = oneshot::channel();
             let _ = self.master_tx.send(MasterCommand::CancelLinks {
                 links: vec![id],
@@ -221,9 +213,7 @@ impl EngineHandle {
             });
             let _ = rx.await;
         }
-        self.watchdog
-            .deactivate(self.list.snapshot().ordered_ids())
-            .await?;
+        self.watchdog.deactivate(ids).await?;
         self.list.remove_packages(packages).await
     }
 
@@ -267,6 +257,11 @@ impl EngineHandle {
         // Persist pending structural rows before tasks write progress/ranges.
         self.list.flush().await?;
         let snapshot = self.list.snapshot();
+        let pkg_enabled: BTreeMap<PackageId, bool> = snapshot
+            .packages
+            .iter()
+            .map(|p| (p.id, p.enabled))
+            .collect();
         let ids: Vec<LinkId> = snapshot
             .ordered_links()
             .into_iter()
@@ -274,7 +269,7 @@ impl EngineHandle {
                 l.enabled
                     && l.final_state.is_none()
                     && l.skip_reason.is_none()
-                    && snapshot.package(l.package_id).is_none_or(|p| p.enabled)
+                    && pkg_enabled.get(&l.package_id).copied().unwrap_or(true)
             })
             .map(|l| l.id)
             .collect();
@@ -341,17 +336,23 @@ impl EngineHandle {
 
     /// Stop the engine, flush list/store and shut down owner tasks.
     pub async fn shutdown(&self) -> Result<(), ServiceError> {
-        let _ = self.stop().await;
+        let stop_result = self.stop().await;
         let flush_result = self.list.flush().await;
         let (tx, rx) = oneshot::channel();
         let _ = self.master_tx.send(MasterCommand::Shutdown { reply: tx });
         let _ = rx.await;
         let _ = self.watchdog.shutdown().await;
         let list_result = self.list.shutdown().await;
-        if let Some(store) = &self.store {
-            let _ = store.clean_shutdown();
-        }
-        flush_result.and(list_result)
+        let store_result = match &self.store {
+            Some(store) => store
+                .clean_shutdown()
+                .map_err(|err| ServiceError::Storage(err.to_string())),
+            None => Ok(()),
+        };
+        flush_result
+            .and(list_result)
+            .and(stop_result)
+            .and(store_result)
     }
 }
 
@@ -630,10 +631,17 @@ async fn master_loop(
                 }
             }
             joined = join_set.join_next(), if !join_set.is_empty() => {
-                if let Some(Ok(result)) = joined {
-                    active = active.saturating_sub(1);
-                    cancels.remove(&result.link.id);
-                    handle_task_done(&deps, result).await;
+                match joined {
+                    Some(Ok(result)) => {
+                        active = active.saturating_sub(1);
+                        cancels.remove(&result.link.id);
+                        handle_task_done(&deps, result).await;
+                    }
+                    Some(Err(err)) => {
+                        active = active.saturating_sub(1);
+                        tracing::error!(error = %err, "link task panicked");
+                    }
+                    None => {}
                 }
             }
             cmd = cmd_rx.recv() => {
@@ -778,18 +786,24 @@ async fn handle_task_done(deps: &MasterDeps, result: LinkTaskResult) {
         Some(ranges) => RangeUpdate::Set(ranges.clone()),
         None => RangeUpdate::Clear,
     };
-    let _ = deps
+    if let Err(err) = deps
         .list
         .update_link(result.link.clone(), range_update)
-        .await;
+        .await
+    {
+        tracing::warn!(error = %err, "failed to update link with task result");
+    }
     let (candidate, wait) = outcome_result(&result.outcome);
     if matches!(result.outcome, TaskOutcome::Finished { .. }) {
         finalize_mirrors(deps, &result.link).await;
     }
-    let _ = deps
+    if let Err(err) = deps
         .watchdog
         .candidate_finished(link_id, candidate, wait)
-        .await;
+        .await
+    {
+        tracing::warn!(error = %err, "candidate_finished failed");
+    }
 }
 
 async fn finalize_mirrors(deps: &MasterDeps, primary: &DownloadLink) {
@@ -811,8 +825,14 @@ async fn finalize_mirrors(deps: &MasterDeps, primary: &DownloadLink) {
             .update_link(mirror.clone(), RangeUpdate::Clear)
             .await;
         if let Some(store) = &deps.task_deps.store {
-            let _ = store.upsert_link(&mirror);
-            let _ = store.update_link_progress(mirror.id, mirror.bytes_loaded, mirror.status, None);
+            if let Err(err) = store.upsert_link(&mirror) {
+                tracing::warn!(error = %err, "mirror upsert_link failed");
+            }
+            if let Err(err) =
+                store.update_link_progress(mirror.id, mirror.bytes_loaded, mirror.status, None)
+            {
+                tracing::warn!(error = %err, "mirror update_link_progress failed");
+            }
         }
         let _ = deps.watchdog.deactivate(vec![mirror.id]).await;
         deps.task_deps.events.publish_simple(

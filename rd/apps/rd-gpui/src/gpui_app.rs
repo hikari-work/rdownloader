@@ -108,9 +108,10 @@ fn forwarded_queue() -> &'static Mutex<ForwardedQueue> {
 }
 
 fn push_forwarded_action(action: ForwardedAction) {
-    if let Ok(mut queue) = forwarded_queue().lock() {
-        queue.push(action);
-    }
+    forwarded_queue()
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+        .push(action);
 }
 
 /// Entry point for the `gpui-ui` binary (uses `std::env::args`).
@@ -1065,8 +1066,8 @@ impl MainWindow {
     fn poll_forwarded(&mut self, window: &mut Window) {
         let action = forwarded_queue()
             .lock()
-            .ok()
-            .and_then(|mut queue| queue.take());
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .take();
         match action {
             Some(ForwardedAction::Focus) => window.activate_window(),
             Some(ForwardedAction::Minimize) => window.minimize_window(),
@@ -1171,9 +1172,13 @@ impl MainWindow {
         let state = self.state.clone();
         let command =
             persist_dialog_value(&state, DIALOG_STATE_KEY, AddLinksDialog::DIALOG_ID, history);
-        let _ = self.bridge.send(command);
+        if let Err(err) = self.bridge.send(command) {
+            eprintln!("rdownloader: failed to persist add-links state: {err}");
+        }
         let size_command = self.add_links.persist_size_command(&state);
-        let _ = self.bridge.send(size_command);
+        if let Err(err) = self.bridge.send(size_command) {
+            eprintln!("rdownloader: failed to persist add-links size: {err}");
+        }
         self.add_links.close();
         self.add_links_error.clear();
         if self.input_target == InputTarget::AddLinksText
@@ -1214,7 +1219,9 @@ impl MainWindow {
         if let Some(dialog) = self.add_container.take() {
             let state = self.state.clone();
             let command = dialog.policy_command(&state);
-            let _ = self.bridge.send(command);
+            if let Err(err) = self.bridge.send(command) {
+                eprintln!("rdownloader: failed to persist container dialog state: {err}");
+            }
         }
         self.add_container_error = None;
         if self.input_target == InputTarget::AddContainerInput
@@ -1782,7 +1789,9 @@ impl MainWindow {
             Ok(command) => {
                 let state = self.state.clone();
                 if let Some(persist) = dialog.persist_command(&state) {
-                    let _ = self.bridge.send(persist);
+                    if let Err(err) = self.bridge.send(persist) {
+                        eprintln!("rdownloader: failed to persist delete dialog settings: {err}");
+                    }
                 }
                 self.confirm_delete = None;
                 self.send(command, cx);
@@ -3386,7 +3395,9 @@ impl MainWindow {
             let state = self.state.clone();
             let command =
                 persist_dialog_value(&state, "dont_show_again", "on_close", Value::Bool(true));
-            let _ = self.bridge.send(command);
+            if let Err(err) = self.bridge.send(command) {
+                eprintln!("rdownloader: failed to persist close dialog settings: {err}");
+            }
         }
         self.run_close_resolution(resolution, cx);
     }

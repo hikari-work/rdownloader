@@ -143,11 +143,18 @@ impl DomainRuleSet {
         let Some(counter) = self.counters.get(index) else {
             return 0;
         };
-        let current = counter.load(Ordering::SeqCst);
-        if current == 0 {
-            return 0;
+        loop {
+            let current = counter.load(Ordering::SeqCst);
+            if current == 0 {
+                return 0;
+            }
+            if counter
+                .compare_exchange(current, current - 1, Ordering::SeqCst, Ordering::SeqCst)
+                .is_ok()
+            {
+                return current - 1;
+            }
         }
-        counter.fetch_sub(1, Ordering::SeqCst) - 1
     }
 
     /// True when a matched rule with a positive cap has reached its active counter.

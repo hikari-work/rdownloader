@@ -1628,7 +1628,13 @@ pub fn import_dir(store: &Store, legacy_home: &Path, dry_run: bool) -> ImportRep
             issues,
         };
     }
-    let last = store.get_setting(LAST_IMPORT_SETTING).ok().flatten();
+    let last = match store.get_setting(LAST_IMPORT_SETTING) {
+        Ok(value) => value,
+        Err(err) => {
+            tracing::warn!(error = %err, "cannot read last import setting");
+            None
+        }
+    };
     let already_done = last
         .as_ref()
         .and_then(|value| value.get("fingerprint"))

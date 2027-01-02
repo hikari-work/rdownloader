@@ -1,6 +1,6 @@
 //! `LinkGrabberService`: single-owner task, command mailbox, watch snapshot and persistence.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -63,16 +63,18 @@ impl CrawledStore for Store {
         for package in packages {
             self.upsert_crawled_package(package)?;
         }
+        let link_ids: HashSet<LinkId> = links.iter().map(|link| link.id).collect();
         for old in &old_links {
-            if !links.iter().any(|link| link.id == old.id) {
+            if !link_ids.contains(&old.id) {
                 self.delete_crawled_link(old.id)?;
             }
         }
         for link in links {
             self.upsert_crawled_link(link)?;
         }
+        let package_ids: HashSet<PackageId> = packages.iter().map(|package| package.id).collect();
         for old in &old_packages {
-            if !packages.iter().any(|package| package.id == old.id) {
+            if !package_ids.contains(&old.id) {
                 self.delete_crawled_package(old.id)?;
             }
         }
@@ -551,7 +553,7 @@ impl State {
                 .properties
                 .get(props::PRIORITY)
                 .and_then(Value::as_i64)
-                .map(|v| Priority::from_i8(v as i8))
+                .map(|v| Priority::from_i8(v.clamp(-3, 3) as i8))
                 .unwrap_or(Priority::Normal);
             let key = normalize_url_key(&link.url);
             self.dupe_map.entry(key).or_insert(link.id);
@@ -710,27 +712,32 @@ impl State {
             .properties
             .get(props::PRIORITY)
             .and_then(Value::as_i64)
-            .map(|v| Priority::from_i8(v as i8))
+            .map(|v| Priority::from_i8(v.clamp(-3, 3) as i8))
             .unwrap_or(Priority::Normal);
-        self.flags.insert(link.id, flags);
-        self.priorities.insert(link.id, priority);
-        self.dupe_map.insert(key, link.id);
-        self.links.entry(package_id).or_default().push(link.clone());
+        let link_id = link.id;
+        let link_url = link.url.clone();
+        let link_name = link.name.clone();
+        let link_hoster = link.hoster.clone();
+        let link_availability = link.availability;
+        self.flags.insert(link_id, flags);
+        self.priorities.insert(link_id, priority);
+        self.dupe_map.insert(key, link_id);
+        self.links.entry(package_id).or_default().push(link);
         if let Some(package) = self.packages.iter_mut().find(|pkg| pkg.id == package_id) {
             package.modified = now;
         }
         events.publish_simple(
             topics::LINKGRABBER_LINK_ADDED,
             serde_json::json!({
-                "link_id": link.id.0,
+                "link_id": link_id.0,
                 "package_id": package_id.0,
-                "url": link.url,
-                "name": link.name,
-                "hoster": link.hoster,
-                "availability": link.availability,
+                "url": link_url,
+                "name": link_name,
+                "hoster": link_hoster,
+                "availability": link_availability,
             }),
         );
-        Some(link.id)
+        Some(link_id)
     }
 
     fn remove_link_internal(

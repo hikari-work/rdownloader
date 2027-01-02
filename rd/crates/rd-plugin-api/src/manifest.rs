@@ -387,7 +387,9 @@ fn validate_extension(ext: &str) -> Result<(), ManifestError> {
 pub fn host_matches_pattern(host: &str, pattern: &str) -> bool {
     let host = host.trim_end_matches('.').to_ascii_lowercase();
     if let Some(suffix) = pattern.strip_prefix("*.") {
-        host.len() > suffix.len() + 1 && host.ends_with(&format!(".{suffix}"))
+        host.len() > suffix.len() + 1
+            && host.as_bytes()[host.len() - suffix.len() - 1] == b'.'
+            && host.ends_with(suffix)
     } else {
         host == pattern
     }

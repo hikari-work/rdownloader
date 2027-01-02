@@ -169,15 +169,14 @@ impl BlacklistEntry {
         }
         match &self.matcher {
             BlacklistMatcher::Host(host) => {
-                let host = host.to_ascii_lowercase();
-                if challenge.hoster.eq_ignore_ascii_case(&host) {
+                if challenge.hoster.eq_ignore_ascii_case(host) {
                     return true;
                 }
                 challenge
                     .site_url
                     .as_deref()
                     .and_then(host_from_url)
-                    .is_some_and(|h| h.eq_ignore_ascii_case(&host))
+                    .is_some_and(|h| h.eq_ignore_ascii_case(host))
             }
             BlacklistMatcher::HosterPackage { hoster, package } => {
                 challenge.hoster.eq_ignore_ascii_case(hoster)

@@ -172,9 +172,10 @@ pub(crate) fn render_namespace(
 ) -> Result<Vec<u8>, ConfigError> {
     let mut values = Map::new();
     for def in registry::keys_for_namespace(namespace) {
+        let default = def.default_json();
         let stored = data.values.get(def.key());
-        let effective = stored.cloned().unwrap_or_else(|| def.default_json());
-        if omit_defaults && effective == def.default_json() {
+        let effective = stored.cloned().unwrap_or_else(|| default.clone());
+        if omit_defaults && effective == default {
             continue;
         }
         values.insert(def.key().to_owned(), effective);
@@ -238,7 +239,9 @@ pub(crate) fn atomic_write(path: &Path, bytes: &[u8]) -> Result<(), ConfigError>
         drop(file);
         fs::rename(&tmp, path)?;
         if let Ok(dir) = fs::File::open(parent) {
-            let _ = dir.sync_all();
+            if let Err(err) = dir.sync_all() {
+                tracing::warn!(dir = %parent.display(), %err, "config directory fsync failed");
+            }
         }
         Ok(())
     })();

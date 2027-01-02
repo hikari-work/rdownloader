@@ -109,7 +109,6 @@ impl HttpEngine {
 
             let status = resp.status;
             let allowed = profile.is_status_allowed(status);
-            let host = hop.url.host_str().unwrap_or("").to_ascii_lowercase();
 
             // 401 challenge: retry once with matching Basic/Bearer credentials.
             if status == 401 && !allowed && !auth_retried {
@@ -129,6 +128,7 @@ impl HttpEngine {
                         challenge.raw_scheme,
                     )));
                 }
+                let host = hop.url.host_str().unwrap_or("").to_ascii_lowercase();
                 let candidate = crate::auth::find_auth(&profile.auths, &host, Some(&challenge))
                     .or_else(|| {
                         url_auth

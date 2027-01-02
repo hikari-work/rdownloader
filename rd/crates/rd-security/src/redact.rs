@@ -64,13 +64,13 @@ fn redact_headers(input: &str) -> String {
 fn redact_bearer(input: &str) -> String {
     let mut out = String::with_capacity(input.len());
     let mut cursor = 0usize;
-    while let Some((start, token_start)) = find_bearer(input, cursor) {
+    while let Some((_start, token_start)) = find_bearer(input, cursor) {
         let token_end = input[token_start..]
             .find(|c: char| c.is_whitespace() || matches!(c, '"' | '\'' | ',' | ';'))
             .map_or(input.len(), |rel| token_start + rel);
         if token_end == token_start {
-            out.push_str(&input[cursor..start + 7]);
-            cursor = start + 7;
+            out.push_str(&input[cursor..token_start]);
+            cursor = token_start;
             continue;
         }
         out.push_str(&input[cursor..token_start]);

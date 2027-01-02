@@ -35,12 +35,19 @@ pub fn rasterize_svg_with_tint(
     scale: ScaleFactor,
     tint: Option<Rgba>,
 ) -> Result<RasterImage, ThemeError> {
-    let pixels = scale.logical_to_physical(logical_size.max(1));
     let tree = resvg::usvg::Tree::from_data(svg, &resvg::usvg::Options::default())
         .map_err(|err| ThemeError::Raster(err.to_string()))?;
+    let size = tree.size();
+    if size.width() < 1.0 || size.height() < 1.0 {
+        return Err(ThemeError::Raster(format!(
+            "invalid svg size {}x{}",
+            size.width(),
+            size.height()
+        )));
+    }
+    let pixels = scale.logical_to_physical(logical_size.max(1));
     let mut pixmap = resvg::tiny_skia::Pixmap::new(pixels, pixels)
         .ok_or_else(|| ThemeError::Raster(format!("invalid raster size {pixels}")))?;
-    let size = tree.size();
     let transform = resvg::tiny_skia::Transform::from_scale(
         pixels as f32 / size.width(),
         pixels as f32 / size.height(),
@@ -64,14 +71,16 @@ pub fn rasterize_svg_with_tint(
 
 /// Built-in placeholder image: transparent square with a muted border.
 pub fn placeholder_rgba(logical_size: u32, scale: ScaleFactor) -> RasterImage {
-    let pixels = scale.logical_to_physical(logical_size.max(1));
+    // Clamp side so `pixels * pixels * 4` and u32 pixel offsets cannot wrap.
+    let pixels = scale.logical_to_physical(logical_size.max(1)).min(32_767);
     let border = (pixels / 16).max(1);
-    let mut rgba = vec![0u8; (pixels * pixels * 4) as usize];
+    let bytes = u64::from(pixels) * u64::from(pixels) * 4;
+    let mut rgba = vec![0u8; bytes as usize];
     for y in 0..pixels {
         for x in 0..pixels {
             let edge = x < border || y < border || x >= pixels - border || y >= pixels - border;
             if edge {
-                let offset = ((y * pixels + x) * 4) as usize;
+                let offset = (u64::from(y) * u64::from(pixels) + u64::from(x)) as usize * 4;
                 rgba[offset..offset + 4].copy_from_slice(&[0x8C, 0x95, 0x9F, 0xFF]);
             }
         }

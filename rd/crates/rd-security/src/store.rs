@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
+use std::sync::{Mutex, PoisonError};
 
 use serde::{Deserialize, Serialize};
 
@@ -81,9 +81,14 @@ impl FileSecretStore {
     }
 
     fn persist(&self, map: &BTreeMap<String, String>) -> Result<(), SecurityError> {
-        let file = SecretFile {
+        #[derive(Serialize)]
+        struct SecretFileRef<'a> {
+            version: u32,
+            secrets: &'a BTreeMap<String, String>,
+        }
+        let file = SecretFileRef {
             version: SECRET_FILE_VERSION,
-            secrets: map.clone(),
+            secrets: map,
         };
         let bytes = serde_json::to_vec_pretty(&file)
             .map_err(|e| SecurityError::InvalidKeyFile(e.to_string()))?;
@@ -102,7 +107,7 @@ impl SecretStore for FileSecretStore {
         let mut map = self
             .envelope_by_id
             .lock()
-            .expect("secret store lock poisoned");
+            .unwrap_or_else(PoisonError::into_inner);
         let previous = map.insert(id.to_owned(), envelope);
         if let Err(err) = self.persist(&map) {
             match previous {
@@ -123,7 +128,7 @@ impl SecretStore for FileSecretStore {
             let map = self
                 .envelope_by_id
                 .lock()
-                .expect("secret store lock poisoned");
+                .unwrap_or_else(PoisonError::into_inner);
             map.get(id).cloned()
         };
         let Some(envelope) = envelope else {
@@ -137,7 +142,7 @@ impl SecretStore for FileSecretStore {
         let mut map = self
             .envelope_by_id
             .lock()
-            .expect("secret store lock poisoned");
+            .unwrap_or_else(PoisonError::into_inner);
         let Some(previous) = map.remove(id) else {
             return Ok(false);
         };
@@ -152,7 +157,7 @@ impl SecretStore for FileSecretStore {
         let map = self
             .envelope_by_id
             .lock()
-            .expect("secret store lock poisoned");
+            .unwrap_or_else(PoisonError::into_inner);
         Ok(map.keys().cloned().collect())
     }
 }
@@ -173,7 +178,7 @@ impl MemorySecretStore {
 
 impl SecretStore for MemorySecretStore {
     fn set(&self, id: &str, value: &SecretBytes) -> Result<(), SecurityError> {
-        let mut entries = self.entries.lock().expect("secret store lock poisoned");
+        let mut entries = self.entries.lock().unwrap_or_else(PoisonError::into_inner);
         entries.insert(
             id.to_owned(),
             SecretBytes::from_slice(value.expose_secret()),
@@ -182,19 +187,19 @@ impl SecretStore for MemorySecretStore {
     }
 
     fn get(&self, id: &str) -> Result<Option<SecretBytes>, SecurityError> {
-        let entries = self.entries.lock().expect("secret store lock poisoned");
+        let entries = self.entries.lock().unwrap_or_else(PoisonError::into_inner);
         Ok(entries
             .get(id)
             .map(|v| SecretBytes::from_slice(v.expose_secret())))
     }
 
     fn remove(&self, id: &str) -> Result<bool, SecurityError> {
-        let mut entries = self.entries.lock().expect("secret store lock poisoned");
+        let mut entries = self.entries.lock().unwrap_or_else(PoisonError::into_inner);
         Ok(entries.remove(id).is_some())
     }
 
     fn list(&self) -> Result<Vec<String>, SecurityError> {
-        let entries = self.entries.lock().expect("secret store lock poisoned");
+        let entries = self.entries.lock().unwrap_or_else(PoisonError::into_inner);
         Ok(entries.keys().cloned().collect())
     }
 }

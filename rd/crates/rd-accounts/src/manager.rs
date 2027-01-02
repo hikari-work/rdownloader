@@ -420,7 +420,13 @@ impl AccountManager {
             multihost.update_account(a);
         }
         let account_list: Vec<Account> = accounts.values().cloned().collect();
-        let raw_rules = deps.repo.load_rules().unwrap_or_default();
+        let raw_rules = match deps.repo.load_rules() {
+            Ok(rules) => rules,
+            Err(e) => {
+                tracing::warn!(error = %e, "failed to load hoster rules");
+                Vec::new()
+            }
+        };
         let checker = deps.checker.clone();
         let support = |host: &str| -> PluginRuleSupport {
             match &checker {
@@ -726,7 +732,9 @@ impl AccountManagerState {
             if self.accounts.remove(id).is_some() {
                 any = true;
                 self.multihost.remove_account(*id);
-                let _ = self.repo.delete(*id);
+                if let Err(e) = self.repo.delete(*id) {
+                    tracing::warn!(error = %e, "failed to delete account");
+                }
                 self.abort_account_checks(*id);
                 self.publish(events::ACCOUNTS_REMOVED, json!(id));
             }
@@ -753,7 +761,9 @@ impl AccountManagerState {
             }
             let snapshot = self.accounts.get(id).cloned();
             if let Some(acc) = snapshot {
-                let _ = self.repo.upsert(&acc);
+                if let Err(e) = self.repo.upsert(&acc) {
+                    tracing::warn!(error = %e, "failed to persist account");
+                }
             }
             self.property_changed(*id, "Enabled", json!(enabled));
         }
@@ -781,7 +791,9 @@ impl AccountManagerState {
             return;
         }
         if let Some(account) = self.accounts.get(&id).cloned() {
-            let _ = self.repo.upsert(&account);
+            if let Err(e) = self.repo.upsert(&account) {
+                tracing::warn!(error = %e, "failed to persist account");
+            }
             self.multihost.update_account(&account);
             self.property_changed(id, "Credentials", json!(true));
             if account.enabled {
@@ -802,7 +814,9 @@ impl AccountManagerState {
             let (resolved, cleared) = account.resolve_error(now);
             if cleared {
                 let snap_account = account.clone();
-                let _ = self.repo.upsert(&snap_account);
+                if let Err(e) = self.repo.upsert(&snap_account) {
+                    tracing::warn!(error = %e, "failed to persist account");
+                }
             }
             // An elapsed TempDisabled auto-rechecks even within the refresh timeout.
             let enqueue = if was_temp_disabled && resolved.is_none() {
@@ -850,7 +864,9 @@ impl AccountManagerState {
             if HosterRuleController::validate_rule(&mut rule, &accounts, &self.multihost, support)
                 == RuleValidity::Keep
             {
-                let _ = self.repo.save_rule(&rule);
+                if let Err(e) = self.repo.save_rule(&rule) {
+                    tracing::warn!(error = %e, "failed to persist hoster rule");
+                }
                 new_hosters.push(rule.hoster.clone());
                 if !old_hosters
                     .iter()
@@ -871,7 +887,9 @@ impl AccountManagerState {
         }
         for old in &old_hosters {
             if !new_hosters.iter().any(|h| h.eq_ignore_ascii_case(old)) {
-                let _ = self.repo.delete_rule(old);
+                if let Err(e) = self.repo.delete_rule(old) {
+                    tracing::warn!(error = %e, "failed to delete hoster rule");
+                }
                 self.publish(events::ACCOUNTS_HOSTER_RULE_REMOVED, json!(old));
             }
         }
@@ -966,13 +984,17 @@ impl AccountManagerState {
                     let after = serde_json::to_value(&rule).unwrap_or(Value::Null);
                     if before != after {
                         changed = true;
-                        let _ = self.repo.save_rule(&rule);
+                        if let Err(e) = self.repo.save_rule(&rule) {
+                            tracing::warn!(error = %e, "failed to persist hoster rule");
+                        }
                     }
                     kept.push(rule);
                 }
                 RuleValidity::Remove => {
                     changed = true;
-                    let _ = self.repo.delete_rule(&rule.hoster);
+                    if let Err(e) = self.repo.delete_rule(&rule.hoster) {
+                        tracing::warn!(error = %e, "failed to delete hoster rule");
+                    }
                     self.publish(events::ACCOUNTS_HOSTER_RULE_REMOVED, json!(rule.hoster));
                 }
             }
@@ -1061,7 +1083,9 @@ impl AccountManagerState {
                 self.property_changed(id, "Error", Value::Null);
             }
             if let Some(acc) = self.accounts.get(&id).cloned() {
-                let _ = self.repo.upsert(&acc);
+                if let Err(e) = self.repo.upsert(&acc) {
+                    tracing::warn!(error = %e, "failed to persist account");
+                }
             }
             self.publish_account(topics::ACCOUNTS_STATE, id);
             self.publish_snapshot();

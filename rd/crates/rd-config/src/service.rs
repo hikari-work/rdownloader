@@ -84,14 +84,18 @@ impl Inner {
         let now = Instant::now();
         {
             let mut dirty = self.dirty.lock().expect("config dirty lock poisoned");
-            let entry = dirty
-                .pending
-                .entry(namespace.to_owned())
-                .or_insert(PendingDirty {
-                    first_dirty: now,
-                    last_dirty: now,
-                });
-            entry.last_dirty = now;
+            match dirty.pending.get_mut(namespace) {
+                Some(entry) => entry.last_dirty = now,
+                None => {
+                    dirty.pending.insert(
+                        namespace.to_owned(),
+                        PendingDirty {
+                            first_dirty: now,
+                            last_dirty: now,
+                        },
+                    );
+                }
+            }
         }
         self.dirty_cv.notify_all();
     }
@@ -261,7 +265,10 @@ impl ConfigService {
                 .state
                 .write()
                 .expect("config state lock poisoned");
-            let data = state.namespaces.entry(namespace.to_owned()).or_default();
+            let data = match state.namespaces.get_mut(namespace) {
+                Some(data) => data,
+                None => state.namespaces.entry(namespace.to_owned()).or_default(),
+            };
             let changed = if valid == default {
                 data.values.remove(key).is_some()
             } else {
