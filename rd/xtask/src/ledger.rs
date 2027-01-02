@@ -196,6 +196,10 @@ const NATIVE_DECRYPTERS: &[(&str, &str)] = &[
         "jd.plugins.decrypter.MediafireComFolder",
         "native built-in decrypter:MediafireComFolder; folder/get_info/get_content pagination and legacy sharekey parsing with fixture tests",
     ),
+    (
+        "jd.plugins.decrypter.ZopharNetCrawler",
+        "native built-in decrypter:ZopharNetCrawler; legacy page regex download_file extraction with filename/size parsing and offline fixture tests",
+    ),
     ("jd.plugins.decrypter.AdshortCo", "native family overlay decrypter:AdshortCo; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests"),
     ("jd.plugins.decrypter.AmateurMasturbationsCom", "native family overlay decrypter:AmateurMasturbationsCom; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests"),
     ("jd.plugins.decrypter.AnotepadComCrawler", "native family overlay decrypter:AnotepadComCrawler; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests"),
