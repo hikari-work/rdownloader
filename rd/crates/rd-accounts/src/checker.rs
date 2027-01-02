@@ -1,8 +1,11 @@
 //! Account check plugin boundary and refresh policy helpers
 //! (`docs/rust-gpui/10-accounts-and-hoster-rules.md` §4).
 
+use std::collections::BTreeMap;
+
 use async_trait::async_trait;
-use rd_core::AccountError;
+use rd_core::{AccountError, AccountType};
+use serde_json::Value;
 use tokio_util::sync::CancellationToken;
 
 use crate::account::Account;
@@ -18,6 +21,10 @@ pub struct CheckOutcome {
     pub error_string: Option<String>,
     /// Relative timeout for `TempDisabled`; `<= 0` uses the 5 min default.
     pub timeout_ms: i64,
+    /// Account type reported by the plugin.
+    pub account_type: Option<AccountType>,
+    /// Account properties reported by the plugin.
+    pub properties: BTreeMap<String, Value>,
 }
 
 impl CheckOutcome {
@@ -36,6 +43,7 @@ impl CheckOutcome {
             error: Some(error),
             error_string: message,
             timeout_ms,
+            ..Self::default()
         }
     }
 
@@ -51,6 +59,7 @@ impl CheckOutcome {
             error: Some(error),
             error_string: message,
             timeout_ms,
+            ..Self::default()
         }
     }
 }

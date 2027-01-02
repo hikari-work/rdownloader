@@ -13,9 +13,10 @@ use rd_plugin_api::testkit::{
     CrawlHarness, MockHttp, MockPluginContext, PluginTestHarness,
 };
 use rd_plugin_api::{
-    AccountHandle, ContainerInput, ContainerPlugin, CrawlContext, CryptedLink, DecrypterPlugin,
-    DownloadableSpec, HostPlugin, ManifestError, PluginContext, PluginEnvironment, PluginError,
-    PluginFeatures, PluginKind, PluginManifest, PluginRegistryBuilder, RawLink,
+    AccountHandle, AccountLogin, AccountLoginResult, ContainerInput, ContainerPlugin, CrawlContext,
+    CryptedLink, DecrypterPlugin, DownloadableSpec, HostPlugin, ManifestError, PluginContext,
+    PluginEnvironment, PluginError, PluginFeatures, PluginKind, PluginManifest,
+    PluginRegistryBuilder, RawLink,
 };
 use serde_json::json;
 use url::Url;
@@ -124,11 +125,17 @@ impl HostPlugin for StubHost {
 
     async fn fetch_account_info(
         &self,
-        account: &mut AccountHandle,
+        login: AccountLogin,
         _cx: &PluginContext,
-    ) -> Result<rd_core::AccountInfo, PluginError> {
-        account.valid = true;
-        Ok(rd_core::AccountInfo::default())
+    ) -> Result<AccountLoginResult, PluginError> {
+        let info = rd_core::AccountInfo {
+            valid: login.account.valid,
+            ..Default::default()
+        };
+        Ok(AccountLoginResult {
+            info,
+            ..Default::default()
+        })
     }
 
     fn rewrite_host(&self, _host: &str) -> Option<String> {

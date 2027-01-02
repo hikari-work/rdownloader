@@ -9,7 +9,8 @@ use std::time::Duration;
 use rd_core::{
     AccountId, AccountType, Availability, Clock, CrawledLink, DownloadLink, HashInfo, PluginId,
 };
-use rd_http::{BrowserProfile, HttpClient};
+use rd_http::{BrowserProfile, CookieJar, HttpClient};
+use rd_security::SecretString;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use tokio_util::sync::CancellationToken;
@@ -211,6 +212,40 @@ impl AccountHandle {
     pub fn host_matches(&self, host: &str) -> bool {
         self.host.eq_ignore_ascii_case(host)
     }
+}
+/// Account login input handed to host plugins; secrets are redacted in `Debug`.
+pub struct AccountLogin {
+    pub account: AccountHandle,
+    pub password: SecretString,
+    pub cookies: CookieJar,
+}
+
+impl Clone for AccountLogin {
+    fn clone(&self) -> Self {
+        Self {
+            account: self.account.clone(),
+            password: SecretString::new(self.password.expose_secret().to_owned()),
+            cookies: self.cookies.clone(),
+        }
+    }
+}
+
+impl fmt::Debug for AccountLogin {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("AccountLogin")
+            .field("account", &self.account)
+            .field("password", &"[redacted]")
+            .field("cookies", &format_args!("{} cookie(s)", self.cookies.len()))
+            .finish()
+    }
+}
+
+/// Account check output returned by host plugins.
+#[derive(Debug, Clone, Default)]
+pub struct AccountLoginResult {
+    pub info: rd_core::AccountInfo,
+    pub cookies: Option<CookieJar>,
+    pub properties: BTreeMap<String, Value>,
 }
 
 /// Result of `request_file_information`/`check_link`.

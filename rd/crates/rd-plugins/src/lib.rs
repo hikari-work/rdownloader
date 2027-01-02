@@ -13,6 +13,7 @@ mod fallback;
 mod family_hooks;
 pub mod family_overlays;
 pub mod first_wave_cloud;
+pub mod hosters;
 mod html;
 mod http_util;
 pub mod inventory;
@@ -66,6 +67,7 @@ fn host_plugins() -> Vec<(PluginManifest, Arc<dyn HostPlugin>)> {
     for config in xfs::xfs_hosts() {
         plugins.push((xfs::manifest(config), Arc::new(XfsPlugin::new(config))));
     }
+    plugins.extend(hosters::builtin_hosters());
     plugins
 }
 
@@ -124,7 +126,7 @@ mod tests {
         let manifests = builtin_manifests();
         assert_eq!(
             manifests.len(),
-            9 + xfs_hosts().len() + decrypter_plugins().len()
+            9 + xfs_hosts().len() + hosters::builtin_hosters().len() + decrypter_plugins().len()
         );
         for manifest in &manifests {
             assert_manifest_valid(manifest);
@@ -206,6 +208,19 @@ mod tests {
                 .host_plugin_by_id(&PluginId::hoster(config.host))
                 .is_some());
         }
+        for host in [
+            "rapidgator.net",
+            "ddownload.com",
+            "nitroflare.com",
+            "uploadgig.com",
+            "mediafire.com",
+            "mega.nz",
+            "1fichier.com",
+        ] {
+            assert!(registry
+                .host_plugin_by_id(&PluginId::hoster(host))
+                .is_some());
+        }
     }
 
     #[test]
@@ -217,6 +232,22 @@ mod tests {
                 ("https://apkadmin.com/file/abc123", "hoster:apkadmin.com"),
                 ("https://www.anafast.org/file/xyz789", "hoster:anafast.org"),
                 ("https://anonfile.de/file/qwerty", "hoster:anonfile.de"),
+                (
+                    "https://rapidgator.net/file/0123456789abcdef0123456789abcdef/name.html",
+                    "hoster:rapidgator.net",
+                ),
+                ("https://ddownload.com/abc123def456", "hoster:ddownload.com"),
+                (
+                    "https://nitroflare.com/view/ABC123/file.bin",
+                    "hoster:nitroflare.com",
+                ),
+                (
+                    "https://uploadgig.com/file/download/Abc123/name.bin",
+                    "hoster:uploadgig.com",
+                ),
+                ("https://mediafire.com/", "hoster:mediafire.com"),
+                ("https://mega.nz/file/AbCdEf123", "hoster:mega.nz"),
+                ("https://1fichier.com/?abc12345", "hoster:1fichier.com"),
                 ("https://example.test/some/file.iso", "hoster:directhttp"),
                 (
                     "https://bilibilidecrypted.com/170000000000000",

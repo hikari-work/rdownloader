@@ -10,8 +10,8 @@ use base64::Engine as _;
 use rd_core::{Availability, DownloadLink, PluginId};
 use rd_http::RequestSpec;
 use rd_plugin_api::{
-    AccountHandle, DownloadableSpec, EntryKind, HostPlugin, ManifestEntry, PluginContext,
-    PluginError, PluginFeatures, PluginKind, PluginManifest,
+    AccountHandle, AccountLogin, AccountLoginResult, DownloadableSpec, EntryKind, HostPlugin,
+    ManifestEntry, PluginContext, PluginError, PluginFeatures, PluginKind, PluginManifest,
 };
 use regex::Regex;
 use serde_json::Value;
@@ -331,7 +331,9 @@ impl HostPlugin for MediafireCom {
     }
 
     fn features(&self) -> PluginFeatures {
-        PluginFeatures::empty()
+        PluginFeatures::PREMIUM
+            | PluginFeatures::COOKIE_LOGIN_OPTIONAL
+            | PluginFeatures::USERNAME_IS_EMAIL
     }
 
     fn resumeable(&self, _link: &DownloadLink, _account: Option<&AccountHandle>) -> bool {
@@ -438,13 +440,25 @@ impl HostPlugin for MediafireCom {
         })
     }
 
+    async fn fetch_account_info(
+        &self,
+        login: AccountLogin,
+        cx: &PluginContext,
+    ) -> Result<AccountLoginResult, PluginError> {
+        crate::hosters::mediafire::MediafirePlugin::new()
+            .fetch_account_info(login, cx)
+            .await
+    }
+
     async fn handle_premium(
         &self,
         link: &mut DownloadLink,
-        _account: &AccountHandle,
+        account: &AccountHandle,
         cx: &PluginContext,
     ) -> Result<DownloadableSpec, PluginError> {
-        self.handle_free(link, cx).await
+        crate::hosters::mediafire::MediafirePlugin::new()
+            .handle_premium(link, account, cx)
+            .await
     }
 }
 

@@ -5,6 +5,7 @@
 //! Both binaries (`rdownloader` and `rd-daemon`) share this crate so the runtime
 //! graph and CLI semantics stay identical.
 
+pub mod account_checker;
 pub mod api;
 pub mod builder;
 pub mod cli;

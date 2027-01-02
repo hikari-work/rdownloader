@@ -25,7 +25,9 @@ use rd_engine::{
     NewPackage, WatchdogSnapshot,
 };
 use rd_http::{HttpClient, HttpEngine};
-use rd_plugin_api::{LoadedPlugin, PluginRegistry, PluginRuntime};
+use rd_plugin_api::{
+    LoadedPlugin, MemoryPluginConfigStore, PluginConfigStore, PluginRegistry, PluginRuntime,
+};
 use rd_reconnect::ReconnectService;
 use rd_security::KeyStore;
 use rd_store::Store;
@@ -34,6 +36,7 @@ use tokio::sync::{watch, Mutex as AsyncMutex};
 use tokio::task::JoinHandle;
 use tokio_util::sync::CancellationToken;
 
+use crate::account_checker::AccountCheckerAdapter;
 use crate::api::HostBackend;
 
 /// Application home passphrase env var for the local key store.
@@ -937,8 +940,19 @@ impl Host {
         let (crawler, crawler_task) = LinkGrabberService::spawn(crawler_deps);
 
         let accounts_repo = Arc::new(InMemoryAccountRepository::new());
+        let plugin_config: Arc<dyn PluginConfigStore> = Arc::new(MemoryPluginConfigStore::new());
+        let checker = Arc::new(AccountCheckerAdapter::new(
+            registry.clone(),
+            http.clone(),
+            clock.clone(),
+            store.key_store(),
+            plugin_config,
+            paths.tmp_dir(),
+        ));
         let accounts = AccountManager::spawn(
-            ManagerDeps::new(clock.clone(), events.clone(), accounts_repo).with_ids(ids.clone()),
+            ManagerDeps::new(clock.clone(), events.clone(), accounts_repo)
+                .with_ids(ids.clone())
+                .with_checker(checker),
         );
         let accounts_provider: Arc<dyn AccountProvider> = Arc::new(accounts.clone());
 

@@ -18,9 +18,9 @@ pub use config::{
     PluginConfigSchema, PluginConfigStore,
 };
 pub use context::{
-    AccountHandle, ContainerInput, CrawlContext, CryptedLink, DistributeSink, DownloadContext,
-    DownloadableSpec, FileInfo, HostLimits, LinkCheckCtx, PluginContext, PluginEnvironment,
-    RawLink, UserInputRequest,
+    AccountHandle, AccountLogin, AccountLoginResult, ContainerInput, CrawlContext, CryptedLink,
+    DistributeSink, DownloadContext, DownloadableSpec, FileInfo, HostLimits, LinkCheckCtx,
+    PluginContext, PluginEnvironment, RawLink, UserInputRequest,
 };
 pub use error::{DecrypterRetryReason, PluginError, PluginErrorKind, RetryReason};
 pub use features::PluginFeatures;
@@ -29,6 +29,7 @@ pub use manifest::{
     host_matches_pattern, EntryKind, ManifestDependency, ManifestEntry, ManifestError, PluginKind,
     PluginManifest, ValidatedManifest, MAX_PATTERN_BYTES, MAX_URL_PATTERNS,
 };
+pub use rd_security::SecretString;
 pub use registry::{
     HostIndex, LoadedPlugin, PluginDescriptor, PluginLoadError, PluginRegistry,
     PluginRegistryBuilder, PluginRuntime, QuarantineReason, RegistryDiagnostic, MAX_REWRITE_DEPTH,

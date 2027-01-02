@@ -1552,7 +1552,7 @@ fn apply_plan(
         for (index, record) in pkg.links.iter().enumerate() {
             let mut record = record.clone();
             record.position = u32::try_from(index).unwrap_or(0);
-            links::upsert_record(&tx, store.key_store(), &record)?;
+            links::upsert_record(&tx, &store.key_store(), &record)?;
         }
     }
     for pkg in &plan.crawled {
@@ -1562,7 +1562,7 @@ fn apply_plan(
         }
     }
     for account in &plan.accounts {
-        accounts::upsert(&tx, store.key_store(), account)?;
+        accounts::upsert(&tx, &store.key_store(), account)?;
     }
     let last = json!({
         "fingerprint": fingerprint,

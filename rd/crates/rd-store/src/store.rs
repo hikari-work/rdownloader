@@ -49,7 +49,7 @@ pub struct RecoveryReport {
 pub struct Store {
     paths: AppPaths,
     conn: Mutex<Connection>,
-    key: KeyStore,
+    key: Arc<KeyStore>,
     ids: Arc<dyn IdGen>,
     recovery: Option<RecoveryReport>,
 }
@@ -67,15 +67,15 @@ impl Store {
     /// [`Store::open_with_key`] when a persistent key is available.
     pub fn open(paths: &AppPaths) -> Result<Self, StoreError> {
         let key = KeyStore::generate_ephemeral()?;
-        Self::open_inner(paths, key)
+        Self::open_inner(paths, Arc::new(key))
     }
 
     /// Opens the store with a persistent key store for sealing secrets.
     pub fn open_with_key(paths: &AppPaths, key: KeyStore) -> Result<Self, StoreError> {
-        Self::open_inner(paths, key)
+        Self::open_inner(paths, Arc::new(key))
     }
 
-    fn open_inner(paths: &AppPaths, key: KeyStore) -> Result<Self, StoreError> {
+    fn open_inner(paths: &AppPaths, key: Arc<KeyStore>) -> Result<Self, StoreError> {
         paths.ensure_dirs()?;
         let db_path = paths.state_db();
         let mut recovery: Option<RecoveryReport> = None;
@@ -136,8 +136,10 @@ impl Store {
         self.conn.lock().expect("store connection lock poisoned")
     }
 
-    pub(crate) fn key_store(&self) -> &KeyStore {
-        &self.key
+    /// Shared key store used to seal and open secrets.
+    #[must_use]
+    pub fn key_store(&self) -> Arc<KeyStore> {
+        Arc::clone(&self.key)
     }
 
     pub(crate) fn id_gen(&self) -> &dyn IdGen {

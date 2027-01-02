@@ -3,13 +3,13 @@
 use std::time::Duration;
 
 use async_trait::async_trait;
-use rd_core::{AccountInfo, Availability, CaptchaAnswer, CaptchaChallenge, DownloadLink, PluginId};
+use rd_core::{Availability, CaptchaAnswer, CaptchaChallenge, DownloadLink, PluginId};
 use url::Url;
 
 use crate::config::PluginConfigSchema;
 use crate::context::{
-    AccountHandle, ContainerInput, CrawlContext, CryptedLink, DownloadableSpec, FileInfo,
-    HostLimits, PluginContext, RawLink, UserInputRequest,
+    AccountHandle, AccountLogin, AccountLoginResult, ContainerInput, CrawlContext, CryptedLink,
+    DownloadableSpec, FileInfo, HostLimits, PluginContext, RawLink, UserInputRequest,
 };
 use crate::error::PluginError;
 use crate::features::PluginFeatures;
@@ -138,9 +138,9 @@ pub trait HostPlugin: Send + Sync {
     /// Refresh account information.
     async fn fetch_account_info(
         &self,
-        _account: &mut AccountHandle,
+        _login: AccountLogin,
         _cx: &PluginContext,
-    ) -> Result<AccountInfo, PluginError> {
+    ) -> Result<AccountLoginResult, PluginError> {
         Err(PluginError::defect(
             "account info not supported by this plugin",
         ))

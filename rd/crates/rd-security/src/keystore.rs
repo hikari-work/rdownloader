@@ -212,6 +212,12 @@ impl KeyStore {
         self.path.as_deref()
     }
 
+    /// Master key backing this store.
+    #[must_use]
+    pub fn master_key(&self) -> &MasterKey {
+        &self.master
+    }
+
     /// Seals plaintext into an `rdsec1:<base64>` envelope bound to `aad`.
     pub fn seal(&self, plaintext: &[u8], aad: &[u8]) -> Result<String, SecurityError> {
         self.master.seal(plaintext, aad)

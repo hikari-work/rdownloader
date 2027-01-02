@@ -1250,6 +1250,11 @@ fn apply_outcome(
     let mut new_error = outcome.error.filter(|e| *e != AccountError::None);
     let mut err_str = outcome.error_string;
     let mut temp_until: Option<i64> = None;
+    let mut changed = false;
+    if let Some(account_type) = outcome.account_type {
+        account.set_account_type(account_type);
+        changed = true;
+    }
     if let Some(info) = outcome.info {
         account.set_account_info(info, now_ms);
         if let Some(ai) = account.info.as_ref() {
@@ -1272,7 +1277,10 @@ fn apply_outcome(
             }
         }
     }
-    let mut changed = false;
+    if !outcome.properties.is_empty() {
+        account.properties.extend(outcome.properties);
+        changed = true;
+    }
     match new_error {
         Some(AccountError::TempDisabled) => {
             let until = temp_until.unwrap_or_else(|| {
@@ -1283,17 +1291,17 @@ fn apply_outcome(
                 };
                 now_ms.saturating_add(timeout)
             });
-            changed = account.set_temp_disabled_until(until, err_str, now_ms);
+            changed |= account.set_temp_disabled_until(until, err_str, now_ms);
         }
         Some(err) => {
-            changed = account.set_error(err, outcome.timeout_ms, err_str, now_ms);
+            changed |= account.set_error(err, outcome.timeout_ms, err_str, now_ms);
         }
         None => {
             if account.error.is_some() {
                 let clear = account.error != Some(AccountError::TempDisabled)
                     || account.tmp_disabled_timeout == old_tmp_timeout;
                 if clear {
-                    changed = account.set_error(AccountError::None, 0, None, now_ms);
+                    changed |= account.set_error(AccountError::None, 0, None, now_ms);
                 }
             }
         }
