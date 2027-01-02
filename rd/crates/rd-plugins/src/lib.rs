@@ -34,6 +34,7 @@ pub mod vimeo;
 pub mod xfs;
 pub mod xfs_folder;
 pub mod yeti_folder;
+pub mod zophar_net;
 
 use std::sync::Arc;
 
@@ -95,6 +96,10 @@ fn decrypter_plugins() -> Vec<(PluginManifest, Arc<dyn DecrypterPlugin>)> {
     plugins.push((
         imdb_com_crawler::manifest(),
         Arc::new(imdb_com_crawler::ImdbComCrawler::new()),
+    ));
+    plugins.push((
+        zophar_net::manifest(),
+        Arc::new(zophar_net::ZopharNetCrawler::new()),
     ));
     plugins
 }
