@@ -4,6 +4,7 @@
 
 pub mod candidate;
 pub mod checksum;
+pub mod hls;
 pub mod limiter;
 pub mod list;
 pub mod mirror;

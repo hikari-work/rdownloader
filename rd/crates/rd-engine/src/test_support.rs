@@ -37,6 +37,7 @@ struct ServerState {
     ignore_ranges: bool,
     chunk_size: usize,
     chunk_delay: Duration,
+    status: u16,
     stop: AtomicBool,
     requests: Mutex<Vec<RequestLog>>,
     bytes_sent: AtomicU64,
@@ -62,6 +63,21 @@ impl FixtureServer {
         chunk_size: usize,
         chunk_delay: Duration,
     ) -> Self {
+        Self::start_with(data, ignore_ranges, chunk_size, chunk_delay, 200)
+    }
+
+    /// Start a server that answers every request with `status` and an empty body.
+    pub fn status(status: u16) -> Self {
+        Self::start_with(Vec::new(), true, 32 * 1024, Duration::ZERO, status)
+    }
+
+    fn start_with(
+        data: Vec<u8>,
+        ignore_ranges: bool,
+        chunk_size: usize,
+        chunk_delay: Duration,
+        status: u16,
+    ) -> Self {
         let listener = TcpListener::bind("127.0.0.1:0").expect("bind fixture server");
         listener
             .set_nonblocking(true)
@@ -72,6 +88,7 @@ impl FixtureServer {
             ignore_ranges,
             chunk_size: chunk_size.max(1),
             chunk_delay,
+            status,
             stop: AtomicBool::new(false),
             requests: Mutex::new(Vec::new()),
             bytes_sent: AtomicU64::new(0),
@@ -190,6 +207,16 @@ fn handle_connection(mut stream: TcpStream, state: &ServerState) {
             path,
             range: range_header.clone(),
         });
+    if state.status != 200 {
+        let response = format!(
+            "HTTP/1.1 {} {}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+            state.status,
+            reason_phrase(state.status)
+        );
+        let _ = stream.write_all(response.as_bytes());
+        let _ = stream.flush();
+        return;
+    }
     let total = state.data.len() as u64;
     let mut status = 200u16;
     let mut content_range: Option<String> = None;
@@ -247,6 +274,15 @@ fn handle_connection(mut stream: TcpStream, state: &ServerState) {
         }
     }
     let _ = stream.flush();
+}
+
+fn reason_phrase(status: u16) -> &'static str {
+    match status {
+        404 => "Not Found",
+        500 => "Internal Server Error",
+        503 => "Service Unavailable",
+        _ => "Error",
+    }
 }
 
 fn parse_range(header: &str, total: u64) -> Option<(u64, u64)> {
