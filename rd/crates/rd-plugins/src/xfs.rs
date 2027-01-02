@@ -51,6 +51,78 @@ pub fn xfs_hosts() -> &'static [XfsHostConfig] {
             file_pattern: r"^https?://(?:www\.)?anonfile\.de/(?:file/)?([a-z0-9]{6,})/?$",
             folder_pattern: r"^https?://(?:www\.)?anonfile\.de/(?:folder|users)/([^/?#]+)/?$",
         },
+        XfsHostConfig {
+            host: "asfile.al",
+            name: "AsfileAl",
+            file_pattern: r"^https?://(?:www\.)?asfile\.al/(?:file/)?([a-z0-9]{6,})/?$",
+            folder_pattern: r"^https?://(?:www\.)?asfile\.al/(?:folder|users)/([^/?#]+)/?$",
+        },
+        XfsHostConfig {
+            host: "btafile.com",
+            name: "BtafileCom",
+            file_pattern: r"^https?://(?:www\.)?btafile\.com/(?:file/)?([a-z0-9]{6,})/?$",
+            folder_pattern: r"^https?://(?:www\.)?btafile\.com/(?:folder|users)/([^/?#]+)/?$",
+        },
+        XfsHostConfig {
+            host: "cdnplus.org",
+            name: "CdnplusOrg",
+            file_pattern: r"^https?://(?:www\.)?cdnplus\.org/(?:file/)?([a-z0-9]{6,})/?$",
+            folder_pattern: r"^https?://(?:www\.)?cdnplus\.org/(?:folder|users)/([^/?#]+)/?$",
+        },
+        XfsHostConfig {
+            host: "cloudhunger.com",
+            name: "CloudhungerCom",
+            file_pattern: r"^https?://(?:www\.)?cloudhunger\.com/(?:file/)?([a-z0-9]{6,})/?$",
+            folder_pattern: r"^https?://(?:www\.)?cloudhunger\.com/(?:folder|users)/([^/?#]+)/?$",
+        },
+        XfsHostConfig {
+            host: "dashfile.net",
+            name: "DashfileNet",
+            file_pattern: r"^https?://(?:www\.)?dashfile\.net/(?:file/)?([a-z0-9]{6,})/?$",
+            folder_pattern: r"^https?://(?:www\.)?dashfile\.net/(?:folder|users)/([^/?#]+)/?$",
+        },
+        XfsHostConfig {
+            host: "datavaults.co",
+            name: "DatavaultsCo",
+            file_pattern: r"^https?://(?:www\.)?datavaults\.co/(?:file/)?([a-z0-9]{6,})/?$",
+            folder_pattern: r"^https?://(?:www\.)?datavaults\.co/(?:folder|users)/([^/?#]+)/?$",
+        },
+        XfsHostConfig {
+            host: "desiupload.co",
+            name: "DesiuploadCo",
+            file_pattern: r"^https?://(?:www\.)?desiupload\.co/(?:file/)?([a-z0-9]{6,})/?$",
+            folder_pattern: r"^https?://(?:www\.)?desiupload\.co/(?:folder|users)/([^/?#]+)/?$",
+        },
+        XfsHostConfig {
+            host: "dl-file.com",
+            name: "DlFileCom",
+            file_pattern: r"^https?://(?:www\.)?dl-file\.com/(?:file/)?([a-z0-9]{6,})/?$",
+            folder_pattern: r"^https?://(?:www\.)?dl-file\.com/(?:folder|users)/([^/?#]+)/?$",
+        },
+        XfsHostConfig {
+            host: "dosya.co",
+            name: "DosyaCo",
+            file_pattern: r"^https?://(?:www\.)?dosya\.co/(?:file/)?([a-z0-9]{6,})/?$",
+            folder_pattern: r"^https?://(?:www\.)?dosya\.co/(?:folder|users)/([^/?#]+)/?$",
+        },
+        XfsHostConfig {
+            host: "downloadwella.com",
+            name: "DownloadwellaCom",
+            file_pattern: r"^https?://(?:www\.)?downloadwella\.com/(?:file/)?([a-z0-9]{6,})/?$",
+            folder_pattern: r"^https?://(?:www\.)?downloadwella\.com/(?:folder|users)/([^/?#]+)/?$",
+        },
+        XfsHostConfig {
+            host: "easybytez.org",
+            name: "EasybytezOrg",
+            file_pattern: r"^https?://(?:www\.)?easybytez\.org/(?:file/)?([a-z0-9]{6,})/?$",
+            folder_pattern: r"^https?://(?:www\.)?easybytez\.org/(?:folder|users)/([^/?#]+)/?$",
+        },
+        XfsHostConfig {
+            host: "megadb.net",
+            name: "MegadbNet",
+            file_pattern: r"^https?://(?:www\.)?megadb\.net/(?:file/)?([a-z0-9]{6,})/?$",
+            folder_pattern: r"^https?://(?:www\.)?megadb\.net/(?:folder|users)/([^/?#]+)/?$",
+        },
     ];
     HOSTS
 }
@@ -630,6 +702,78 @@ mod tests {
             assert_eq!(matched.host, cfg.host);
             let folder = Url::parse(&format!("https://{}/folder/abc123", cfg.host)).expect("url");
             assert!(match_file_url(&folder).is_none());
+        }
+    }
+
+    #[test]
+    fn added_hosts_match_own_urls_and_reject_foreign_urls() {
+        use regex::Regex;
+
+        let added = [
+            ("asfile.al", "AsfileAl"),
+            ("btafile.com", "BtafileCom"),
+            ("cdnplus.org", "CdnplusOrg"),
+            ("cloudhunger.com", "CloudhungerCom"),
+            ("dashfile.net", "DashfileNet"),
+            ("datavaults.co", "DatavaultsCo"),
+            ("desiupload.co", "DesiuploadCo"),
+            ("dl-file.com", "DlFileCom"),
+            ("dosya.co", "DosyaCo"),
+            ("downloadwella.com", "DownloadwellaCom"),
+            ("easybytez.org", "EasybytezOrg"),
+            ("megadb.net", "MegadbNet"),
+        ];
+
+        for (host, name) in added {
+            let cfg = config(host);
+            assert_eq!(cfg.name, name);
+
+            for raw in [
+                format!("https://{host}/file/abc123"),
+                format!("https://www.{host}/abc123def456"),
+            ] {
+                let url = Url::parse(&raw).expect("url");
+                assert_eq!(
+                    match_file_url(&url).map(|matched| matched.host),
+                    Some(host),
+                    "{raw}"
+                );
+            }
+
+            let file_re = Regex::new(cfg.file_pattern).expect("file regex");
+            let folder_re = Regex::new(cfg.folder_pattern).expect("folder regex");
+            assert!(
+                folder_re.is_match(&format!("https://{host}/folder/abc123")),
+                "{host} folder"
+            );
+            assert!(
+                folder_re.is_match(&format!("https://{host}/users/alice")),
+                "{host} users"
+            );
+
+            let foreign = [
+                "https://apkadmin.com/file/abc123".to_string(),
+                "https://example.test/file/abc123".to_string(),
+                format!("https://{host}.evil.test/file/abc123"),
+                format!("https://{host}/other/abc123"),
+            ];
+            for raw in foreign {
+                assert!(!file_re.is_match(&raw), "{host} matched foreign {raw}");
+            }
+            assert!(
+                !folder_re.is_match(&format!("https://{host}/file/abc123")),
+                "{host} folder matched file url"
+            );
+            assert!(
+                !folder_re.is_match(&format!("https://example.test/folder/abc123")),
+                "{host} folder matched foreign url"
+            );
+
+            let folder_url = Url::parse(&format!("https://{host}/folder/abc123")).expect("url");
+            assert!(
+                match_file_url(&folder_url).is_none_or(|matched| matched.host != host),
+                "{host} file matcher matched folder url"
+            );
         }
     }
 }
