@@ -8,6 +8,7 @@ mod password;
 mod path;
 mod queue;
 mod status;
+mod tar;
 mod zip;
 
 pub use detect::{
@@ -23,6 +24,7 @@ pub use status::{
     status_from_exit_code, EXIT_CRC, EXIT_CREATE_ERROR, EXIT_FATAL, EXIT_INCOMPLETE,
     EXIT_OUTPUT_EXISTS, EXIT_SUCCESS, EXIT_USER_BREAK, EXIT_WARNING, EXIT_WRITE_ERROR,
 };
+pub use tar::{extract_gzip, extract_tar, extract_tgz};
 pub use zip::{extract_zip, ExtractReport};
 
 #[cfg(test)]
