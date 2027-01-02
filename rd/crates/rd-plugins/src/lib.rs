@@ -23,6 +23,7 @@ pub mod inventory;
 pub mod m3u8_host;
 pub mod media;
 pub mod mediafire;
+pub mod mixcloud;
 pub mod pastebin;
 pub mod porn_embed;
 pub mod safe_linking;
@@ -66,6 +67,7 @@ fn host_plugins() -> Vec<(PluginManifest, Arc<dyn HostPlugin>)> {
             Arc::new(mediafire::MediafireCom::new()),
         ),
         (vidara::manifest(), Arc::new(vidara::VidaraTo::new())),
+        (mixcloud::manifest(), Arc::new(mixcloud::MixCloudCom::new())),
     ];
     for config in xfs::xfs_hosts() {
         plugins.push((xfs::manifest(config), Arc::new(XfsPlugin::new(config))));
@@ -138,7 +140,7 @@ mod tests {
         let manifests = builtin_manifests();
         assert_eq!(
             manifests.len(),
-            9 + xfs_hosts().len() + hosters::builtin_hosters().len() + decrypter_plugins().len()
+            10 + xfs_hosts().len() + hosters::builtin_hosters().len() + decrypter_plugins().len()
         );
         for manifest in &manifests {
             assert_manifest_valid(manifest);
@@ -161,6 +163,7 @@ mod tests {
         for id in [
             "m3u8",
             "mediafire.com",
+            "mixcloud.com",
             "vidara.to",
             "bilibilidecrypted.com",
             "soundclouddecrypted.com",
@@ -287,6 +290,11 @@ mod tests {
                 ("https://uboachan.net/a/123.html", "decrypter:UboachanNet"),
                 ("https://vidara.so/v/EAiboRJfc8FJY", "hoster:vidara.to"),
                 ("https://www.vidara.to/e/EAiboRJfc8FJY", "hoster:vidara.to"),
+                ("http://stream1.mixcloud.com/abc", "hoster:mixcloud.com"),
+                (
+                    "https://thumbnailer.mixcloud.com/unsafe/300x300/x.jpg",
+                    "hoster:mixcloud.com",
+                ),
                 (
                     "https://www.mediafire.com/folder/abcdefghijklm",
                     "decrypter:MediafireComFolder",
