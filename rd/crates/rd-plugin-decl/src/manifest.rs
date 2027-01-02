@@ -48,7 +48,6 @@ impl std::error::Error for DeclarativeLoadError {}
 /// Validated declarative plugin loaded from `<plugins_dir>/<plugin-id>/`.
 #[derive(Debug, Clone)]
 pub struct DeclarativePlugin {
-    /// Plugin directory.
     pub dir: PathBuf,
     /// Raw validated manifest.
     pub manifest: PluginManifest,
@@ -89,7 +88,6 @@ impl DeclarativePlugin {
         finish_plugin(dir, manifest, validated, program_json.as_bytes())
     }
 
-    /// Plugin identifier.
     pub fn id(&self) -> &PluginId {
         &self.validated.id
     }
@@ -99,7 +97,6 @@ impl DeclarativePlugin {
         self.validated.kind
     }
 
-    /// Registry descriptor for this plugin.
     pub fn descriptor(&self) -> PluginDescriptor {
         PluginDescriptor {
             id: self.validated.id.clone(),
@@ -144,12 +141,10 @@ pub struct LoadedDeclarative {
 }
 
 impl LoadedDeclarative {
-    /// Plugin identifier.
     pub fn id(&self) -> &PluginId {
         self.plugin.id()
     }
 
-    /// Registry descriptor.
     pub fn descriptor(&self) -> PluginDescriptor {
         self.plugin.descriptor()
     }

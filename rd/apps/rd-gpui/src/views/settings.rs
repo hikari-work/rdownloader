@@ -120,18 +120,14 @@ pub const GENERAL_NAMESPACE: &str = "general";
 /// Default value of a config field.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum FieldDefault {
-    /// Integer default.
     Int(i64),
-    /// Boolean default.
     Bool(bool),
-    /// String default.
     Str(&'static str),
     /// Static JSON literal default for list and object fields.
     Json(&'static str),
 }
 
 impl FieldDefault {
-    /// JSON value of the default.
     pub fn value(self) -> Value {
         match self {
             Self::Int(v) => Value::from(v),
@@ -320,12 +316,7 @@ pub enum SettingsError {
     UnknownKey(String),
     /// Key is not registered in any settings panel.
     #[error("unknown settings field: {namespace}.{key}")]
-    UnknownField {
-        /// Config namespace.
-        namespace: String,
-        /// Config key.
-        key: String,
-    },
+    UnknownField { namespace: String, key: String },
     /// Value did not match the field type or bounds.
     #[error("invalid value for {key}: {reason_key}")]
     Invalid {
@@ -334,7 +325,6 @@ pub enum SettingsError {
         /// `rd-i18n` reason key.
         reason_key: &'static str,
     },
-    /// Backend rejected the command.
     #[error("backend error: {0}")]
     Backend(#[from] ServiceError),
 }
@@ -359,7 +349,6 @@ impl GeneralSettingsModel {
         Self { values }
     }
 
-    /// Current value for a field key.
     pub fn value(&self, key: &str) -> Option<&Value> {
         self.values.get(key)
     }
@@ -371,7 +360,6 @@ impl GeneralSettingsModel {
             .filter_map(|d| self.values.get(d.key).map(|v| (d.key, v)))
     }
 
-    /// Validates a candidate value for a General field.
     pub fn validate(key: &'static str, value: &Value) -> Result<(), SettingsError> {
         let Some(def) = general_field(key) else {
             return Err(SettingsError::UnknownKey(key.to_owned()));
@@ -437,7 +425,6 @@ impl GeneralSettingsModel {
         Ok(())
     }
 
-    /// Default value for `key`.
     pub fn default_value(key: &str) -> Option<Value> {
         general_field(key).map(|d| d.default.value())
     }
@@ -546,13 +533,10 @@ impl SettingsFieldKind {
 /// advanced-settings table (doc 16 §8).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum EditorKind {
-    /// Checkbox.
     Checkbox,
-    /// Toggle switch.
     Toggle,
     /// Numeric spinner clamped to the field bounds.
     Spinner,
-    /// Plain text field.
     Text,
     /// Masked password field.
     Password,
@@ -560,7 +544,6 @@ pub enum EditorKind {
     Enum,
     /// Folder/path chooser field.
     Folder,
-    /// Color picker.
     Color,
     /// Structured JSON value editor.
     Value,
@@ -577,9 +560,7 @@ pub struct SettingsFieldDef {
     pub title_key: &'static str,
     /// Input shape and validation.
     pub kind: SettingsFieldKind,
-    /// Default value.
     pub default: FieldDefault,
-    /// True when changing the value needs a restart.
     pub requires_restart: bool,
     /// Editor control for the value.
     pub editor: EditorKind,
@@ -593,12 +574,10 @@ impl SettingsFieldDef {
         format!("{}.{}", self.namespace, self.key)
     }
 
-    /// Default value as JSON.
     pub fn default_value(&self) -> Value {
         self.default.value()
     }
 
-    /// Validates a candidate value against this field.
     pub fn validate_value(&self, value: &Value) -> Result<(), SettingsError> {
         self.kind
             .validate(value)
@@ -1646,7 +1625,6 @@ impl SettingsModel {
         Self { values }
     }
 
-    /// Current value for a field.
     pub fn value(&self, namespace: &'static str, key: &'static str) -> Option<&Value> {
         self.values.get(&(namespace, key))
     }
@@ -1666,7 +1644,6 @@ impl SettingsModel {
             .collect()
     }
 
-    /// Validates a candidate value for any panel field.
     pub fn validate(
         namespace: &'static str,
         key: &'static str,
@@ -1716,7 +1693,6 @@ impl SettingsModel {
         Ok(())
     }
 
-    /// Default value for a field in any panel.
     pub fn default_value(namespace: &str, key: &str) -> Option<Value> {
         field_def(namespace, key).map(|def| def.default_value())
     }

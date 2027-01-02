@@ -54,7 +54,6 @@ impl Default for MockHttp {
 }
 
 impl MockHttp {
-    /// Empty scripted transport.
     pub fn new() -> Self {
         Self {
             transport: Arc::new(FixtureTransport::new()),
@@ -83,7 +82,6 @@ impl MockHttp {
         self
     }
 
-    /// Engine driving this fixture transport.
     pub fn engine(&self) -> rd_http::HttpEngine {
         fixture_engine(&self.transport)
     }
@@ -93,7 +91,6 @@ impl MockHttp {
         Arc::new(self.engine())
     }
 
-    /// Requests recorded so far.
     pub fn recorded(&self) -> Vec<RecordedRequest> {
         self.transport.recorded()
     }
@@ -103,7 +100,6 @@ impl MockHttp {
         self.transport.remaining()
     }
 
-    /// Total requests received.
     pub fn request_count(&self) -> usize {
         self.transport.request_count()
     }
@@ -153,7 +149,6 @@ impl MockPluginContext {
         }
     }
 
-    /// Select the invocation environment.
     pub fn env(mut self, env: PluginEnvironment) -> Self {
         self.env = env;
         self
@@ -187,7 +182,6 @@ impl MockPluginContext {
         self
     }
 
-    /// Replace the config store.
     pub fn config(mut self, config: Arc<MemoryPluginConfigStore>) -> Self {
         self.config = config;
         self
@@ -207,36 +201,30 @@ impl MockPluginContext {
         self
     }
 
-    /// Replace the deterministic clock.
     pub fn clock(mut self, clock: Arc<FixedClock>) -> Self {
         self.clock = clock;
         self
     }
 
-    /// Replace the cancellation token.
     pub fn cancel(mut self, cancel: CancellationToken) -> Self {
         self.cancel = cancel;
         self
     }
 
-    /// Replace the logger.
     pub fn logger(mut self, logger: PluginLogger) -> Self {
         self.logger = logger;
         self
     }
 
-    /// Replace the scratch directory.
     pub fn temp_dir(mut self, temp_dir: PathBuf) -> Self {
         self.temp_dir = temp_dir;
         self
     }
 
-    /// Shared fixture transport.
     pub fn mock_http(&self) -> &MockHttp {
         &self.mock_http
     }
 
-    /// Shared in-memory config store.
     pub fn config_store(&self) -> &Arc<MemoryPluginConfigStore> {
         &self.config
     }
@@ -408,7 +396,6 @@ impl CrawlHarness {
         self
     }
 
-    /// Replace the config store.
     pub fn config(mut self, config: Arc<MemoryPluginConfigStore>) -> Self {
         self.config = config;
         self

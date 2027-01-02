@@ -19,7 +19,6 @@ use super::generic_common::{check_cancel, crawled_link};
 use crate::html;
 use crate::http_util::{map_http_error, plugin_profile};
 
-/// Stable GenericM3u8Decrypter plugin id.
 pub const M3U8_ID: &str = "decrypter:GenericM3u8Decrypter";
 
 /// Legacy URL pattern from the annotation.
@@ -77,7 +76,6 @@ fn crawl_speed_mode(cx: &CrawlContext) -> CrawlSpeedMode {
         .unwrap_or_default()
 }
 
-/// Manifest for `GenericM3u8Decrypter`.
 pub fn manifest() -> PluginManifest {
     PluginManifest {
         id: M3U8_ID.to_string(),
@@ -542,7 +540,7 @@ fn build_variant_name(
     }
 }
 
-/// Parse master or media playlist and emit HLS child links.
+/// HLS playlist decrypter.
 pub struct GenericM3u8Decrypter {
     id: PluginId,
 }
@@ -554,7 +552,6 @@ impl Default for GenericM3u8Decrypter {
 }
 
 impl GenericM3u8Decrypter {
-    /// Create the plugin prototype.
     pub fn new() -> Self {
         Self {
             id: PluginId::decrypter("GenericM3u8Decrypter"),

@@ -139,7 +139,6 @@ impl Account {
         }
     }
 
-    /// Sets the plugin id assigned to this account.
     pub fn with_plugin_id(mut self, plugin_id: PluginId) -> Self {
         self.plugin_id = Some(plugin_id);
         self
@@ -530,12 +529,10 @@ mod tests {
         assert!(!a.set_error(AccountError::TempDisabled, 60_000, Some("wait".into()), now));
         assert_eq!(a.tmp_disabled_timeout, now + 60_000);
 
-        // Non-TempDisabled clears the timeout.
         assert!(a.set_error(AccountError::Expired, 0, None, now));
         assert_eq!(a.tmp_disabled_timeout, -1);
         assert_eq!(a.error_string, None);
 
-        // Lazy clear mutates and reports changed.
         assert!(a.set_error(AccountError::TempDisabled, 5_000, None, now));
         let (err, changed) = a.resolve_error(now + 5_000);
         assert_eq!(err, None);

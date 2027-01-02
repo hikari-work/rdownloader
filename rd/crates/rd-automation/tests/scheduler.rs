@@ -123,11 +123,9 @@ fn due_entries_fires_once_per_tick_and_ignores_disabled() {
 fn first_delay_aligns_to_second_zero() {
     let clock = FixedClock::new(1_700_000_000_000); // second 20
     assert_eq!(first_delay_seconds(clock.now_ms()), 40);
-    let aligned = FixedClock::new(1_700_000_040_000); // second 40? 1_700_000_040 mod 60 = 40? compute below
     let base = 1_700_000_040_000i64;
     let sec = (base / 1000) % 60;
     assert_eq!(first_delay_seconds(base), 60 - sec as u64);
     assert_eq!(first_delay_seconds(1_700_000_040_000 - sec * 1000), 60);
     assert_eq!(first_delay_seconds(1_700_000_000_000 + 39_000), 1);
-    let _ = aligned;
 }

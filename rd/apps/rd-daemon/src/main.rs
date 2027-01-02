@@ -9,7 +9,7 @@ use rd_core::LinkOrigin;
 use rd_host::cli::CliAction;
 use rd_host::{
     apply_config, parse_daemon_from, resolve_home, try_forward, Cli, CliCommand, CliError, Host,
-    HostHandle, HostMode, InstanceError, InstanceGuard, RuntimeBuilder, FORWARD_TIMEOUT,
+    HostHandle, InstanceError, InstanceGuard, RuntimeBuilder, FORWARD_TIMEOUT,
 };
 
 type ForwardItem = (Vec<String>, std::sync::mpsc::SyncSender<Result<(), String>>);
@@ -173,12 +173,7 @@ async fn run(cli: Cli, raw_args: Vec<String>) -> i32 {
         }
     };
 
-    let host = match RuntimeBuilder::new()
-        .home(&home)
-        .mode(HostMode::Headless)
-        .build()
-        .await
-    {
+    let host = match RuntimeBuilder::new().home(&home).build().await {
         Ok(host) => host,
         Err(err) => {
             eprintln!("host start failed: {err}");

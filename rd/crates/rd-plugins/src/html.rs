@@ -8,7 +8,6 @@ use url::Url;
 /// Filename used when neither headers nor URL yield a usable name.
 pub(crate) const UNKNOWN_FILENAME: &str = "unknownFileName";
 
-/// Parsed HTML form.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Form {
     pub action: String,
@@ -16,7 +15,6 @@ pub(crate) struct Form {
     pub inputs: Vec<(String, String)>,
 }
 
-/// Parsed `<a>` attribute subset.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(crate) struct Anchor {
     pub href: String,

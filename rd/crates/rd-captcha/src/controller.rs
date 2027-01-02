@@ -27,23 +27,16 @@ use crate::stats::{CaptchaCounter, CaptchaStatsStore, InMemoryCaptchaStatsStore,
 
 /// Event topics published on the shared `EventBus` (docs §17).
 pub mod event_topics {
-    /// Challenge accepted for scheduling.
     pub const CAPTCHA_REQUESTED: &str = "captcha.requested";
-    /// Challenge solved.
     pub const CAPTCHA_SOLVED: &str = "captcha.solved";
-    /// Challenge skipped.
     pub const CAPTCHA_SKIPPED: &str = "captcha.skipped";
-    /// Challenge timed out.
     pub const CAPTCHA_TIMEOUT: &str = "captcha.timeout";
-    /// Solver started for a challenge.
     pub const CAPTCHA_SOLVER_STARTED: &str = "captcha.solver.started";
-    /// Statistics changed.
     pub const CAPTCHA_STATS_CHANGED: &str = "captcha.stats.changed";
 }
 
 /// Validates solver answers before returning them to the plugin.
 pub trait AnswerValidator: Send + Sync {
-    /// Classify the answer for the challenge.
     fn validate(&self, challenge: &CaptchaChallenge, answer: &CaptchaAnswer) -> ValidationResult;
 }
 
@@ -66,16 +59,11 @@ pub enum CaptchaError {
     /// Every solver was vetoed or none registered.
     #[error("no solver available")]
     NoSolver {
-        /// Vetoed solvers with reasons.
         vetoed: Vec<(CaptchaSolverId, ChallengeVetoReason)>,
     },
     /// Challenge timeout reached with a configured action.
     #[error("timed out ({action})")]
-    TimedOut {
-        /// Configured timeout action.
-        action: TimeoutAction,
-    },
-    /// Challenge skipped.
+    TimedOut { action: TimeoutAction },
     #[error("skipped ({0})")]
     Skipped(SkipRequest),
     /// Wrapper cancel token fired.
@@ -219,19 +207,16 @@ impl ChallengeController {
         }
     }
 
-    /// Use an explicit statistics store.
     pub fn with_stats(mut self, stats: Arc<dyn CaptchaStatsStore>) -> Self {
         self.stats = stats;
         self
     }
 
-    /// Publish lifecycle events on `events`.
     pub fn with_events(mut self, events: Arc<EventBus>) -> Self {
         self.events = Some(events);
         self
     }
 
-    /// Use an explicit answer validator.
     pub fn with_validator(mut self, validator: Arc<dyn AnswerValidator>) -> Self {
         self.validator = RwLock::new(validator);
         self
@@ -256,18 +241,15 @@ impl ChallengeController {
         }
     }
 
-    /// Register a solver and return `self` (builder style).
     pub fn with_solver(self, solver: Arc<dyn CaptchaSolver>) -> Self {
         self.register_solver(solver);
         self
     }
 
-    /// Replace the config snapshot.
     pub fn refresh_config(&self, settings: CaptchaSettings) {
         *self.settings.write().expect("settings lock poisoned") = settings;
     }
 
-    /// Replace the user solver order override.
     pub fn set_solver_order(&self, order: Vec<CaptchaSolverId>) {
         self.settings
             .write()
@@ -275,7 +257,6 @@ impl ChallengeController {
             .solver_order = order;
     }
 
-    /// Current settings snapshot.
     pub fn settings(&self) -> CaptchaSettings {
         self.settings
             .read()
@@ -283,7 +264,6 @@ impl ChallengeController {
             .clone()
     }
 
-    /// Update silent-mode state.
     pub fn set_silent_mode(&self, mode: SilentModeState) {
         self.runtime
             .lock()
@@ -291,7 +271,6 @@ impl ChallengeController {
             .silent_mode = mode;
     }
 
-    /// Update browser solver readiness.
     pub fn set_browser_available(&self, available: bool) {
         self.runtime
             .lock()
@@ -299,7 +278,6 @@ impl ChallengeController {
             .browser_available = available;
     }
 
-    /// Update MyJDownloader remote solver availability.
     pub fn set_myjd_available(&self, available: bool) {
         self.runtime
             .lock()
@@ -307,12 +285,10 @@ impl ChallengeController {
             .myjd_available = available;
     }
 
-    /// Replace the answer validator.
     pub fn set_validator(&self, validator: Arc<dyn AnswerValidator>) {
         *self.validator.write().expect("validator lock poisoned") = validator;
     }
 
-    /// Add a blacklist entry.
     pub fn add_blacklist(&self, entry: BlacklistEntry) {
         self.blacklist
             .lock()
@@ -320,7 +296,6 @@ impl ChallengeController {
             .add(entry);
     }
 
-    /// Clear session-only blacklist entries.
     pub fn clear_session_blacklist(&self) -> usize {
         self.blacklist
             .lock()
@@ -328,7 +303,6 @@ impl ChallengeController {
             .clear_session()
     }
 
-    /// Snapshot of blacklist entries.
     pub fn blacklist_entries(&self) -> Vec<BlacklistEntry> {
         self.blacklist
             .lock()
@@ -337,12 +311,10 @@ impl ChallengeController {
             .to_vec()
     }
 
-    /// Statistics store handle.
     pub fn stats(&self) -> Arc<dyn CaptchaStatsStore> {
         self.stats.clone()
     }
 
-    /// Allocate the next captcha id from the injected generator.
     pub fn next_captcha_id(&self) -> CaptchaId {
         self.ids.next_captcha()
     }
@@ -374,7 +346,6 @@ impl ChallengeController {
         self.clock.now_ms() >= deadline_ms
     }
 
-    /// Active admitted challenge count.
     pub fn active_count(&self) -> usize {
         self.admission
             .lock()
@@ -839,9 +810,7 @@ impl ChallengeController {
             mut challenge,
             timeout_ms,
             login,
-            cancel: request_cancel,
         } = req;
-        let _ = request_cancel;
         if id.0 != 0 {
             challenge.id = id;
         } else if challenge.id.0 == 0 {
@@ -984,12 +953,10 @@ pub struct ChallengeControllerHandle {
 }
 
 impl ChallengeControllerHandle {
-    /// Wrap a controller.
     pub fn new(controller: Arc<ChallengeController>) -> Self {
         Self { controller }
     }
 
-    /// Borrow the wrapped controller.
     pub fn controller(&self) -> &Arc<ChallengeController> {
         &self.controller
     }

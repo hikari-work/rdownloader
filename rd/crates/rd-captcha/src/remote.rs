@@ -26,7 +26,6 @@ pub const MYJD_SUPPORTED_KINDS: &[CaptchaKind] = &[
 /// Remote solving transport (MyJDownloader device connection or local API).
 #[async_trait]
 pub trait MyJdRemoteSolver: Send + Sync {
-    /// Solve the challenge remotely.
     async fn solve_remote(
         &self,
         challenge: &CaptchaChallenge,
@@ -57,7 +56,6 @@ impl MyJdRemoteService {
         }
     }
 
-    /// Override the solver id.
     pub fn with_id(mut self, id: CaptchaSolverId) -> Self {
         self.id = id;
         self

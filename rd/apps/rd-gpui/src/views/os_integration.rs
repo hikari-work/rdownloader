@@ -31,28 +31,19 @@ fn config_bool(state: &AppState, namespace: &str, key: &str, default: bool) -> b
 pub enum BubbleKind {
     /// New links arrived in the Linkgrabber.
     NewLinks,
-    /// Reconnect sequence started.
     ReconnectStart,
-    /// An application update is available.
     UpdateAvailable,
-    /// External captcha solver credits are low.
     LowCaptchaCredits,
-    /// A container file was loaded.
     ContainerLoaded,
-    /// A download started.
     DownloadStarted,
-    /// Downloads stopped.
     DownloadStopped,
     /// Start/pause/stop toggle feedback.
     StartPauseStop,
-    /// A captcha challenge appeared in the background.
     CaptchaInBackground,
-    /// External captcha solver state changed.
     CaptchaSolverState,
 }
 
 impl BubbleKind {
-    /// Number of variants.
     pub const COUNT: usize = 10;
     /// All variants in documentation order.
     pub const ALL: [Self; Self::COUNT] = [
@@ -156,13 +147,9 @@ impl BubbleKind {
 /// Screen anchor for the bubble stack.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default)]
 pub enum BubbleAnchor {
-    /// Top-left corner.
     TopLeft,
-    /// Top-right corner.
     TopRight,
-    /// Bottom-left corner.
     BottomLeft,
-    /// Bottom-right corner.
     BottomRight,
     /// Platform default; resolves to bottom-right per doc 16 §7.6.
     #[default]
@@ -369,7 +356,6 @@ impl Bubble {
         self.timeout_ms > 0 && now_ms.saturating_sub(self.created_ms) >= self.timeout_ms
     }
 
-    /// Marks the bubble dismissed.
     pub fn dismiss(&mut self) {
         self.dismissed = true;
     }
@@ -378,7 +364,6 @@ impl Bubble {
 /// Ordered bubble stack with per-event gating, expiry and silent suppression.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct BubbleStack {
-    /// Active configuration.
     pub config: BubbleConfig,
     bubbles: Vec<Bubble>,
     next_id: u64,
@@ -409,7 +394,6 @@ impl BubbleStack {
         stack
     }
 
-    /// Updates silent-mode suppression state.
     pub fn set_silent_mode(&mut self, silent_mode: bool) {
         self.silent_mode = silent_mode;
     }
@@ -487,7 +471,6 @@ impl BubbleStack {
         self.bubbles.len()
     }
 
-    /// True when no bubbles are retained.
     pub fn is_empty(&self) -> bool {
         self.bubbles.is_empty()
     }
@@ -536,9 +519,7 @@ impl TrayConfig {
 pub enum TrayAction {
     /// Pause running downloads or start the queue.
     PauseStart,
-    /// Trigger reconnect.
     Reconnect,
-    /// Check for updates.
     Update,
     /// Global premium accounts toggle.
     GlobalPremium,
@@ -556,7 +537,6 @@ pub enum TrayAction {
     EditorParallelDownloadsPerHost,
     /// Inline editor: speed limit.
     EditorSpeedLimit,
-    /// Exit the application.
     Exit,
 }
 
@@ -583,7 +563,6 @@ impl TrayAction {
 /// One rendered tray menu entry.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct TrayMenuEntry {
-    /// Action identifier.
     pub action: TrayAction,
     /// Stable string id for menu structure persistence.
     pub action_id: &'static str,
@@ -672,13 +651,10 @@ impl TrayAvailability {
 /// Complete tray projection: availability, menu entries and tooltip.
 #[derive(Clone, Debug, PartialEq)]
 pub struct TrayModel {
-    /// Availability and fallback state.
     pub availability: TrayAvailability,
     /// Menu entries in legacy order, always populated for fallback use.
     pub entries: Vec<TrayMenuEntry>,
-    /// Hover tooltip values.
     pub tooltip: TrayTooltip,
-    /// Active tray preferences.
     pub config: TrayConfig,
 }
 
@@ -794,11 +770,8 @@ pub enum OnCloseAction {
     /// Ask the user and remember the answer when requested.
     #[default]
     Ask,
-    /// Exit the application.
     Exit,
-    /// Hide to the tray.
     ToTray,
-    /// Minimize to the taskbar.
     ToTaskbar,
 }
 
@@ -833,10 +806,8 @@ impl OnCloseAction {
 /// Action taken when the main window minimizes.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default, Serialize, Deserialize)]
 pub enum OnMinimizeAction {
-    /// Minimize to the taskbar.
     #[default]
     ToTaskbar,
-    /// Hide to the tray.
     ToTray,
 }
 
@@ -869,11 +840,8 @@ impl OnMinimizeAction {
 pub enum CloseResolution {
     /// Prompt the user (ask dialog enabled and not suppressed by "don't ask again").
     Ask,
-    /// Exit the process.
     Exit,
-    /// Hide the window to the tray.
     ToTray,
-    /// Minimize the window to the taskbar.
     ToTaskbar,
     /// Tray is unavailable: show the one-time notice, then exit.
     NoticeThenExit {
@@ -1080,7 +1048,6 @@ impl PasswordProtection {
         self.enabled && self.hash.is_some()
     }
 
-    /// Window is currently locked behind the password prompt.
     pub fn is_locked(&self) -> bool {
         self.locked && self.is_protected()
     }
@@ -1142,9 +1109,7 @@ impl PasswordProtection {
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ForwardedAction {
-    /// Bring the main window to front.
     Focus,
-    /// Minimize the main window.
     Minimize,
 }
 
@@ -1202,7 +1167,6 @@ pub struct ForwardedQueue {
 }
 
 impl ForwardedQueue {
-    /// Empty queue.
     pub fn new() -> Self {
         Self::default()
     }
@@ -1229,12 +1193,10 @@ impl ForwardedQueue {
         self.pending.take()
     }
 
-    /// Drops the pending action.
     pub fn clear(&mut self) {
         self.pending = None;
     }
 
-    /// True when no action waits.
     pub fn is_empty(&self) -> bool {
         self.pending.is_none()
     }

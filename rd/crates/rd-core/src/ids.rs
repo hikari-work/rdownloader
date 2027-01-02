@@ -227,7 +227,6 @@ pub struct TimeIdGen {
 
 impl TimeIdGen {
     pub fn new(clock: Arc<dyn crate::clock::Clock>, high_water: u64) -> Self {
-        let _ = clock.now_ms();
         Self {
             last: AtomicU64::new(high_water),
             clock,

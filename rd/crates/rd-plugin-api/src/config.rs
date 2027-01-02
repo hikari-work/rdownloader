@@ -482,7 +482,6 @@ impl ConfigProperty {
         Ok(())
     }
 
-    /// Validate `value` against this property schema.
     pub fn validate(&self, key: &str, value: &Value) -> Result<(), ConfigError> {
         self.validate_type_and_bounds(key, value)?;
         if let Some(choices) = &self.choices {
@@ -498,7 +497,6 @@ impl ConfigProperty {
 
 /// Per-plugin key/value config store; unknown keys are preserved.
 pub trait PluginConfigStore: Send + Sync {
-    /// Read a value.
     fn get(&self, key: &str) -> Option<Value>;
     /// Validate and write a value.
     fn set(&self, key: &str, value: Value) -> Result<(), ConfigError>;
@@ -506,7 +504,6 @@ pub trait PluginConfigStore: Send + Sync {
     fn remove(&self, key: &str) -> Result<(), ConfigError>;
     /// All stored keys in deterministic order.
     fn keys(&self) -> Vec<String>;
-    /// Snapshot of all stored values.
     fn snapshot(&self) -> BTreeMap<String, Value> {
         self.keys()
             .into_iter()
@@ -556,7 +553,6 @@ impl MemoryPluginConfigStore {
         }
     }
 
-    /// Build from an optional schema.
     pub fn from_schema(schema: Option<ConfigSchema>) -> Self {
         match schema {
             Some(schema) => Self::with_schema(schema),

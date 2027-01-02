@@ -879,7 +879,7 @@ impl LinkFilterRule {
     }
 }
 
-// ---- pattern engine (docs 13 §2.2) ----
+// Pattern engine (docs 13 §2.2).
 
 /// Pattern compilation failure.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
@@ -935,7 +935,6 @@ impl CompiledRegex {
         }
     }
 
-    /// Match type this filter was compiled with.
     pub(crate) fn match_type(&self) -> MatchType {
         self.match_type
     }
@@ -945,7 +944,6 @@ impl CompiledRegex {
         self.regex.captures_len().saturating_sub(1)
     }
 
-    /// Compiled regex source text.
     pub fn pattern(&self) -> &str {
         self.regex.as_str()
     }
@@ -1038,7 +1036,7 @@ pub(crate) fn translate_wildcard(raw: &str) -> String {
     out
 }
 
-// ---- small JSON tolerance helpers ----
+// Small JSON tolerance helpers.
 
 pub(crate) fn null_as_empty_string<'de, D: Deserializer<'de>>(
     deserializer: D,

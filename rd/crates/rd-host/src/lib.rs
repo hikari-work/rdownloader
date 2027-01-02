@@ -12,7 +12,7 @@ pub mod instance;
 
 pub use builder::{
     config_summary, crate_versions, resolve_home, snapshot_link_count, DownloadCleanup, GateState,
-    Gates, GrabberCleanup, Host, HostError, HostHandle, HostMode, HostSnapshot, RuntimeBuilder,
+    Gates, GrabberCleanup, Host, HostError, HostHandle, HostSnapshot, RuntimeBuilder,
     ShutdownReport,
 };
 pub use cli::{

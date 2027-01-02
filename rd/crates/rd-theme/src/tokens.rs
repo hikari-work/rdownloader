@@ -12,7 +12,6 @@ pub enum ThemeVariant {
 }
 
 impl ThemeVariant {
-    /// Returns the token map for this variant.
     pub fn tokens(self) -> ThemeTokens {
         match self {
             Self::Light => ThemeTokens::light(),
@@ -33,57 +32,38 @@ pub struct ThemeTokens {
     pub muted: Rgba,
     /// Disabled text and glyphs (legacy anchor `#A0A0A0` in light).
     pub disabled: Rgba,
-    /// Base surface background.
     pub surface: Rgba,
-    /// Borders and separators.
     pub border: Rgba,
     /// Accent / focus and selection color.
     pub accent: Rgba,
-    /// Keyboard focus ring.
     pub focus_ring: Rgba,
-    /// Success status.
     pub success: Rgba,
-    /// Warning status.
     pub warning: Rgba,
-    /// Error status.
     pub error: Rgba,
-    /// Info status.
     pub info: Rgba,
     /// Alternate table row background.
     pub row_alternate: Rgba,
     /// Selected/highlighted package row background.
     pub row_highlight: Rgba,
-    /// Drop target highlight.
     pub drop_highlight: Rgba,
-    /// Progress bar track.
     pub progress_track: Rgba,
-    /// Progress bar fill.
     pub progress_fill: Rgba,
-    /// Speed meter line.
     pub speed_meter: Rgba,
-    /// Scrollbar thumb.
     pub scrollbar_thumb: Rgba,
     /// Menus, toolbars and panel chrome.
     pub panel: Rgba,
-    /// Table header background.
     pub table_header: Rgba,
     /// Table grid/body lines.
     pub table_grid: Rgba,
     /// Table header grid lines.
     pub header_grid: Rgba,
-    /// Selected row background.
     pub selected_row: Rgba,
-    /// Package row background.
     pub package_row: Rgba,
-    /// Hovered row background.
     pub hover_row: Rgba,
-    /// Tooltip background.
     pub tooltip_bg: Rgba,
-    /// Tooltip foreground.
     pub tooltip_fg: Rgba,
     /// Panel separator line.
     pub separator: Rgba,
-    /// Toolbar separator line.
     pub toolbar_separator: Rgba,
     /// Menu accelerator text.
     pub menu_accelerator: Rgba,
@@ -96,7 +76,6 @@ pub struct ThemeTokens {
 }
 
 impl ThemeTokens {
-    /// Light theme tokens.
     pub fn light() -> Self {
         Self {
             fg: Rgba::from_rgb(0x20_2020),
@@ -135,7 +114,6 @@ impl ThemeTokens {
         }
     }
 
-    /// Dark theme tokens.
     pub fn dark() -> Self {
         Self {
             fg: Rgba::from_rgb(0xE6_EDF3),
@@ -174,7 +152,6 @@ impl ThemeTokens {
         }
     }
 
-    /// Returns the token map for `variant`.
     pub fn for_variant(variant: ThemeVariant) -> Self {
         variant.tokens()
     }

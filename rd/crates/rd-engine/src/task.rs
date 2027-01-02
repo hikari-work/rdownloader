@@ -51,7 +51,6 @@ pub struct TaskConfig {
     pub buffer_bytes: usize,
     /// Required free space beyond remaining bytes.
     pub forced_free_space: u64,
-    /// Global `IfFileExistsAction`.
     pub if_file_exists: IfFileExistsAction,
     /// Apply the server `Last-Modified` timestamp after download.
     pub apply_last_modified: bool,
@@ -159,13 +158,10 @@ impl ExistsPrompt for SkipExistsPrompt {
 /// Progress callback payload (also published on `downloads.link.progress`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LinkProgress {
-    /// Link id.
     pub link_id: LinkId,
-    /// Package id.
     pub package_id: PackageId,
     /// Verified bytes written so far.
     pub bytes_loaded: i64,
-    /// Known total size.
     pub bytes_total: Option<i64>,
     /// Current speed estimate (0 when unknown).
     pub speed_bps: u64,
@@ -173,23 +169,15 @@ pub struct LinkProgress {
 
 /// Shared dependencies for link tasks.
 pub struct TaskDeps {
-    /// HTTP client.
     pub http: Arc<dyn HttpClient>,
     /// Optional store for progress/final persistence.
     pub store: Option<Arc<Store>>,
-    /// Event bus.
     pub events: Arc<EventBus>,
-    /// Clock.
     pub clock: SharedClock,
-    /// Task configuration.
     pub config: TaskConfig,
-    /// Shared speed limiter.
     pub limiter: SpeedLimiter,
-    /// Checksum helper.
     pub checksummer: Checksummer,
-    /// Disk free-space provider.
     pub free_space: Arc<dyn FreeSpaceProvider>,
-    /// Collision prompt.
     pub exists_prompt: Arc<dyn ExistsPrompt>,
     /// Base browser profile (cookies/headers).
     pub profile: BrowserProfile,
@@ -201,15 +189,12 @@ pub struct TaskDeps {
 
 /// Input for one link download.
 pub struct TaskInput {
-    /// Link to download.
     pub link: DownloadLink,
-    /// Destination folder.
     pub folder: PathBuf,
     /// Host plugin, when resolved from the registry.
     pub plugin: Option<Arc<dyn HostPlugin>>,
     /// Plugin context, required when `plugin` is present.
     pub plugin_ctx: Option<Arc<PluginContext>>,
-    /// Optional account handle.
     pub account: Option<AccountHandle>,
     /// Store resume ranges hint fallback when the sidecar is missing.
     pub resume_hint: Option<Vec<(u64, u64)>>,
@@ -220,13 +205,11 @@ pub struct TaskInput {
 pub enum TaskOutcome {
     /// File finished, verified and renamed.
     Finished {
-        /// Final path.
         final_path: PathBuf,
         /// Terminal link state (`Finished` or `FinishedChecksum(kind)`).
         final_state: FinalLinkState,
         /// Verified hash kind, when matched.
         hash: Option<HashKind>,
-        /// Total bytes written.
         bytes_loaded: u64,
     },
     /// Stopped/aborted; `.part` and sidecar kept for resume.
@@ -235,12 +218,7 @@ pub enum TaskOutcome {
         bytes_loaded: u64,
     },
     /// Skipped with a non-terminal skip reason.
-    Skipped {
-        /// Skip reason.
-        reason: SkipReason,
-        /// Diagnostic message.
-        message: String,
-    },
+    Skipped { reason: SkipReason, message: String },
     /// Failed (terminal when `final_state` is Some, retryable otherwise).
     Failed {
         /// Candidate classification.
@@ -249,9 +227,7 @@ pub enum TaskOutcome {
         final_state: Option<FinalLinkState>,
         /// Retry wait before reselection.
         wait: Option<Duration>,
-        /// Diagnostic message.
         message: String,
-        /// Bytes written so far.
         bytes_loaded: u64,
     },
 }
@@ -259,9 +235,7 @@ pub enum TaskOutcome {
 /// Task result applied to the list by the engine.
 #[derive(Debug, Clone)]
 pub struct LinkTaskResult {
-    /// Mutated link.
     pub link: DownloadLink,
-    /// Outcome.
     pub outcome: TaskOutcome,
     /// Marked ranges when `.part` is kept for resume; `None` when no partial file remains.
     pub ranges: Option<Vec<(u64, u64)>>,
@@ -311,7 +285,6 @@ pub fn skip_reason_label(reason: SkipReason) -> &'static str {
     }
 }
 
-/// Run one link task end to end.
 pub async fn run_link_task(
     input: TaskInput,
     deps: Arc<TaskDeps>,

@@ -24,13 +24,10 @@ pub enum SearchCategory {
     Filename,
     /// Full path (download folder plus filename).
     Filepath,
-    /// Hoster name.
     Hoster,
-    /// Package name.
     Package,
     /// Link comment.
     Comment,
-    /// Package comment.
     CommentPackage,
     /// Derived plugin/status text.
     Status,
@@ -99,12 +96,10 @@ pub enum SearchError {
 pub enum SearchMatcher {
     /// ASCII/Unicode lowercased substring.
     Substring(String),
-    /// Compiled regular expression.
     Regex(Regex),
 }
 
 impl SearchMatcher {
-    /// True when `haystack` matches.
     pub fn is_match(&self, haystack: &str) -> bool {
         match self {
             Self::Substring(needle) => contains_case_insensitive(haystack, needle),
@@ -116,16 +111,13 @@ impl SearchMatcher {
 /// Search query as entered in a search field.
 #[derive(Clone, Debug, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub struct SearchQuery {
-    /// Field category to search.
     pub category: SearchCategory,
-    /// Interpretation of the text.
     pub mode: MatchMode,
     /// Raw user text.
     pub text: String,
 }
 
 impl SearchQuery {
-    /// True when there is no effective search text.
     pub fn is_empty(&self) -> bool {
         self.text.trim().is_empty()
     }
@@ -197,7 +189,6 @@ impl SearchHistory {
         }
     }
 
-    /// Capacity used for new entries.
     pub fn max_len(&self) -> usize {
         self.max_len
     }
@@ -207,12 +198,10 @@ impl SearchHistory {
         self.entries.iter().map(String::as_str)
     }
 
-    /// Number of stored entries.
     pub fn len(&self) -> usize {
         self.entries.len()
     }
 
-    /// True when no entry is stored.
     pub fn is_empty(&self) -> bool {
         self.entries.is_empty()
     }
@@ -445,17 +434,14 @@ impl SearchField {
         &self.completion
     }
 
-    /// Active category.
     pub fn category(&self) -> SearchCategory {
         self.category
     }
 
-    /// Active match mode.
     pub fn mode(&self) -> MatchMode {
         self.mode
     }
 
-    /// Popup direction.
     pub fn direction(&self) -> PopupDirection {
         self.direction
     }
@@ -470,7 +456,6 @@ impl SearchField {
         self.debounce_ms = ms.clamp(MIN_DEBOUNCE_MS, MAX_DEBOUNCE_MS);
     }
 
-    /// True when the history popup is open.
     pub fn popup_open(&self) -> bool {
         self.popup_open
     }
@@ -480,12 +465,10 @@ impl SearchField {
         self.popup_selected
     }
 
-    /// History store.
     pub fn history(&self) -> &SearchHistory {
         &self.history
     }
 
-    /// Current query representation.
     pub fn query(&self) -> SearchQuery {
         SearchQuery {
             category: self.category,

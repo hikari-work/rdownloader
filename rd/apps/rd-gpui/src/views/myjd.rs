@@ -13,15 +13,10 @@ pub const DEFAULT_MYJD_PORT: u16 = 3129;
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum MyJdField {
-    /// Email address.
     Email,
-    /// Account password.
     Password,
-    /// Device name.
     DeviceName,
-    /// Manual local port.
     LocalPort,
-    /// Manual remote port.
     RemotePort,
 }
 
@@ -51,7 +46,6 @@ impl MyJdField {
 /// Editable MyJD connect form.
 #[derive(Clone, PartialEq, Eq)]
 pub struct MyJdConnectForm {
-    /// Account email.
     pub email: String,
     /// Account password; redacted in `Debug`.
     pub password: String,
@@ -59,7 +53,6 @@ pub struct MyJdConnectForm {
     pub device_name: String,
     /// Connect automatically on startup.
     pub auto_connect: bool,
-    /// Direct connection mode.
     pub direct_connect_mode: DirectConnectMode,
     /// Manual local port text.
     pub local_port: String,
@@ -82,7 +75,6 @@ impl std::fmt::Debug for MyJdConnectForm {
 }
 
 impl MyJdConnectForm {
-    /// Empty form with the default manual ports.
     pub fn new(device_name: impl Into<String>) -> Self {
         Self {
             email: String::new(),
@@ -95,7 +87,6 @@ impl MyJdConnectForm {
         }
     }
 
-    /// Validates the form and builds the connect request.
     pub fn validate(&self) -> Result<MyJdConnectRequest, Vec<MyJdField>> {
         let mut errors = Vec::new();
         if !is_valid_email(&self.email) {
@@ -131,12 +122,10 @@ impl MyJdConnectForm {
         })
     }
 
-    /// Validated connect command.
     pub fn connect_command(&self) -> Result<UiCommand, Vec<MyJdField>> {
         self.validate().map(UiCommand::MyJdConnect)
     }
 
-    /// Disconnect command.
     pub fn disconnect_command() -> UiCommand {
         UiCommand::MyJdDisconnect
     }
@@ -166,14 +155,12 @@ fn parse_port(text: &str) -> Option<u16> {
 /// Derived MyJD panel state.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MyJdViewModel {
-    /// Editable form.
     pub form: MyJdConnectForm,
     /// Connection status from the host snapshot.
     pub status: MyJdStatus,
 }
 
 impl MyJdViewModel {
-    /// Builds the view-model for `state`.
     pub fn from_state(state: &AppState, form: MyJdConnectForm) -> Self {
         Self {
             form,
@@ -191,7 +178,6 @@ impl MyJdViewModel {
         }
     }
 
-    /// True when a connect request can be sent.
     pub fn can_connect(&self) -> bool {
         !matches!(
             self.status.state,
@@ -199,7 +185,6 @@ impl MyJdViewModel {
         )
     }
 
-    /// True when a disconnect request can be sent.
     pub fn can_disconnect(&self) -> bool {
         matches!(
             self.status.state,
@@ -215,13 +200,11 @@ impl MyJdViewModel {
         self.form.connect_command()
     }
 
-    /// Disconnect command when allowed.
     pub fn disconnect(&self) -> Option<UiCommand> {
         self.can_disconnect()
             .then(MyJdConnectForm::disconnect_command)
     }
 
-    /// Sends the validated connect request through the backend.
     pub fn submit(&self, backend: &dyn AppBackend) -> Result<(), MyJdSubmitError> {
         match self.connect() {
             Ok(command) => backend.send(command).map_err(MyJdSubmitError::Backend),
@@ -234,13 +217,10 @@ impl MyJdViewModel {
 /// Error from submitting the MyJD form.
 #[derive(Debug, thiserror::Error)]
 pub enum MyJdSubmitError {
-    /// Form has invalid fields.
     #[error("invalid myjd form fields: {0:?}")]
     Invalid(Vec<MyJdField>),
-    /// Connect/disconnect is not allowed in the current state.
     #[error("myjd action not allowed in current state")]
     NotAllowed,
-    /// Backend rejected the command.
     #[error("backend error: {0}")]
     Backend(#[from] ServiceError),
 }

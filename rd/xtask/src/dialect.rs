@@ -23,7 +23,6 @@ pub const EXCEPTION_SCHEMA: u32 = 1;
 /// Exception file schema.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ExceptionFile {
-    /// Schema version.
     pub schema: u32,
     /// Entries, sorted by class then legacy pattern.
     pub exceptions: Vec<ExceptionEntry>,
@@ -56,9 +55,7 @@ pub enum DialectError {
     /// Failed writing exceptions JSON.
     #[error("failed writing exceptions to {path}: {source}")]
     Write {
-        /// Destination path.
         path: std::path::PathBuf,
-        /// Underlying I/O error.
         #[source]
         source: std::io::Error,
     },

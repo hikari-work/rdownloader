@@ -208,7 +208,6 @@ impl UpdateManifest {
         lines.join("\n").into_bytes()
     }
 
-    /// True when this manifest version is newer than `current`.
     pub fn is_newer_than(&self, current: &Version) -> bool {
         self.version > *current
     }
@@ -223,14 +222,12 @@ fn validate_artifact_url(url: &str) -> Result<(), UpdateError> {
     Ok(())
 }
 
-/// Compare two semantic version strings.
 pub fn compare_versions(a: &str, b: &str) -> Result<Ordering, UpdateError> {
     let left = Version::parse(a).map_err(|_| UpdateError::InvalidVersion(a.to_string()))?;
     let right = Version::parse(b).map_err(|_| UpdateError::InvalidVersion(b.to_string()))?;
     Ok(left.cmp(&right))
 }
 
-/// True when `candidate` is a newer version than `current`.
 pub fn is_newer_version(candidate: &str, current: &str) -> Result<bool, UpdateError> {
     compare_versions(candidate, current).map(|ordering| ordering == Ordering::Greater)
 }

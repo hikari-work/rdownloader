@@ -87,22 +87,18 @@ pub struct AdvancedRow {
     pub value: Value,
     /// Display-formatted current value; secrets masked.
     pub value_display: String,
-    /// Default value.
     pub default: Value,
     /// Display-formatted default value; secrets masked.
     pub default_display: String,
-    /// True when the current value equals the default.
     pub is_default: bool,
     search_text: String,
 }
 
 impl AdvancedRow {
-    /// Config namespace.
     pub fn namespace(&self) -> &'static str {
         self.field.namespace
     }
 
-    /// Config key.
     pub fn key(&self) -> &'static str {
         self.field.key
     }
@@ -112,17 +108,14 @@ impl AdvancedRow {
         self.field.title_key
     }
 
-    /// Input shape and validation.
     pub fn kind(&self) -> SettingsFieldKind {
         self.field.kind
     }
 
-    /// Editor control for the value.
     pub fn editor(&self) -> EditorKind {
         self.field.editor
     }
 
-    /// True when changing the value needs a restart.
     pub fn requires_restart(&self) -> bool {
         self.field.requires_restart
     }
@@ -132,7 +125,6 @@ impl AdvancedRow {
         !self.is_default
     }
 
-    /// Validates a candidate value against the field definition.
     pub fn validate(&self, value: &Value) -> Result<(), SettingsError> {
         self.field.validate_value(value)
     }
@@ -142,7 +134,6 @@ impl AdvancedRow {
         SettingsModel::set(backend, self.field.namespace, self.field.key, value)
     }
 
-    /// Sends a reset-to-default for this row.
     pub fn reset(&self, backend: &dyn AppBackend) -> Result<(), SettingsError> {
         SettingsModel::reset(backend, self.field.namespace, self.field.key)
     }
@@ -157,7 +148,6 @@ impl AdvancedRow {
 /// Rows of one interface/namespace group.
 #[derive(Clone, Debug, PartialEq)]
 pub struct AdvancedGroup {
-    /// Config namespace shared by every row.
     pub namespace: &'static str,
     /// Legacy interface simple name shown as the group header.
     pub interface: &'static str,
@@ -233,7 +223,6 @@ impl AdvancedSettingsModel {
         self.rows.len()
     }
 
-    /// Looks up a row by namespace and key.
     pub fn row(&self, namespace: &str, key: &str) -> Option<&AdvancedRow> {
         self.rows
             .iter()

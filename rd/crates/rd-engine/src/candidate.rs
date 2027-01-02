@@ -203,15 +203,12 @@ pub fn classify_final_state(
 /// One recorded candidate outcome.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HistoryEntry {
-    /// Classified outcome.
     pub result: CandidateResult,
     /// Requested wait after the attempt.
     pub wait: Option<Duration>,
     /// Absolute epoch-ms timestamp when the block expires, when timed.
     pub until_ms: Option<i64>,
-    /// Record timestamp.
     pub timestamp_ms: i64,
-    /// Optional diagnostic message.
     pub message: Option<String>,
 }
 
@@ -230,7 +227,6 @@ impl HistoryEntry {
 /// Why a candidate is currently blocked.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BlockingOutcome {
-    /// Blocking result.
     pub result: CandidateResult,
     /// Expiry timestamp; `None` means blocked forever.
     pub until_ms: Option<i64>,
@@ -248,7 +244,6 @@ pub struct CandidateHistory {
 }
 
 impl CandidateHistory {
-    /// New empty history.
     #[must_use]
     pub fn new() -> Self {
         Self::default()
@@ -257,7 +252,6 @@ impl CandidateHistory {
     /// Record an attempt outcome at `now_ms`.
     pub fn record(&mut self, result: CandidateResult, wait: Option<Duration>, now_ms: i64) {
         use CandidateResult as R;
-        let wait_ms = wait.map(|w| w.as_millis() as u64);
         let until_ms = wait.map(|w| now_ms.saturating_add(w.as_millis() as i64));
         let entry = HistoryEntry {
             result,
@@ -320,7 +314,6 @@ impl CandidateHistory {
             }
         }
         self.entries.push(entry);
-        let _ = wait_ms;
     }
 
     /// True when `result` is a temporary timed block.

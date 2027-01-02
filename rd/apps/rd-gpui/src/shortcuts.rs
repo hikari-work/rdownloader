@@ -13,67 +13,36 @@ use crate::table::NodeId;
 /// Logical keys used by the shortcut table.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Serialize, Deserialize)]
 pub enum Key {
-    /// Letter key.
     A,
-    /// Letter key.
     C,
-    /// Letter key.
     D,
-    /// Letter key.
     F,
-    /// Letter key.
     G,
-    /// Letter key.
     L,
-    /// Letter key.
     O,
-    /// Letter key.
     R,
-    /// Letter key.
     S,
-    /// Letter key.
     V,
-    /// Letter key.
     W,
-    /// Letter key.
     X,
-    /// Digit key.
     Digit1,
-    /// Digit key.
     Digit2,
-    /// Digit key.
     Digit3,
-    /// Digit key.
     Digit4,
-    /// F2 key.
     F2,
-    /// Delete key.
     Delete,
-    /// Backspace key.
     Backspace,
-    /// Enter / Return key.
     Enter,
-    /// Escape key.
     Escape,
-    /// Space key.
     Space,
-    /// Tab key.
     Tab,
-    /// Up arrow.
     Up,
-    /// Down arrow.
     Down,
-    /// Left arrow.
     Left,
-    /// Right arrow.
     Right,
-    /// Home key.
     Home,
-    /// End key.
     End,
-    /// Page Up key.
     PageUp,
-    /// Page Down key.
     PageDown,
 }
 
@@ -159,9 +128,7 @@ impl Key {
 /// Modifier key state.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default, Serialize, Deserialize)]
 pub struct Modifiers {
-    /// Control key.
     pub ctrl: bool,
-    /// Shift key.
     pub shift: bool,
     /// Alt/Option key.
     pub alt: bool,
@@ -170,42 +137,35 @@ pub struct Modifiers {
 }
 
 impl Modifiers {
-    /// No modifiers.
     pub const NONE: Self = Self {
         ctrl: false,
         shift: false,
         alt: false,
         meta: false,
     };
-    /// Control only.
     pub const CTRL: Self = Self {
         ctrl: true,
         ..Self::NONE
     };
-    /// Control and Shift.
     pub const CTRL_SHIFT: Self = Self {
         ctrl: true,
         shift: true,
         ..Self::NONE
     };
-    /// Alt only.
     pub const ALT: Self = Self {
         alt: true,
         ..Self::NONE
     };
-    /// Meta/Cmd only.
     pub const META: Self = Self {
         meta: true,
         ..Self::NONE
     };
-    /// Meta and Shift.
     pub const META_SHIFT: Self = Self {
         meta: true,
         shift: true,
         ..Self::NONE
     };
 
-    /// True when no modifier is held.
     pub fn is_empty(self) -> bool {
         !self.ctrl && !self.shift && !self.alt && !self.meta
     }
@@ -214,14 +174,11 @@ impl Modifiers {
 /// Key with modifiers.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Serialize, Deserialize)]
 pub struct KeyChord {
-    /// Base key.
     pub key: Key,
-    /// Held modifiers.
     pub mods: Modifiers,
 }
 
 impl KeyChord {
-    /// Creates a chord.
     pub const fn new(key: Key, mods: Modifiers) -> Self {
         Self { key, mods }
     }
@@ -286,7 +243,6 @@ pub enum ShortcutAction {
     FocusSearch,
     /// Inline rename of the selected node.
     Rename,
-    /// Delete selected links.
     Delete,
     /// Delete final-selection paths.
     DeleteFinal,
@@ -294,21 +250,13 @@ pub enum ShortcutAction {
     DeleteFinalShift,
     /// Select all visible rows.
     SelectAll,
-    /// Copy selected rows.
     Copy,
-    /// Cut selected rows.
     Cut,
-    /// Move rows up.
     MoveUp,
-    /// Move rows down.
     MoveDown,
-    /// Move rows to top.
     MoveTop,
-    /// Move rows to bottom.
     MoveBottom,
-    /// Next tab.
     NextTab,
-    /// Previous tab.
     PrevTab,
     /// Close the tab or window per close action.
     CloseTab,
@@ -334,7 +282,6 @@ pub enum ShortcutAction {
     SelectEnd,
     /// Switch to tab by one-based index.
     SelectTab(u8),
-    /// Remove selected search history entry.
     DeleteHistoryEntry,
     /// Rotate captcha image right.
     CaptchaRotateRight,
@@ -477,11 +424,8 @@ fn focus_allows(context: ShortcutContext, focus: FocusTarget) -> bool {
 /// One keymap row.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ShortcutBinding {
-    /// Action bound to the chord.
     pub action: ShortcutAction,
-    /// Chord that triggers the action.
     pub chord: KeyChord,
-    /// Context in which the binding is active.
     pub context: ShortcutContext,
     /// `rd-i18n` description key.
     pub description_key: &'static str,
@@ -513,7 +457,6 @@ impl Platform {
 /// User override for one action; `None` disables the shortcut.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ShortcutOverride {
-    /// Overridden action.
     pub action: ShortcutAction,
     /// New chord; `None` disables the action.
     pub chord: Option<KeyChord>,
@@ -527,13 +470,9 @@ pub enum ShortcutError {
         "shortcut {chord} is already bound to {first:?} in {context:?}; cannot bind {second:?}"
     )]
     Duplicate {
-        /// Conflicting chord.
         chord: KeyChord,
-        /// Context of the conflict.
         context: ShortcutContext,
-        /// Existing action.
         first: ShortcutAction,
-        /// Rejected action.
         second: ShortcutAction,
     },
     /// Accelerator string could not be parsed.
@@ -544,15 +483,10 @@ pub enum ShortcutError {
 /// Cross-context conflict (allowed, reported as a warning).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ConflictWarning {
-    /// Shared chord.
     pub chord: KeyChord,
-    /// First action.
     pub first: ShortcutAction,
-    /// First context.
     pub first_context: ShortcutContext,
-    /// Second action.
     pub second: ShortcutAction,
-    /// Second context.
     pub second_context: ShortcutContext,
 }
 
@@ -579,7 +513,6 @@ impl ShortcutTable {
                     enabled: true,
                 });
             };
-        // Global shortcuts.
         add(
             ShortcutAction::AddLinks,
             L,
@@ -648,7 +581,6 @@ impl ShortcutTable {
                 ShortcutContext::Global,
             );
         }
-        // Table shortcuts.
         add(ShortcutAction::Rename, F2, M::NONE, ShortcutContext::Table);
         add(
             ShortcutAction::Delete,
@@ -737,14 +669,12 @@ impl ShortcutTable {
             M::NONE,
             ShortcutContext::Table,
         );
-        // Search field.
         add(
             ShortcutAction::DeleteHistoryEntry,
             Delete,
             M::NONE,
             ShortcutContext::Search,
         );
-        // Captcha image dialog.
         add(
             ShortcutAction::CaptchaRotateRight,
             R,
@@ -817,12 +747,10 @@ impl ShortcutTable {
         Self { platform, bindings }
     }
 
-    /// Host platform default table.
     pub fn host_default() -> Self {
         Self::default_for(Platform::current())
     }
 
-    /// Platform this table was built for.
     pub fn platform(&self) -> Platform {
         self.platform
     }
@@ -946,26 +874,19 @@ pub fn validate_overrides(
 /// Local UI actions not sent to the host.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum LocalAction {
-    /// Open the Add Links dialog.
     OpenAddLinksDialog,
-    /// Open the Add Container dialog.
     OpenAddContainerDialog,
-    /// Focus the table search field.
     FocusSearch,
     /// Close popup first, clear search second.
     ClosePopupOrClearSearch,
-    /// Switch active tab.
     SwitchTab(Tab),
     /// Close the window per configured close action.
     CloseWindow,
-    /// Move table selection by rows.
     MoveSelection {
-        /// Row delta.
         delta: isize,
         /// Extend selection (Shift).
         extend: bool,
     },
-    /// Select all visible rows.
     SelectAll,
     /// Copy selection to clipboard.
     CopySelection,
@@ -977,7 +898,6 @@ pub enum LocalAction {
     ToggleEnabled,
     /// Begin inline rename on the selected node.
     BeginRename,
-    /// Reset window geometry.
     ResetWindowGeometry,
 }
 
@@ -999,9 +919,7 @@ pub enum SelectionStep {
 /// Context used to map an action to a command.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct DispatchContext {
-    /// Active tab.
     pub tab: Tab,
-    /// Selected nodes.
     pub selection: Vec<NodeId>,
     /// Clipboard text for paste actions.
     pub clipboard_text: Option<String>,

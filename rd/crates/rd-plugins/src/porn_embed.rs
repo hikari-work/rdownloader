@@ -272,12 +272,10 @@ pub struct PornEmbedPlugin {
 }
 
 impl PornEmbedPlugin {
-    /// Build the engine from a config with default overrides.
     pub fn new(config: PornEmbedConfig) -> Self {
         Self::with_overrides(config, Arc::new(DefaultPornEmbedOverrides))
     }
 
-    /// Build the engine with explicit subclass hooks.
     pub fn with_overrides(config: PornEmbedConfig, overrides: Arc<dyn PornEmbedOverrides>) -> Self {
         let rules = CompiledPornEmbed::new(&config);
         let id = PluginId::decrypter(&config.id);
@@ -289,12 +287,10 @@ impl PornEmbedPlugin {
         }
     }
 
-    /// Config carried by this engine.
     pub fn config(&self) -> &PornEmbedConfig {
         &self.config
     }
 
-    /// Manifest describing this configured engine.
     pub fn manifest(&self) -> PluginManifest {
         porn_embed_manifest(&self.config)
     }
@@ -707,7 +703,6 @@ fn map_decrypt_http_error(err: HttpError) -> PluginError {
     }
 }
 
-/// Manifest for a configured `PornEmbedParser` engine.
 pub fn porn_embed_manifest(config: &PornEmbedConfig) -> PluginManifest {
     PluginManifest {
         id: format!("decrypter:{}", config.id),
@@ -733,7 +728,6 @@ pub fn porn_embed_manifest(config: &PornEmbedConfig) -> PluginManifest {
     }
 }
 
-/// Manifest + plugin pair ready for registry wiring.
 pub fn registration(config: PornEmbedConfig) -> (PluginManifest, Arc<dyn DecrypterPlugin>) {
     let manifest = porn_embed_manifest(&config);
     (manifest, Arc::new(PornEmbedPlugin::new(config)))
@@ -799,7 +793,6 @@ pub mod html_ext {
                 .map(|field| field.value.as_str())
         }
 
-        /// True when any field carries `name`.
         pub fn has_field(&self, name: &str) -> bool {
             self.fields
                 .iter()
@@ -845,7 +838,6 @@ pub mod html_ext {
             serializer.finish()
         }
 
-        /// True when the form method is POST.
         pub fn is_post(&self) -> bool {
             self.method.eq_ignore_ascii_case("post")
         }
@@ -859,7 +851,6 @@ pub mod html_ext {
             html::resolve_url(base, action).and_then(|raw| Url::parse(&raw).ok())
         }
 
-        /// True when the inner form HTML matches `pattern`.
         pub fn contains(&self, pattern: &Regex) -> bool {
             pattern.is_match(&self.html)
         }
@@ -982,7 +973,6 @@ pub mod html_ext {
         forms
     }
 
-    /// First form carrying `id`.
     pub fn form_by_id<'a>(forms: &'a [Form], id: &str) -> Option<&'a Form> {
         forms.iter().find(|form| form.id.eq_ignore_ascii_case(id))
     }

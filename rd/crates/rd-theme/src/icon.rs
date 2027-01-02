@@ -13,13 +13,11 @@ pub const PLACEHOLDER_KEY: &str = "NoImageAvailable";
 /// Embedded icon asset vendored from the legacy icon themes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct BundledIcon {
-    /// Icon set the file belongs to.
     pub set: IconSet,
     /// File name within the set directory, e.g. `download.png`.
     pub file_name: &'static str,
     /// Asset path served by the GPUI asset source.
     pub asset_path: &'static str,
-    /// Detected image format.
     pub format: IconFormat,
     /// DPI variant: `1` for base, `2` for `@2x`.
     pub scale: u8,
@@ -34,7 +32,6 @@ pub struct BundledIcons {
 }
 
 impl BundledIcons {
-    /// Creates a resolver over `entries`.
     pub const fn new(entries: &'static [BundledIcon]) -> Self {
         Self { entries }
     }
@@ -44,7 +41,6 @@ impl BundledIcons {
         self.entries
     }
 
-    /// Finds an entry by its asset source path.
     pub fn find_by_path(&self, path: &str) -> Option<&'static BundledIcon> {
         self.entries.iter().find(|entry| entry.asset_path == path)
     }
@@ -131,9 +127,7 @@ pub static BUNDLED_ICONS: BundledIcons = BundledIcons::new(crate::bundled::BUNDL
 pub enum IconSet {
     /// Default legacy icon set.
     Standard,
-    /// Flat icon set.
     Flat,
-    /// Simple icon set.
     Simple,
 }
 
@@ -165,11 +159,8 @@ impl IconSet {
 /// Image format of a resolved icon asset.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum IconFormat {
-    /// PNG bitmap.
     Png,
-    /// SVG vector.
     Svg,
-    /// ICO icon resource.
     Ico,
 }
 
@@ -188,7 +179,6 @@ impl IconFormat {
         matches!(self, Self::Svg)
     }
 
-    /// Parses a file extension into a supported icon format.
     pub fn from_extension(ext: &str) -> Option<Self> {
         match ext {
             "png" => Some(Self::Png),
@@ -206,7 +196,6 @@ pub enum IconAsset {
     File {
         /// Absolute or root-relative path of the icon file.
         path: PathBuf,
-        /// Detected image format.
         format: IconFormat,
         /// DPI variant: `1` for base, `2` for `@2x`.
         scale: u8,
@@ -214,10 +203,7 @@ pub enum IconAsset {
         set: IconSet,
     },
     /// Built-in placeholder returned when no asset matches.
-    Placeholder {
-        /// Requested icon key.
-        key: String,
-    },
+    Placeholder { key: String },
 }
 
 /// DPI scale factor stored as thousandths (1.5x = 1500) for hashing.
@@ -225,10 +211,8 @@ pub enum IconAsset {
 pub struct ScaleFactor(u32);
 
 impl ScaleFactor {
-    /// 1x scale.
     pub const ONE: Self = Self(1000);
 
-    /// Creates a scale from thousandths.
     pub const fn from_milli(milli: u32) -> Self {
         Self(milli)
     }
@@ -251,7 +235,6 @@ impl ScaleFactor {
         }
     }
 
-    /// Scale as a float.
     pub fn as_f32(self) -> f32 {
         self.0 as f32 / 1000.0
     }
@@ -277,17 +260,11 @@ pub enum ColorRole {
     Foreground,
     /// Secondary text color (`muted`).
     Muted,
-    /// `accent` token.
     Accent,
-    /// `success` token.
     Success,
-    /// `warning` token.
     Warning,
-    /// `error` token.
     Error,
-    /// `info` token.
     Info,
-    /// `disabled` token.
     Disabled,
 }
 
@@ -315,16 +292,13 @@ pub struct IconCacheKey {
     pub icon: String,
     /// Logical or physical pixel size bucket.
     pub size: u32,
-    /// DPI scale factor.
     pub scale: ScaleFactor,
-    /// Tint role.
     pub color_role: ColorRole,
     /// True for SVG/vector sources, false for bitmaps.
     pub vector: bool,
 }
 
 impl IconCacheKey {
-    /// Creates a cache key.
     pub fn new(
         icon: impl Into<String>,
         size: u32,
@@ -349,14 +323,12 @@ pub struct IconResolver {
 }
 
 impl IconResolver {
-    /// Creates a resolver rooted at the `themes` directory.
     pub fn new(themes_dir: impl Into<PathBuf>) -> Self {
         Self {
             themes_dir: themes_dir.into(),
         }
     }
 
-    /// Root `themes` directory.
     pub fn themes_dir(&self) -> &Path {
         &self.themes_dir
     }

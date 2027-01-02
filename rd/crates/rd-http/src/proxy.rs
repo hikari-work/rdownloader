@@ -78,7 +78,6 @@ impl Default for ProxySpec {
 }
 
 impl ProxySpec {
-    /// Direct connection, no proxy.
     pub fn direct() -> Self {
         Self {
             kind: ProxyKind::Direct,

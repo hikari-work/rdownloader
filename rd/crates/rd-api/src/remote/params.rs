@@ -76,7 +76,6 @@ pub struct Params {
 }
 
 impl Params {
-    /// Builds params from query/form pairs and an optional JSON body.
     #[must_use]
     pub fn new(pairs: Vec<(String, String)>, body: Option<Value>) -> Self {
         Self { pairs, body }

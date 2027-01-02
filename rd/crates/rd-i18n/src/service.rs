@@ -48,7 +48,6 @@ impl I18n {
         self.selected = language.into();
     }
 
-    /// Returns the active language code.
     pub fn language(&self) -> &str {
         &self.selected
     }

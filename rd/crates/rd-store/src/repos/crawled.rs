@@ -13,7 +13,7 @@ use crate::repos::util::{self, HIDDEN_KEY};
 const UNMAPPED_PLUGIN: &str = "decrypter:unmapped";
 
 const SELECT_PACKAGES: &str = "SELECT id, name, comment, download_folder, type, priority, expanded, enabled, position, sorter_id, created, modified, properties FROM crawled_packages";
-const SELECT_LINKS: &str = "SELECT id, package_id, position, url, url_protection, name, enabled, availability, size, \
+const SELECT_LINKS: &str = "SELECT id, package_id, url, name, enabled, availability, size, \
     hoster, plugin_id, origin, origin_details, archive, properties, created, modified FROM crawled_links";
 
 struct RawPackage {
@@ -35,11 +35,7 @@ struct RawPackage {
 struct RawLink {
     id: i64,
     package_id: i64,
-    #[allow(dead_code)]
-    position: i64,
     url: String,
-    #[allow(dead_code)]
-    url_protection: String,
     name: String,
     enabled: i64,
     availability: i64,
@@ -95,21 +91,19 @@ fn read_raw_link(row: &Row<'_>) -> rusqlite::Result<RawLink> {
     Ok(RawLink {
         id: row.get(0)?,
         package_id: row.get(1)?,
-        position: row.get(2)?,
-        url: row.get(3)?,
-        url_protection: row.get(4)?,
-        name: row.get(5)?,
-        enabled: row.get(6)?,
-        availability: row.get(7)?,
-        size: row.get(8)?,
-        hoster: row.get(9)?,
-        plugin_id: row.get(10)?,
-        origin: row.get(11)?,
-        origin_details: row.get(12)?,
-        archive: row.get(13)?,
-        properties: row.get(14)?,
-        created: row.get(15)?,
-        modified: row.get(16)?,
+        url: row.get(2)?,
+        name: row.get(3)?,
+        enabled: row.get(4)?,
+        availability: row.get(5)?,
+        size: row.get(6)?,
+        hoster: row.get(7)?,
+        plugin_id: row.get(8)?,
+        origin: row.get(9)?,
+        origin_details: row.get(10)?,
+        archive: row.get(11)?,
+        properties: row.get(12)?,
+        created: row.get(13)?,
+        modified: row.get(14)?,
     })
 }
 

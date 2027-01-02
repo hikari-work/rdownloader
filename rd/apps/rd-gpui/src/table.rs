@@ -29,11 +29,8 @@ pub enum Column {
     Variant,
     /// Part index for split packages.
     Part,
-    /// Total size.
     Size,
-    /// Hoster label.
     Hoster,
-    /// Source URL.
     Url,
     /// Active connection or proxy info.
     Connection,
@@ -55,7 +52,6 @@ pub enum Column {
     FinishedDate,
     /// Elapsed download time.
     Duration,
-    /// Current speed.
     Speed,
     /// Estimated remaining time.
     Eta,
@@ -63,9 +59,7 @@ pub enum Column {
     Loaded,
     /// Progress bar and percentage.
     Progress,
-    /// Priority label.
     Priority,
-    /// Availability label.
     Availability,
     /// Destination folder.
     DownloadFolder,
@@ -73,7 +67,6 @@ pub enum Column {
     ExtractTo,
     /// User comment.
     Comment,
-    /// Link identifier.
     LinkId,
     /// Stored download password (masked).
     DownloadPassword,
@@ -85,9 +78,7 @@ pub enum Column {
     HasCaptcha,
     /// Captcha attempt counter.
     CaptchaAttempts,
-    /// Current captcha type.
     CaptchaType,
-    /// Expected captcha type.
     ExpectedCaptchaType,
     /// Formatted size duplicate.
     FileSize,
@@ -153,13 +144,10 @@ impl Column {
 pub enum SortColumn {
     /// Name / package name.
     Name,
-    /// Total size.
     Size,
-    /// Hoster label.
     Hoster,
     /// Completion ratio.
     Progress,
-    /// Current speed.
     Speed,
     /// Remaining seconds.
     Eta,
@@ -167,13 +155,9 @@ pub enum SortColumn {
     Loaded,
     /// Priority -3..=3.
     Priority,
-    /// Availability state.
     Availability,
-    /// Added/created timestamp.
     Added,
-    /// Finished timestamp.
     Finished,
-    /// Elapsed duration.
     Duration,
 }
 
@@ -210,10 +194,8 @@ impl SortColumn {
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum SortDirection {
-    /// Ascending order.
     #[default]
     Asc,
-    /// Descending order.
     Desc,
 }
 
@@ -260,7 +242,6 @@ pub enum StatusPreset {
     All,
     /// Running or started links.
     Running,
-    /// Finished links.
     Finished,
     /// Failed or error links.
     Failed,
@@ -293,12 +274,10 @@ pub struct QuickFilter {
     pub extension: Option<String>,
     /// Restrict to links matched by one exception rule name.
     pub exception: Option<String>,
-    /// Restrict to one status preset.
     pub status: StatusPreset,
 }
 
 impl QuickFilter {
-    /// True when no quick filter is active.
     pub fn is_empty(&self) -> bool {
         self.hoster.is_none()
             && self.extension.is_none()
@@ -306,7 +285,6 @@ impl QuickFilter {
             && self.status == StatusPreset::All
     }
 
-    /// Clears all quick filter criteria.
     pub fn clear(&mut self) {
         *self = Self::default();
     }
@@ -316,9 +294,7 @@ impl QuickFilter {
 #[derive(Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum NodeId {
-    /// Package row.
     Package(PackageId),
-    /// Link row.
     Link(LinkId),
 }
 
@@ -335,19 +311,13 @@ impl NodeId {
 /// Package row in a table snapshot.
 #[derive(Clone, Debug)]
 pub struct TablePackage {
-    /// Package id.
     pub id: PackageId,
-    /// Package name.
     pub name: Arc<str>,
-    /// Package comment.
     pub comment: Option<Arc<str>>,
-    /// Download folder.
     pub download_folder: Arc<str>,
-    /// Priority.
     pub priority: Priority,
     /// Expanded state stored by the backend.
     pub expanded: bool,
-    /// Enabled state.
     pub enabled: bool,
     /// Display order.
     pub order: u32,
@@ -380,15 +350,11 @@ impl Default for TablePackage {
 /// Link row in a table snapshot.
 #[derive(Clone, Debug)]
 pub struct TableLink {
-    /// Link id.
     pub id: LinkId,
-    /// Owning package id.
     pub package_id: PackageId,
     /// Display name.
     pub name: Arc<str>,
-    /// Source URL.
     pub url: Arc<str>,
-    /// Hoster label.
     pub hoster: Arc<str>,
     /// Known size; `None` when unknown.
     pub size: Option<i64>,
@@ -400,11 +366,8 @@ pub struct TableLink {
     pub status_text: Option<Arc<str>>,
     /// Final state when finished or failed.
     pub final_state: Option<FinalLinkState>,
-    /// Availability.
     pub availability: Availability,
-    /// Priority.
     pub priority: Priority,
-    /// Enabled flag.
     pub enabled: bool,
     /// Current speed in bytes per second.
     pub speed_bps: i64,
@@ -414,7 +377,6 @@ pub struct TableLink {
     pub duration_secs: i64,
     /// Comment (inherits package comment when absent).
     pub comment: Option<Arc<str>>,
-    /// Download folder.
     pub download_folder: Arc<str>,
     /// Extraction target.
     pub extract_to: Option<Arc<str>>,
@@ -430,11 +392,8 @@ pub struct TableLink {
     pub finished_at: Option<i64>,
     /// Checksum display string.
     pub checksum: Option<Arc<str>>,
-    /// Current captcha type.
     pub captcha_type: Option<Arc<str>>,
-    /// Expected captcha type.
     pub expected_captcha_type: Option<Arc<str>>,
-    /// Captcha attempt counter.
     pub captcha_attempts: u32,
     /// Captcha pending flag.
     pub has_captcha: bool,
@@ -502,14 +461,12 @@ impl Default for TableLink {
 pub struct TableSnapshot {
     /// Packages in display order.
     pub packages: Vec<TablePackage>,
-    /// Links keyed by id.
     pub links: HashMap<LinkId, TableLink>,
     /// Content version; the projection recomputes only when it changes.
     pub content_version: u64,
 }
 
 impl TableSnapshot {
-    /// Builds a snapshot and its package index.
     pub fn new(
         content_version: u64,
         packages: Vec<TablePackage>,
@@ -633,7 +590,6 @@ impl TableSnapshot {
         Self::new(state.revision, packages, links)
     }
 
-    /// Looks up a package by id.
     pub fn package(&self, id: PackageId) -> Option<&TablePackage> {
         self.packages.iter().find(|p| p.id == id)
     }
@@ -820,26 +776,18 @@ fn table_link_from_crawled(link: &CrawledLink, pkg: &CrawledPackage, index: usiz
 pub struct RowPatch {
     /// New known size (outer `Some` = field present, inner value may be `None`).
     pub size: Option<Option<i64>>,
-    /// Bytes loaded.
     pub loaded: Option<i64>,
     /// Speed in bytes per second.
     pub speed_bps: Option<i64>,
-    /// Remaining seconds.
     pub eta_secs: Option<Option<u32>>,
-    /// Elapsed duration in seconds.
     pub duration_secs: Option<i64>,
-    /// Status bits.
     pub status: Option<LinkStatus>,
-    /// Status text.
     pub status_text: Option<Option<Arc<str>>>,
-    /// Final state.
     pub final_state: Option<Option<FinalLinkState>>,
-    /// Running flag.
     pub running: Option<bool>,
 }
 
 impl RowPatch {
-    /// True when the patch changes nothing.
     pub fn is_empty(&self) -> bool {
         self.size.is_none()
             && self.loaded.is_none()
@@ -887,35 +835,23 @@ impl RowPatch {
 /// Structural change published immediately and never dropped.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum StructuralOp {
-    /// Package added.
     AddPackage(PackageId),
-    /// Package removed.
     RemovePackage(PackageId),
-    /// Link added to a package.
     AddLink(LinkId, PackageId),
-    /// Link removed.
     RemoveLink(LinkId),
     /// Link moved to another package or index.
     MoveLink {
-        /// Moved link.
         link: LinkId,
         /// Target package; `None` keeps the current package.
         to: Option<PackageId>,
-        /// New index within the target package.
         index: usize,
     },
-    /// Package expanded state changed.
     SetExpanded {
-        /// Package id.
         package: PackageId,
-        /// New expanded flag.
         expanded: bool,
     },
-    /// Node renamed.
     Rename {
-        /// Renamed node.
         node: NodeId,
-        /// New name.
         name: String,
     },
     /// Full resync required.
@@ -1090,22 +1026,18 @@ pub struct Selection {
 }
 
 impl Selection {
-    /// True when `node` is selected.
     pub fn contains(&self, node: NodeId) -> bool {
         self.selected.contains(&node)
     }
 
-    /// Number of selected nodes.
     pub fn len(&self) -> usize {
         self.selected.len()
     }
 
-    /// True when nothing is selected.
     pub fn is_empty(&self) -> bool {
         self.selected.is_empty()
     }
 
-    /// Iterates selected nodes.
     pub fn iter(&self) -> impl Iterator<Item = NodeId> + '_ {
         self.selected.iter().copied()
     }
@@ -1127,7 +1059,6 @@ impl Selection {
         v
     }
 
-    /// Serializable snapshot.
     pub fn snapshot(&self) -> SelectionSnapshot {
         SelectionSnapshot {
             selected: self.to_vec(),
@@ -1136,7 +1067,6 @@ impl Selection {
         }
     }
 
-    /// Restores a snapshot.
     pub fn restore(snapshot: &SelectionSnapshot) -> Self {
         let selected = snapshot.selected.iter().copied().collect();
         Self {
@@ -1157,11 +1087,8 @@ impl Selection {
 /// Serializable selection snapshot (persisted per table id).
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SelectionSnapshot {
-    /// Selected node ids.
     pub selected: Vec<NodeId>,
-    /// Anchor node.
     pub anchor: Option<NodeId>,
-    /// Lead node.
     pub lead: Option<NodeId>,
 }
 
@@ -1286,22 +1213,18 @@ impl TableProjection {
         projection
     }
 
-    /// Underlying snapshot.
     pub fn snapshot(&self) -> &Arc<TableSnapshot> {
         &self.snapshot
     }
 
-    /// Current sort state.
     pub fn sort(&self) -> SortState {
         self.sort
     }
 
-    /// Current effective search query.
     pub fn search(&self) -> &SearchQuery {
         &self.search
     }
 
-    /// Current quick filter.
     pub fn quick_filter(&self) -> &QuickFilter {
         &self.quick
     }
@@ -1321,27 +1244,22 @@ impl TableProjection {
         &self.visible
     }
 
-    /// Number of visible rows.
     pub fn visible_len(&self) -> usize {
         self.visible.len()
     }
 
-    /// Visible node at `index`.
     pub fn node_at(&self, index: usize) -> Option<NodeId> {
         self.visible.get(index).copied()
     }
 
-    /// Visible index of `node`.
     pub fn index_of(&self, node: NodeId) -> Option<usize> {
         self.visible_index.get(&node).copied()
     }
 
-    /// Viewport state.
     pub fn viewport(&self) -> Viewport {
         self.viewport
     }
 
-    /// Selection model.
     pub fn selection(&self) -> &Selection {
         &self.selection
     }
@@ -1459,7 +1377,6 @@ impl TableProjection {
         self.after_reorder(anchor, offset, lead);
     }
 
-    /// Toggles a package's expanded state.
     pub fn toggle_expanded(&mut self, package: PackageId) {
         let next = !self.is_expanded(package);
         self.set_expanded(package, next);
@@ -1559,15 +1476,6 @@ impl TableProjection {
         }
         if let Some(anchor) = anchor {
             if let Some(idx) = self.index_of(anchor) {
-                self.pending_scroll = Some(ScrollPosition {
-                    first_row: idx,
-                    offset_px: offset,
-                });
-                return;
-            }
-        }
-        if let Some(first) = anchor {
-            if let Some(idx) = self.index_of(first) {
                 self.pending_scroll = Some(ScrollPosition {
                     first_row: idx,
                     offset_px: offset,
@@ -1752,7 +1660,6 @@ impl TableProjection {
         self.mark_user_selection();
     }
 
-    /// Selects every visible row.
     pub fn select_all_visible(&mut self) {
         if self.visible.is_empty() {
             return;
@@ -1763,7 +1670,6 @@ impl TableProjection {
         self.mark_user_selection();
     }
 
-    /// Clears the selection.
     pub fn clear_selection(&mut self) {
         self.selection = Selection::default();
         self.mark_user_selection();
@@ -1829,7 +1735,6 @@ impl TableProjection {
         }
     }
 
-    /// Effective known size for a link including live patches.
     pub fn effective_size(&self, id: LinkId) -> Option<i64> {
         let link = self.snapshot.links.get(&id)?;
         match self.live.get(&id).and_then(|p| p.size) {
@@ -1838,7 +1743,6 @@ impl TableProjection {
         }
     }
 
-    /// Effective loaded bytes.
     pub fn effective_loaded(&self, id: LinkId) -> i64 {
         let Some(link) = self.snapshot.links.get(&id) else {
             return 0;
@@ -1849,7 +1753,6 @@ impl TableProjection {
             .unwrap_or(link.bytes_loaded)
     }
 
-    /// Effective speed in bytes per second.
     pub fn effective_speed(&self, id: LinkId) -> i64 {
         let Some(link) = self.snapshot.links.get(&id) else {
             return 0;
@@ -1860,7 +1763,6 @@ impl TableProjection {
             .unwrap_or(link.speed_bps)
     }
 
-    /// Effective remaining seconds.
     pub fn effective_eta(&self, id: LinkId) -> Option<u32> {
         let link = self.snapshot.links.get(&id)?;
         match self.live.get(&id).and_then(|p| p.eta_secs) {
@@ -1869,7 +1771,6 @@ impl TableProjection {
         }
     }
 
-    /// Effective elapsed duration in seconds.
     pub fn effective_duration(&self, id: LinkId) -> i64 {
         let Some(link) = self.snapshot.links.get(&id) else {
             return 0;
@@ -1880,7 +1781,6 @@ impl TableProjection {
             .unwrap_or(link.duration_secs)
     }
 
-    /// Effective status bits.
     pub fn effective_status(&self, id: LinkId) -> LinkStatus {
         let Some(link) = self.snapshot.links.get(&id) else {
             return LinkStatus::empty();
@@ -1891,7 +1791,6 @@ impl TableProjection {
             .unwrap_or(link.status)
     }
 
-    /// Effective status text.
     pub fn effective_status_text(&self, id: LinkId) -> Option<&str> {
         let link = self.snapshot.links.get(&id)?;
         match self.live.get(&id).and_then(|p| p.status_text.as_ref()) {
@@ -1900,7 +1799,6 @@ impl TableProjection {
         }
     }
 
-    /// Effective final state.
     pub fn effective_final_state(&self, id: LinkId) -> Option<FinalLinkState> {
         let link = self.snapshot.links.get(&id)?;
         match self.live.get(&id).and_then(|p| p.final_state) {
@@ -1909,7 +1807,6 @@ impl TableProjection {
         }
     }
 
-    /// Effective running flag.
     pub fn effective_running(&self, id: LinkId) -> bool {
         let Some(link) = self.snapshot.links.get(&id) else {
             return false;
@@ -2023,7 +1920,6 @@ impl TableProjection {
             package_entries = keyed.into_iter().map(|(_, idx, pkg)| (idx, pkg)).collect();
         }
 
-        // Precompute child ordering per package.
         let mut ordered_children: HashMap<PackageId, Vec<LinkId>> = HashMap::new();
         for (_, pkg) in &package_entries {
             let mut children: Vec<LinkId> = pkg
@@ -3075,7 +2971,6 @@ mod tests {
         assert!(projection.visible()[1..]
             .iter()
             .all(|n| matches!(n, NodeId::Link(_))));
-        // Verify descending sizes for the matching links.
         let mut prev = i64::MAX;
         for node in &projection.visible()[1..] {
             if let NodeId::Link(lid) = node {

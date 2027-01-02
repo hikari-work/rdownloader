@@ -173,7 +173,6 @@ fn request(challenge: CaptchaChallenge, timeout_ms: i64, login: bool) -> Challen
         challenge,
         timeout_ms,
         login,
-        cancel: CancellationToken::new(),
     }
 }
 
@@ -228,8 +227,6 @@ fn token_challenge(login: bool) -> CaptchaChallenge {
     c.login = login;
     c
 }
-
-// ---- ordering ----
 
 #[test]
 fn default_and_login_solver_order() {
@@ -381,8 +378,6 @@ fn default_start_delays_match_contract() {
         Duration::from_secs(60)
     );
 }
-
-// ---- veto reasons ----
 
 #[test]
 fn veto_reasons_disabled_unsupported_type_and_silent() {
@@ -687,8 +682,6 @@ async fn controller_enforces_limit_window_across_attempts_with_fixed_clock() {
     );
 }
 
-// ---- timeout, actions, stats ----
-
 #[test]
 fn defaults_and_timeout_actions_match_contract() {
     let settings = CaptchaSettings::default();
@@ -757,8 +750,6 @@ async fn timeout_action_maps_and_records_stats() {
     }
 }
 
-// ---- blacklist ----
-
 #[tokio::test]
 async fn blacklist_short_circuits_before_any_solver_or_counter() {
     let solver = FakeSolver::new(
@@ -781,7 +772,6 @@ async fn blacklist_short_circuits_before_any_solver_or_counter() {
     assert_eq!(calls.load(Ordering::SeqCst), 0);
     assert_eq!(controller.stats().total().requested, 0);
 
-    // Hoster+package entry matches only the exact package.
     let mut c = challenge("pair.example", CaptchaKind::Image);
     c.properties
         .insert("package".to_owned(), serde_json::json!("my-pkg"));
@@ -803,7 +793,6 @@ async fn blacklist_short_circuits_before_any_solver_or_counter() {
         .await
         .is_ok());
 
-    // Regex pattern entry.
     let pattern = BlacklistEntry::pattern(BlacklistSource::Download, r".*evil\d+\.test").unwrap();
     let mut pc = challenge("ok.example", CaptchaKind::Image);
     pc.site_url = Some("https://cdn.evil42.test/path".to_owned());
@@ -838,8 +827,6 @@ fn blacklist_source_scope_and_session_cleanup() {
         .matches(&challenge("sess.example", CaptchaKind::Image))
         .is_none());
 }
-
-// ---- answer validation / invalidation ----
 
 struct AcceptText(&'static str);
 
@@ -974,8 +961,6 @@ async fn skip_all_never_calls_solver_and_returns_all_skip() {
     assert_eq!(calls.load(Ordering::SeqCst), 0);
 }
 
-// ---- admission queue ----
-
 struct GateSolver {
     calls: AtomicUsize,
     gate: Arc<tokio::sync::Notify>,
@@ -1091,8 +1076,6 @@ async fn admission_queue_runs_priority_first_then_fifo() {
     assert_eq!(*order.lock().unwrap(), vec!["first", "high", "low"]);
 }
 
-// ---- config ----
-
 #[test]
 fn settings_from_rd_config_reads_captcha_namespace() {
     let dir = tempfile::tempdir().unwrap();
@@ -1136,8 +1119,6 @@ fn settings_from_rd_config_reads_captcha_namespace() {
     );
 }
 
-// ---- stats store ----
-
 #[test]
 fn stats_store_persists_solver_aggregates_and_totals_only() {
     let dir = tempfile::tempdir().unwrap();
@@ -1168,8 +1149,6 @@ fn stats_store_persists_solver_aggregates_and_totals_only() {
     assert_eq!(reloaded.total().correct, 1);
     assert!(reloaded.attempt(rd_core::LinkId(3)).is_none());
 }
-
-// ---- privacy ----
 
 #[test]
 fn privacy_filtering_by_level_and_kind() {
@@ -1202,8 +1181,6 @@ fn privacy_filtering_by_level_and_kind() {
     assert!(kind_requires_full_url(token));
     assert!(!kind_requires_full_url(image));
 }
-
-// ---- external solver client ----
 
 fn fixture_client(
     transport: &Arc<FixtureTransport>,
@@ -1287,7 +1264,6 @@ async fn external_solver_multipart_image_and_auto_privacy() {
     assert!(body_text.contains("name=\"kind\""));
     assert!(body_text.contains("IMAGE"));
     assert!(!body_text.contains("private"));
-    // Raw PNG bytes are embedded after the image part headers.
     assert!(body.windows(4).any(|w| w == [0x89, b'P', b'N', b'G']));
 }
 
@@ -1385,8 +1361,6 @@ fn external_answer_parsing_per_kind() {
         Err(SolverError::Rejected)
     );
 }
-
-// ---- dialog / browser / remote / jac ----
 
 #[tokio::test]
 async fn dialog_solver_exposes_pending_request_and_accepts_answer() {
@@ -1619,8 +1593,6 @@ async fn refresh_and_aborted_counters_are_distinct() {
     assert_eq!(controller.active_count(), 0);
 }
 
-// ---- controller handle / events ----
-
 #[tokio::test]
 async fn challenge_handler_handle_maps_errors_and_publishes_events() {
     let bus = EventBus::new(16);
@@ -1673,8 +1645,6 @@ async fn challenge_handler_handle_maps_errors_and_publishes_events() {
         .unwrap_err();
     assert!(matches!(err, ChallengeError::NoSolver));
 }
-
-// ---- turnstile / managed challenge solver ----
 
 #[tokio::test]
 async fn turnstile_solver_only_accepts_turnstile_challenges() {

@@ -32,12 +32,10 @@ pub enum CaptchaMode {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum TimeoutAction {
-    /// Skip this link.
     #[default]
     Skip,
     /// Skip this link and blacklist the hoster.
     SkipHoster,
-    /// Retry the challenge.
     Retry,
     /// Ask the user what to do.
     Ask,
@@ -88,7 +86,6 @@ pub enum CrawlerCaptchaDialogAction {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum SilentModeState {
-    /// Silent mode inactive.
     #[default]
     Off,
     /// Silent mode active; manual solvers wait and move to the end.
@@ -114,12 +111,9 @@ pub enum PrivacyLevel {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum TimeUnit {
-    /// Minutes.
     #[default]
     Minutes,
-    /// Hours.
     Hours,
-    /// Days.
     Days,
 }
 
@@ -139,7 +133,6 @@ impl TimeUnit {
 pub struct SolverLimitRule {
     /// Interval count, 1..=999.
     pub interval: u32,
-    /// Interval unit.
     pub unit: TimeUnit,
     /// Maximum captures inside the window, 1..=9999.
     pub max_captchas: u32,
@@ -149,12 +142,9 @@ pub struct SolverLimitRule {
 pub type CaptchaSolverLimitRule = SolverLimitRule;
 
 impl SolverLimitRule {
-    /// Largest allowed interval value.
     pub const MAX_INTERVAL: u32 = 999;
-    /// Largest allowed max-captchas value.
     pub const MAX_CAPTCHAS: u32 = 9999;
 
-    /// Validate and build a rule.
     pub fn try_new(
         interval: u32,
         unit: TimeUnit,
@@ -187,10 +177,8 @@ impl SolverLimitRule {
 /// Settings validation errors.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum CaptchaSettingsError {
-    /// `interval` outside 1..=999.
     #[error("interval must be between 1 and 999")]
     IntervalOutOfRange,
-    /// `max_captchas` outside 1..=9999.
     #[error("max captchas must be between 1 and 9999")]
     MaxCaptchasOutOfRange,
 }
@@ -198,7 +186,6 @@ pub enum CaptchaSettingsError {
 /// Account state used by solver veto checks.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct SolverAccountState {
-    /// Account disabled.
     pub disabled: bool,
     /// Account in an error/temp-disabled state.
     pub error_state: bool,
@@ -236,23 +223,17 @@ impl Default for SolverSettings {
 /// Snapshot of the `captcha` config namespace.
 #[derive(Debug, Clone, PartialEq)]
 pub struct CaptchaSettings {
-    /// Global mode.
     pub captcha_mode: CaptchaMode,
     /// Timeout action for hoster/download/account-check challenges.
     pub on_hoster_timeout_action: TimeoutAction,
     /// Timeout action for crawler challenges.
     pub on_crawler_timeout_action: TimeoutAction,
-    /// Default challenge timeout.
     pub default_challenge_timeout_ms: u64,
-    /// Default per-solver polling timeout.
     pub default_max_solver_polling_timeout_ms: u64,
     /// Manual-first order for login captchas.
     pub avoid_auto_solver_for_login_captchas: bool,
-    /// Hoster dialog primary button.
     pub hoster_dialog_default_action: HosterCaptchaDialogAction,
-    /// Crawler dialog primary button.
     pub crawler_dialog_default_action: CrawlerCaptchaDialogAction,
-    /// Interactive captcha privacy level.
     pub interactive_captcha_privacy_level: PrivacyLevel,
     /// User solver order override (service IDs).
     pub solver_order: Vec<CaptchaSolverId>,
@@ -260,7 +241,6 @@ pub struct CaptchaSettings {
     pub disabled_captcha_kinds: Vec<CaptchaKind>,
     /// Global `USE_AVAILABLE_CAPTCHA_SOLVER_ACCOUNTS` gate.
     pub use_available_captcha_solver_accounts: bool,
-    /// Per-solver settings.
     pub solvers: BTreeMap<CaptchaSolverId, SolverSettings>,
 }
 

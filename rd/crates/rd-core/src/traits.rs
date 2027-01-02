@@ -84,7 +84,6 @@ pub struct ChallengeRequest {
     pub challenge: CaptchaChallenge,
     pub timeout_ms: i64,
     pub login: bool,
-    pub cancel: CancellationToken,
 }
 
 #[derive(Debug, thiserror::Error)]

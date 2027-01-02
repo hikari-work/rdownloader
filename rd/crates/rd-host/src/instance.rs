@@ -160,7 +160,6 @@ impl InstanceGuard {
         })
     }
 
-    /// Bound loopback port.
     #[must_use]
     pub fn port(&self) -> u16 {
         self.port

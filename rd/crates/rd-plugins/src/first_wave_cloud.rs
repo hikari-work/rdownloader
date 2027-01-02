@@ -1,7 +1,5 @@
 //! Tier 2 first-wave hand ports for cloud and file-folder decrypters
 //! (docs/rust-gpui/09-plugin-migration.md §6.2 items 2, 3, 4, 8, 9).
-//!
-//! Wired into `lib.rs` by the integration owner through [`builtin_decrypters`].
 
 #[path = "first_wave_cloud/google_drive.rs"]
 mod google_drive;
@@ -93,7 +91,6 @@ pub(crate) fn decrypter_manifest(id: &str, patterns: &[&str]) -> PluginManifest 
     }
 }
 
-/// Error for a decrypter-path failure.
 pub(crate) fn decrypter_error(
     reason: DecrypterRetryReason,
     message: impl Into<String>,

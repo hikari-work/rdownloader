@@ -25,7 +25,6 @@ pub mod general {
     pub use crate::registry::general::*;
 }
 
-/// Typed key registry module.
 pub mod keys {
     pub use crate::registry::*;
 }

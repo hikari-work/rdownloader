@@ -20,15 +20,10 @@ pub enum CaptchaOutcome {
 /// One `(hoster, solver)` statistics row.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CaptchaStat {
-    /// Hoster name.
     pub hoster: String,
-    /// Solver id.
     pub solver: String,
-    /// Solved count.
     pub solved: i64,
-    /// Failed count.
     pub failed: i64,
-    /// Timed-out count.
     pub timed_out: i64,
     /// Cumulative solve duration in milliseconds.
     pub total_ms: i64,

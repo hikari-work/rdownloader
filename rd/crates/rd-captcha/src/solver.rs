@@ -19,15 +19,10 @@ bitflags::bitflags! {
     /// Optional solver feedback capabilities (`SolverFeature`).
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
     pub struct SolverFeatures: u8 {
-        /// Solver accepts `INVALID` answer reports.
         const REPORT_INVALID = 0b0001;
-        /// Solver accepts `VALID` answer reports.
         const REPORT_VALID = 0b0010;
-        /// Solver accepts `UNUSED` reports.
         const REPORT_UNUSED = 0b0100;
-        /// Solver can abort running captchas.
         const ABORT_CAPTCHAS = 0b1000;
-        /// Solver supports proxy use.
         const PROXY = 0b10000;
     }
 }
@@ -39,7 +34,6 @@ pub enum ValidationResult {
     Valid,
     /// Answer was rejected.
     Invalid,
-    /// Answer was not used.
     Unused,
 }
 
@@ -56,9 +50,7 @@ pub enum ChallengeVetoReason {
     ChallengeBlacklisted,
     /// Captcha kind disabled by the user.
     CaptchaTypeDisabledByUser,
-    /// Account disabled.
     AccountDisabled,
-    /// Account in error state.
     AccountInErrorState,
     /// Account balance exhausted.
     AccountNotEnoughBalance,
@@ -150,7 +142,6 @@ pub enum SolverError {
     /// Solver exceeded its polling timeout.
     #[error("solver timed out")]
     Timeout,
-    /// Solver was cancelled.
     #[error("cancelled")]
     Cancelled,
     /// Solver requested a skip/refresh.
@@ -206,7 +197,6 @@ pub trait CaptchaSolver: Send + Sync {
     fn enabled(&self) -> bool {
         true
     }
-    /// Solve one challenge.
     async fn solve(
         &self,
         challenge: &CaptchaChallenge,
@@ -256,13 +246,9 @@ pub fn login_order_rank(solver_type: SolverType) -> u8 {
 pub struct SolverRuntimeState<'a> {
     /// Current time in epoch milliseconds (injected clock).
     pub now_ms: i64,
-    /// Browser solver readiness.
     pub browser_available: bool,
-    /// MyJDownloader remote solver availability.
     pub myjd_available: bool,
-    /// Challenge has a proxy available.
     pub challenge_has_proxy: bool,
-    /// Blacklist state.
     pub blacklist: Option<&'a BlacklistState>,
     /// Recorded solver attempt timestamps for sliding-window limits.
     pub solver_attempts: Option<&'a BTreeMap<CaptchaSolverId, Vec<i64>>>,

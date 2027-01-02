@@ -19,7 +19,6 @@ pub const LEDGER_SCHEMA: u32 = 1;
 /// Top-level decrypter migration ledger.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Ledger {
-    /// Schema version.
     pub schema: u32,
     /// Totals by state, tier and pending count.
     pub totals: LedgerTotals,
@@ -74,9 +73,7 @@ pub enum LedgerError {
     /// Failed writing ledger JSON.
     #[error("failed writing ledger to {path}: {source}")]
     Write {
-        /// Destination path.
         path: std::path::PathBuf,
-        /// Underlying I/O error.
         #[source]
         source: std::io::Error,
     },

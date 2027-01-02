@@ -49,12 +49,10 @@ pub struct DeclarativeHostPlugin {
 }
 
 impl DeclarativeHostPlugin {
-    /// Wrap a loaded declarative plugin.
     pub fn new(inner: Arc<DeclarativePlugin>) -> Self {
         Self { inner }
     }
 
-    /// Underlying loaded plugin.
     pub fn plugin(&self) -> &Arc<DeclarativePlugin> {
         &self.inner
     }
@@ -149,12 +147,10 @@ pub struct DeclarativeDecrypterPlugin {
 }
 
 impl DeclarativeDecrypterPlugin {
-    /// Wrap a loaded declarative plugin.
     pub fn new(inner: Arc<DeclarativePlugin>) -> Self {
         Self { inner }
     }
 
-    /// Underlying loaded plugin.
     pub fn plugin(&self) -> &Arc<DeclarativePlugin> {
         &self.inner
     }

@@ -10,9 +10,7 @@ pub const DEFAULT_ICON_CACHE_CAPACITY: usize = 512;
 /// Rasterized RGBA8 image (premultiplied alpha, as produced by `tiny-skia`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RasterImage {
-    /// Pixel width.
     pub width: u32,
-    /// Pixel height.
     pub height: u32,
     /// Row-major RGBA bytes, `width * height * 4` long.
     pub rgba: Vec<u8>,
@@ -100,7 +98,7 @@ impl Default for IconCache {
 }
 
 impl IconCache {
-    /// Creates a cache holding at most `capacity` images.
+    /// Holds at most `capacity` images.
     pub fn new(capacity: usize) -> Self {
         Self {
             capacity,
@@ -109,22 +107,18 @@ impl IconCache {
         }
     }
 
-    /// Maximum number of cached images.
     pub fn capacity(&self) -> usize {
         self.capacity
     }
 
-    /// Number of cached images.
     pub fn len(&self) -> usize {
         self.entries.len()
     }
 
-    /// True when the cache holds no images.
     pub fn is_empty(&self) -> bool {
         self.entries.is_empty()
     }
 
-    /// Drops every cached image.
     pub fn clear(&mut self) {
         self.entries.clear();
     }

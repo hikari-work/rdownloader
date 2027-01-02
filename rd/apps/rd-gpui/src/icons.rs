@@ -10,58 +10,38 @@ use crate::theme::UiTheme;
 
 /// Role icon keys; values match the legacy `IconKey` asset names.
 pub mod keys {
-    // Tabs
-    /// Downloads tab.
     pub const DOWNLOADS: &str = "download";
-    /// Linkgrabber tab.
     pub const LINKGRABBER: &str = "linkgrabber";
     /// Settings tab and toolbar entry.
     pub const SETTINGS: &str = "settings";
-    /// MyJD tab.
     pub const MYJD: &str = "logo/myjdownloader";
 
-    // Toolbar
     /// Start / resume.
     pub const START: &str = "start";
-    /// Pause.
     pub const PAUSE: &str = "media-playback-pause";
-    /// Stop.
     pub const STOP: &str = "stop";
-    /// Stop mark.
     pub const STOP_MARK: &str = "stopsign";
     /// Speed limiter toggle.
     pub const SPEED: &str = "speed";
     /// Clipboard monitoring toggle.
     pub const CLIPBOARD: &str = "clipboard";
-    /// Reconnect.
     pub const RECONNECT: &str = "reconnect";
-    /// Auto-reconnect toggle.
     pub const AUTO_RECONNECT: &str = "auto-reconnect";
-    /// Update.
     pub const UPDATE: &str = "update";
     /// Open download folder.
     pub const FOLDER: &str = "folder_open";
-    /// Silent mode toggle.
     pub const SILENT: &str = "silentmode";
     /// Global premium toggle.
     pub const PREMIUM: &str = "premium";
     /// Always-on-top toggle.
     pub const PIN: &str = "pinned";
 
-    // Menu bar
-    /// File menu.
     pub const FILE: &str = "file";
-    /// Extensions menu.
     pub const EXTENSIONS: &str = "extension";
-    /// About menu.
     pub const ABOUT: &str = "about";
 
-    // Bottom action bars
-    /// Add links.
     pub const ADD_LINKS: &str = "add";
-    /// Add container.
     pub const ADD_CONTAINER: &str = "addContainer";
-    /// Delete links.
     pub const DELETE: &str = "delete";
     /// Search field icon.
     pub const SEARCH: &str = "search";
@@ -73,21 +53,15 @@ pub mod keys {
     pub const OVERVIEW: &str = "list";
     /// Properties panel toggle.
     pub const PROPERTIES: &str = "document";
-    /// Quick settings.
     pub const QUICK_SETTINGS: &str = "advancedConfig";
-    /// Confirm selected links.
     pub const CONFIRM_SELECTED: &str = "confirmSelectedLinks";
     /// Confirm all / continue with all.
     pub const CONFIRM_ALL: &str = "confirmAll";
-    /// Cleanup.
     pub const CLEANUP: &str = "remove_dupes";
     /// Clear list.
     pub const CLEAR: &str = "clear";
-    /// Paste links.
     pub const PASTE: &str = "paste";
 
-    // Table rows and states
-    /// Closed package.
     pub const PACKAGE_CLOSED: &str = "package_closed";
     /// Expanded package.
     pub const PACKAGE_OPEN: &str = "package_open";
@@ -95,19 +69,13 @@ pub mod keys {
     pub const LOCK: &str = "lock";
     /// Close dialog / remove.
     pub const CLOSE: &str = "close";
-    /// Cancel.
     pub const CANCEL: &str = "cancel";
     /// OK / success.
     pub const OK: &str = "ok";
-    /// Error status.
     pub const ERROR: &str = "error";
-    /// Warning status.
     pub const WARNING: &str = "warning";
-    /// Info status.
     pub const INFO: &str = "info";
-    /// Checked checkbox.
     pub const CHECKBOX_ON: &str = "checkbox_true";
-    /// Unchecked checkbox.
     pub const CHECKBOX_OFF: &str = "checkbox_false";
 }
 
@@ -117,7 +85,6 @@ pub fn bundled_icon(theme: &UiTheme, key: &str) -> Option<&'static BundledIcon> 
     BUNDLED_ICONS.resolve(theme.icon_set, key, ScaleFactor::ONE)
 }
 
-/// Rendering decision for an icon key.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum IconLookup {
     Asset(&'static BundledIcon),

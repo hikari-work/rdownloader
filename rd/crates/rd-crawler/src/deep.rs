@@ -75,7 +75,6 @@ pub enum DeepClass {
 pub enum DeepOutcome {
     /// Downloadable file; body was not buffered.
     File {
-        /// Final URL.
         url: String,
         /// Best filename guess.
         name: String,
@@ -84,9 +83,7 @@ pub enum DeepOutcome {
     },
     /// Crawlable page with extracted links.
     Page {
-        /// Final URL.
         url: String,
-        /// Links extracted from the HTML.
         links: Vec<ExtractedLink>,
         /// True when the body exceeded `load_limit` and was truncated.
         truncated: bool,
@@ -95,11 +92,8 @@ pub enum DeepOutcome {
     },
     /// Media manifest producing a virtual child link (`m3u8://` or `dash://`).
     Media {
-        /// Final URL.
         url: String,
-        /// Detected media kind.
         kind: MediaKind,
-        /// Virtual child link URL.
         child_url: String,
     },
 }
@@ -129,7 +123,6 @@ impl DeepInspector {
         Self { limits }
     }
 
-    /// Configured limits.
     pub fn limits(&self) -> DeepLimits {
         self.limits
     }

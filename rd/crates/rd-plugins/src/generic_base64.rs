@@ -17,7 +17,6 @@ use url::Url;
 use super::generic_common::distribute_urls;
 use crate::html;
 
-/// Stable GenericBase64Decrypter plugin id.
 pub const BASE64_ID: &str = "decrypter:GenericBase64Decrypter";
 
 /// Legacy `@DecrypterPlugin(names, urls)` table in annotation order.
@@ -47,7 +46,6 @@ static PERCENT_ESCAPE_RE: LazyLock<Regex> =
 static PADDING_JUNK_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(={1,2})[/\w\+]+$").expect("padding cleanup regex compiles"));
 
-/// Manifest for `GenericBase64Decrypter`.
 pub fn manifest() -> PluginManifest {
     PluginManifest {
         id: BASE64_ID.to_string(),
@@ -201,7 +199,6 @@ impl Default for GenericBase64Decrypter {
 }
 
 impl GenericBase64Decrypter {
-    /// Create the plugin prototype.
     pub fn new() -> Self {
         Self {
             id: PluginId::decrypter("GenericBase64Decrypter"),

@@ -114,7 +114,6 @@ pub struct LinkGrabberConfig {
     pub linkchecker_threads: usize,
     /// Run linkcheck before adding links (default true).
     pub do_link_check: bool,
-    /// DirectHTTP permission.
     pub direct_http_permission: DirectHttpPermission,
     /// Global auto-confirm default.
     pub auto_confirm: bool,
@@ -126,7 +125,6 @@ pub struct LinkGrabberConfig {
     pub max_crawl_depth: i32,
     /// Auto-import remote container URLs (`.dlc`, `.ccf`, `.rsdf`, `.nzb`, `.sfdl`); default true.
     pub auto_import_container: bool,
-    /// Deep inspector limits.
     pub deep_limits: DeepLimits,
     /// Minimum save debounce delay in milliseconds (default 5000).
     pub save_min_delay_ms: u64,

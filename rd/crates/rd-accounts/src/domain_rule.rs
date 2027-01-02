@@ -113,7 +113,6 @@ impl DomainRuleSet {
         &self.rules
     }
 
-    /// Number of matching rules.
     pub fn len(&self) -> usize {
         self.rules.len()
     }

@@ -35,7 +35,6 @@ pub const VARIOUS_PACKAGE_LIMIT: usize = 200;
 
 /// Persistence boundary for the linkgrabber tree and crawler rules.
 pub trait CrawledStore: Send + Sync {
-    /// Load persisted packages and links.
     fn load_crawled(&self) -> Result<(Vec<CrawledPackage>, Vec<CrawledLink>), StoreError>;
     /// Persist the complete package/link tree snapshot.
     fn save_crawled(
@@ -43,7 +42,6 @@ pub trait CrawledStore: Send + Sync {
         packages: &[CrawledPackage],
         links: &[CrawledLink],
     ) -> Result<(), StoreError>;
-    /// Load persisted crawler rules.
     fn load_crawler_rules(&self) -> Result<Vec<rd_core::LinkCrawlerRule>, StoreError>;
 }
 
@@ -92,7 +90,6 @@ pub struct LinkGrabberDeps {
     pub registry: Arc<PluginRegistry>,
     /// HTTP client used by the crawler and plugins.
     pub http: Arc<dyn HttpClient>,
-    /// Shared event bus.
     pub events: Arc<EventBus>,
     /// Clock for timestamps.
     pub clock: Arc<dyn Clock>,
@@ -106,13 +103,9 @@ pub struct LinkGrabberDeps {
     pub rules: Vec<DeclCrawlerRule>,
     /// Optional custom rule evaluator seam.
     pub rule_evaluator: Option<Arc<dyn RuleEvaluator>>,
-    /// Optional packagizer hook.
     pub packagizer: Option<Arc<dyn PackagizerHook>>,
-    /// Optional link filter hook.
     pub link_filter: Option<Arc<dyn LinkFilterHook>>,
-    /// Optional auto-confirm callback.
     pub auto_action: Option<Arc<dyn AutoAction>>,
-    /// Optional DLC key provider.
     pub dlc_key_provider: Option<Arc<dyn DlcKeyProvider>>,
     /// Optional plugin config store (`ignore_retry_tasks` and per-plugin values).
     pub plugin_config: Option<Arc<dyn PluginConfigStore>>,
@@ -148,43 +141,36 @@ impl LinkGrabberDeps {
         }
     }
 
-    /// Set crawler configuration.
     pub fn with_config(mut self, config: LinkGrabberConfig) -> Self {
         self.config = config;
         self
     }
 
-    /// Set crawler configuration from available config service keys.
     pub fn with_config_service(mut self, config: &rd_config::ConfigService) -> Self {
         self.config = LinkGrabberConfig::from_config(config);
         self
     }
 
-    /// Attach a persistence store.
     pub fn with_store(mut self, store: Arc<dyn CrawledStore>) -> Self {
         self.store = Some(store);
         self
     }
 
-    /// Supply declarative crawler rules.
     pub fn with_rules(mut self, rules: Vec<DeclCrawlerRule>) -> Self {
         self.rules = rules;
         self
     }
 
-    /// Supply a packagizer hook.
     pub fn with_packagizer(mut self, packagizer: Arc<dyn PackagizerHook>) -> Self {
         self.packagizer = Some(packagizer);
         self
     }
 
-    /// Supply a link filter hook.
     pub fn with_link_filter(mut self, filter: Arc<dyn LinkFilterHook>) -> Self {
         self.link_filter = Some(filter);
         self
     }
 
-    /// Supply an auto-confirm callback.
     pub fn with_auto_action(mut self, action: Arc<dyn AutoAction>) -> Self {
         self.auto_action = Some(action);
         self
@@ -193,63 +179,42 @@ impl LinkGrabberDeps {
 
 /// Commands accepted by the linkgrabber owner task.
 pub enum LinkGrabberCommand {
-    /// Submit one add action.
     AddJob(LinkCollectingJob),
-    /// Cancel a running crawl job.
     AbortJob {
-        /// Job to abort.
         job_id: JobId,
     },
-    /// Remove links by id.
     RemoveLinks {
-        /// Link ids to remove.
         ids: Vec<LinkId>,
     },
-    /// Remove a package and its links.
     RemovePackage {
-        /// Package id to remove.
         package_id: PackageId,
     },
-    /// Enable or disable links/packages.
     SetEnabled {
-        /// Link ids to update.
         link_ids: Vec<LinkId>,
-        /// Package ids to update.
         package_ids: Vec<PackageId>,
-        /// Requested enabled state.
         enabled: bool,
     },
-    /// Set link or package priority.
     SetPriority {
-        /// Link ids to update.
         link_ids: Vec<LinkId>,
-        /// Package ids to update.
         package_ids: Vec<PackageId>,
-        /// Requested priority.
         priority: Priority,
     },
     /// Confirm links and hand them to the download list.
     MoveToDownloadList {
-        /// Link ids to move.
         ids: Vec<LinkId>,
         /// Reply channel with converted download links.
         reply: oneshot::Sender<Vec<DownloadLink>>,
     },
     /// Remove all packages, links and unhandled entries; cancel running jobs.
     Clear,
-    /// Query the current snapshot.
     Query {
-        /// Reply channel with the snapshot.
         reply: oneshot::Sender<Arc<LinkGrabberSnapshot>>,
     },
-    /// Flush the tree to the store.
     Flush {
-        /// Reply channel with the flush result.
         reply: oneshot::Sender<Result<(), CrawlerError>>,
     },
     /// Stop the service task cleanly after flushing.
     Shutdown {
-        /// Reply channel with the shutdown result.
         reply: oneshot::Sender<Result<(), CrawlerError>>,
     },
 }
@@ -286,23 +251,19 @@ impl LinkGrabberHandle {
         self.send(LinkGrabberCommand::AddJob(job)).await
     }
 
-    /// Abort a crawl job.
     pub async fn abort_job(&self, job_id: JobId) -> Result<(), CrawlerError> {
         self.send(LinkGrabberCommand::AbortJob { job_id }).await
     }
 
-    /// Remove links.
     pub async fn remove_links(&self, ids: Vec<LinkId>) -> Result<(), CrawlerError> {
         self.send(LinkGrabberCommand::RemoveLinks { ids }).await
     }
 
-    /// Remove a package.
     pub async fn remove_package(&self, package_id: PackageId) -> Result<(), CrawlerError> {
         self.send(LinkGrabberCommand::RemovePackage { package_id })
             .await
     }
 
-    /// Enable or disable links/packages.
     pub async fn set_enabled(
         &self,
         link_ids: Vec<LinkId>,
@@ -317,7 +278,6 @@ impl LinkGrabberHandle {
         .await
     }
 
-    /// Set link/package priority.
     pub async fn set_priority(
         &self,
         link_ids: Vec<LinkId>,
@@ -360,7 +320,6 @@ impl LinkGrabberHandle {
         self.snapshot_rx.borrow().clone()
     }
 
-    /// Subscribe to snapshot changes.
     pub fn subscribe(&self) -> watch::Receiver<Arc<LinkGrabberSnapshot>> {
         self.snapshot_rx.clone()
     }
@@ -372,7 +331,6 @@ impl LinkGrabberHandle {
         rx.await.map_err(|_| CrawlerError::Shutdown)?
     }
 
-    /// Shut down the service task.
     pub async fn shutdown(&self) -> Result<(), CrawlerError> {
         let (reply, rx) = oneshot::channel();
         self.send(LinkGrabberCommand::Shutdown { reply }).await?;
@@ -816,7 +774,7 @@ impl State {
         let Some(pos) = self.packages.iter().position(|pkg| pkg.id == package_id) else {
             return 0;
         };
-        let package = self.packages.remove(pos);
+        self.packages.remove(pos);
         let links = self.links.remove(&package_id).unwrap_or_default();
         for link in &links {
             self.flags.remove(&link.id);
@@ -826,7 +784,6 @@ impl State {
                 self.dupe_map.remove(&key);
             }
         }
-        let _ = package;
         links.len()
     }
 

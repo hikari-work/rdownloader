@@ -156,7 +156,6 @@ impl SpeedLimiter {
         Self::with_clock(limit_bps, Arc::new(SystemClock))
     }
 
-    /// Unlimited limiter.
     #[must_use]
     pub fn unlimited() -> Self {
         Self::new(0)
@@ -211,7 +210,6 @@ impl SpeedLimiter {
         }
     }
 
-    /// True while paused.
     #[must_use]
     pub fn is_paused(&self) -> bool {
         self.lock().paused
@@ -298,7 +296,6 @@ impl SpeedLimiter {
                 let mut st = self.lock();
                 let now = Instant::now();
                 let eff = st.effective_limit();
-                // Refill global bucket.
                 if eff > 0 {
                     let cap = (eff as f64).max(n as f64);
                     let dt = now.saturating_duration_since(st.last_refill).as_secs_f64();

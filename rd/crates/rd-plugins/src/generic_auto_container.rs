@@ -18,7 +18,6 @@ use super::generic_common::{
 };
 use crate::http_util::{map_http_error, plugin_profile};
 
-/// Stable GenericAutoContainer plugin id.
 pub const AUTO_CONTAINER_ID: &str = "decrypter:GenericAutoContainer";
 
 /// Legacy URL pattern from the annotation (`autoImportContainer` gates matching in `canHandle`).
@@ -28,7 +27,6 @@ static CONTAINER_TYPE_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(AUTO_CONTAINER_PATTERN).expect("auto container URL pattern compiles")
 });
 
-/// Manifest for `GenericAutoContainer`.
 pub fn manifest() -> PluginManifest {
     PluginManifest {
         id: AUTO_CONTAINER_ID.to_string(),
@@ -95,7 +93,6 @@ impl Default for GenericAutoContainer {
 }
 
 impl GenericAutoContainer {
-    /// Create the plugin prototype.
     pub fn new() -> Self {
         Self {
             id: PluginId::decrypter("GenericAutoContainer"),

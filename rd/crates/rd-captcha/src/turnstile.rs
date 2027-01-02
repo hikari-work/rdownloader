@@ -87,7 +87,6 @@ pub struct CloudflareArtifact {
     pub status: u16,
     /// Response headers in wire order.
     pub headers: Vec<(String, String)>,
-    /// Response body bytes.
     pub body: Vec<u8>,
 }
 
@@ -115,7 +114,6 @@ pub struct TurnstileWidget {
 /// Parsed view of a Cloudflare challenge artifact.
 #[derive(Debug, Clone, PartialEq)]
 pub struct TurnstileEvaluation {
-    /// Page classification.
     pub page: CloudflarePageClass,
     /// Turnstile widgets found in the HTML (may be empty for Managed Challenges).
     pub widgets: Vec<TurnstileWidget>,
@@ -235,7 +233,6 @@ impl CookieHandoff {
 /// Successful solve output: Turnstile token plus scoped cookie handoff.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TurnstileSolution {
-    /// Issued Turnstile token.
     pub token: String,
     /// Cookies from the challenge response (includes `cf_clearance` when set).
     pub cookies: CookieHandoff,
@@ -253,7 +250,6 @@ pub enum TurnstileError {
     /// Issuing a Turnstile token needs Cloudflare's JavaScript to run; unavailable here.
     #[error("turnstile token issuance requires javascript execution")]
     TokenIssuanceUnsupported {
-        /// Detected challenge flavor.
         flavor: CloudflareChallengeKind,
         /// True when the bounded native PoW stage was solved before stopping.
         pow_solved: bool,
@@ -267,10 +263,8 @@ pub enum TurnstileError {
     /// Network/transport error.
     #[error("network error: {0}")]
     Network(String),
-    /// Request timed out.
     #[error("timed out")]
     Timeout,
-    /// Cancellation was requested.
     #[error("cancelled")]
     Cancelled,
 }
@@ -731,7 +725,6 @@ impl TurnstileSolver {
         self
     }
 
-    /// Override the solver id.
     pub fn with_id(mut self, id: CaptchaSolverId) -> Self {
         self.id = id;
         self

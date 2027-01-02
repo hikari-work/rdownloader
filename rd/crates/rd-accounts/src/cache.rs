@@ -208,7 +208,7 @@ impl AccountCache {
         let mut groups = Vec::new();
         let mut seen: HashSet<AccountId> = HashSet::new();
 
-        // 1. Single-host premium/lifetime accounts, sorted by expiry then traffic.
+        // Single-host premium/lifetime accounts, sorted by expiry then traffic.
         let mut premium: Vec<&Account> = request
             .accounts
             .values()
@@ -233,7 +233,7 @@ impl AccountCache {
             });
         }
 
-        // 2. Multihost accounts supporting the host, same sorter.
+        // Multihost accounts supporting the host, same sorter.
         let mut multihost: Vec<&Account> = request
             .multihost
             .accounts_for_host(&host)
@@ -258,7 +258,7 @@ impl AccountCache {
             });
         }
 
-        // 3. Single-host free/unknown accounts in one RANDOM group.
+        // Single-host free/unknown accounts in one RANDOM group.
         let mut other: Vec<&Account> = request
             .accounts
             .values()
@@ -284,7 +284,7 @@ impl AccountCache {
             });
         }
 
-        // 4. No-account entry, suppressed when a premium or multihost account is available.
+        // No-account entry, suppressed when a premium or multihost account is available.
         if premium_count == 0 {
             groups.push(CachedAccountGroup {
                 mode: HosterRuleMode::Order,
@@ -689,7 +689,6 @@ mod tests {
         };
         let cache = AccountCache::build(&req);
         assert!(cache.ordered_by_hoster_rule);
-        // Disabled group is excluded entirely.
         assert!(cache
             .groups
             .iter()

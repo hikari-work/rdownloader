@@ -75,7 +75,6 @@ pub struct LinkCrawlerRule {
     /// Stable rule id.
     #[serde(default)]
     pub id: i64,
-    /// Rule type.
     pub rule_type: RuleType,
     /// Optional display name.
     #[serde(default)]
@@ -145,9 +144,7 @@ impl LinkCrawlerRule {
 pub struct RuleMatch {
     /// Index in the configured rule list.
     pub rule_index: usize,
-    /// Rule id.
     pub rule_id: i64,
-    /// Rule type.
     pub rule_type: RuleType,
     /// Evaluated URL.
     pub url: String,

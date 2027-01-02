@@ -21,7 +21,6 @@ pub const CORPUS_SCHEMA: u32 = 1;
 /// Fixture document for one decrypter plugin class.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PluginCorpus {
-    /// Schema version.
     pub schema: u32,
     /// PluginId (`decrypter:<ClassName>`).
     pub plugin_id: String,
@@ -55,9 +54,7 @@ pub enum CorpusError {
     /// Directory or file I/O failure.
     #[error("failed writing {path}: {source}")]
     Write {
-        /// Destination path.
         path: std::path::PathBuf,
-        /// Underlying I/O error.
         #[source]
         source: std::io::Error,
     },

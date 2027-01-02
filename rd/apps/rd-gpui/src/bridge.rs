@@ -16,17 +16,11 @@ use crate::table::{Coalescer, DeltaBatch, NodeId, RowPatch, StructuralOp, TableP
 pub struct AddLinksRequest {
     /// Raw multiline input.
     pub text: String,
-    /// Destination folder.
     pub destination: String,
-    /// Optional package name.
     pub package_name: Option<String>,
-    /// Optional archive password.
     pub archive_password: Option<String>,
-    /// Optional download password.
     pub download_password: Option<String>,
-    /// Link priority.
     pub priority: Priority,
-    /// Optional comment.
     pub comment: Option<String>,
     /// Extract archives after download.
     pub extract: bool,
@@ -40,7 +34,6 @@ pub struct AddLinksRequest {
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum DirectConnectMode {
-    /// No direct connection.
     #[default]
     None,
     /// LAN only.
@@ -80,15 +73,12 @@ impl DirectConnectMode {
 /// Payload of a MyJD connect request.
 #[derive(Clone, PartialEq, Eq)]
 pub struct MyJdConnectRequest {
-    /// Account email.
     pub email: String,
     /// Account password; never logged or rendered in clear.
     pub password: String,
-    /// Device name.
     pub device_name: String,
     /// Connect automatically on startup.
     pub auto_connect: bool,
-    /// Direct connect mode.
     pub direct_connect_mode: DirectConnectMode,
     /// Manual local port.
     pub local_port: u16,
@@ -126,7 +116,6 @@ pub enum CaptchaAction {
     BlockAll,
     /// Stop all downloads.
     StopDownloads,
-    /// Abort the dialog.
     Abort,
 }
 
@@ -162,13 +151,10 @@ impl CaptchaAction {
 pub enum CleanupMode {
     /// Cleanup all removable links.
     All,
-    /// Remove disabled links.
     Disabled,
     /// Remove duplicate links.
     Dupes,
-    /// Remove offline links.
     Offline,
-    /// Remove incomplete archives.
     IncompleteArchives,
 }
 
@@ -176,9 +162,7 @@ pub enum CleanupMode {
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum MoveDelta {
-    /// One row up.
     Up,
-    /// One row down.
     Down,
     /// To the top of the list/package.
     Top,
@@ -189,35 +173,26 @@ pub enum MoveDelta {
 /// Every mutation the UI may request from the host.
 #[derive(Clone, Debug, PartialEq)]
 pub enum UiCommand {
-    /// Submit an Add Links job.
     AddLinks(AddLinksRequest),
     /// Import a container file or URL.
     AddContainer {
-        /// Container path or URL.
         input: String,
-        /// Optional container password.
         password: Option<String>,
     },
     /// Paste plain text as a link job.
     PasteLinks {
-        /// Clipboard text.
         text: String,
         /// Deep decrypt toggle (Ctrl+Shift+V).
         deep_decrypt: bool,
     },
-    /// Start the download engine.
     StartDownloads,
-    /// Pause the download engine.
     PauseDownloads,
     /// Stop downloads (abort active tasks).
     StopDownloads,
-    /// Set the stop mark on nodes.
     SetStopMark(Vec<NodeId>),
-    /// Force download selected nodes.
     ForceDownload(Vec<NodeId>),
     /// Delete nodes, optionally deleting files or final-selection paths.
     DeleteSelection {
-        /// Selected nodes.
         nodes: Vec<NodeId>,
         /// Also delete downloaded files.
         delete_files: bool,
@@ -226,107 +201,72 @@ pub enum UiCommand {
     },
     /// Inline rename commit.
     Rename {
-        /// Renamed node.
         node: NodeId,
         /// Validated new name.
         name: String,
     },
-    /// Set priority on nodes.
     SetPriority {
-        /// Target nodes.
         nodes: Vec<NodeId>,
-        /// New priority.
         priority: Priority,
     },
-    /// Enable or disable nodes.
     SetEnabled {
-        /// Target nodes.
         nodes: Vec<NodeId>,
-        /// New enabled flag.
         enabled: bool,
     },
-    /// Set comment on nodes.
     SetComment {
-        /// Target nodes.
         nodes: Vec<NodeId>,
         /// New comment; `None` clears it.
         comment: Option<String>,
     },
-    /// Set the download chunk count on nodes.
     SetChunks {
-        /// Target nodes.
         nodes: Vec<NodeId>,
         /// Chunks per file.
         chunks: u8,
     },
-    /// Set download folder on nodes.
     SetDownloadFolder {
-        /// Target nodes.
         nodes: Vec<NodeId>,
-        /// New folder.
         folder: String,
     },
     /// Move rows relative to the current order.
     MoveRows {
-        /// Moved nodes.
         nodes: Vec<NodeId>,
-        /// Move direction.
         delta: MoveDelta,
     },
     /// Confirm crawled links into the download list; `None` confirms all.
     ConfirmLinks(Option<Vec<NodeId>>),
-    /// Cleanup linkgrabber entries.
     CleanupLinkgrabber(CleanupMode),
-    /// Clear all linkgrabber entries.
     ClearLinkgrabber,
-    /// Toggle auto-confirm.
     SetAutoConfirm(bool),
-    /// Toggle auto-start.
     SetAutoStart(bool),
-    /// Toggle link filter.
     SetLinkFilter(bool),
-    /// Write one config value.
     SetConfig {
         /// Config namespace (e.g. `general`).
         namespace: String,
-        /// Config key.
         key: String,
         /// Validated JSON value.
         value: Value,
     },
-    /// Reset one config value to its default.
     ResetConfig {
-        /// Config namespace.
         namespace: String,
-        /// Config key.
         key: String,
     },
-    /// Submit an answer for a captcha challenge.
     CaptchaAnswer {
-        /// Challenge id.
         id: CaptchaId,
-        /// Answer payload.
         answer: CaptchaAnswer,
     },
     /// Apply a non-submit captcha action.
     CaptchaAction {
-        /// Challenge id.
         id: CaptchaId,
-        /// Chosen action.
         action: CaptchaAction,
     },
     /// Answer the file-exists prompt.
     ResolveFileExists {
-        /// Selected file-exists policy.
         choice: IfFileExistsAction,
         /// Apply to all files in this job.
         apply_to_all: bool,
     },
-    /// Connect MyJD.
     MyJdConnect(MyJdConnectRequest),
-    /// Disconnect MyJD.
     MyJdDisconnect,
-    /// Trigger a reconnect attempt.
     Reconnect,
     /// Open a folder in the OS file manager.
     OpenDownloadFolder(String),
@@ -401,7 +341,6 @@ impl PendingBatch {
         self.coalescer.has_pending_structural() || self.coalescer.has_pending_rows()
     }
 
-    /// Current snapshot epoch.
     pub fn epoch(&self) -> u64 {
         self.coalescer.epoch()
     }
@@ -429,12 +368,10 @@ impl UiBridge {
         }
     }
 
-    /// Backend handle.
     pub fn backend(&self) -> &Arc<dyn AppBackend> {
         &self.backend
     }
 
-    /// Latest applied snapshot.
     pub fn snapshot(&self) -> Arc<AppState> {
         self.last.clone()
     }
@@ -444,7 +381,6 @@ impl UiBridge {
         self.backend.send(command)
     }
 
-    /// Fresh subscription to snapshots.
     pub fn subscribe(&self) -> watch::Receiver<Arc<AppState>> {
         self.backend.subscribe()
     }
@@ -459,7 +395,6 @@ impl UiBridge {
         self.batch.push_row_delta(id, patch, now_ms);
     }
 
-    /// Pending structural batch, if any.
     pub fn take_structural(&mut self) -> Option<DeltaBatch> {
         self.batch.take_structural()
     }

@@ -1,5 +1,4 @@
-//! Standalone compile/test harness for the Slice D2 media decrypter module before the
-//! integration owner wires `mod media;` into `rd-plugins/src/lib.rs`.
+//! Standalone compile/test harness for the Slice D2 media decrypter module.
 
 #[path = "../src/media/mod.rs"]
 mod media;

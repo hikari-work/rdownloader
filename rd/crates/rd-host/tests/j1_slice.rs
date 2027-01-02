@@ -59,10 +59,8 @@ async fn wait_for(timeout: Duration, label: &str, mut check: impl FnMut() -> boo
     }
 }
 
-// ---------------------------------------------------------------------------
 // Loopback fixture server: 5 MiB deterministic body, HEAD, Range (a-b / a-),
 // Content-Range 206, ETag, optional throttling, request log.
-// ---------------------------------------------------------------------------
 
 #[derive(Debug, Clone)]
 struct ServedRequest {
@@ -326,9 +324,7 @@ fn handle_connection(stream: TcpStream, state: &FixtureState) {
     }
 }
 
-// ---------------------------------------------------------------------------
 // J1: paste -> crawl -> linkcheck -> linkgrabber -> confirm -> chunked download.
-// ---------------------------------------------------------------------------
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn j1_paste_crawl_confirm_download_chunks_two_hash_matches() {
@@ -505,9 +501,7 @@ async fn j1_paste_crawl_confirm_download_chunks_two_hash_matches() {
     assert!(stored.final_state.is_some(), "final_state persisted");
 }
 
-// ---------------------------------------------------------------------------
 // J1: restart mid-download resumes by Range with replay <= 1 chunk.
-// ---------------------------------------------------------------------------
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn j1_restart_mid_download_resumes_with_range_and_matching_hash() {
@@ -713,9 +707,7 @@ async fn j1_restart_mid_download_resumes_with_range_and_matching_hash() {
     assert_eq!(stored.final_state, done.final_state);
 }
 
-// ---------------------------------------------------------------------------
 // J1: slot limits (max 3 global / 1 per host) and forced start above global cap.
-// ---------------------------------------------------------------------------
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn j1_slot_limits_one_per_host_and_forced_link_starts() {

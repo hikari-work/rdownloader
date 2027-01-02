@@ -75,7 +75,6 @@ pub struct Cnl2Server {
 }
 
 impl Cnl2Server {
-    /// Creates a CNL2 server.
     #[must_use]
     pub fn new(
         config: Cnl2Config,
@@ -91,8 +90,6 @@ impl Cnl2Server {
         }
     }
 
-    /// Binds the configured listener.
-    ///
     /// # Errors
     /// Returns [`ServerError::Disabled`], [`ServerError::Config`], or [`ServerError::Io`].
     pub async fn bind(config: &Cnl2Config) -> Result<TcpListener, ServerError> {
@@ -108,7 +105,6 @@ impl Cnl2Server {
         Ok(TcpListener::bind(&addr).await?)
     }
 
-    /// Builds the axum router.
     pub fn router(self) -> Router {
         Router::new().fallback(handle).with_state(Arc::new(self))
     }

@@ -77,7 +77,6 @@ pub struct MultiHostCache {
 }
 
 impl MultiHostCache {
-    /// Empty cache.
     pub fn new() -> Self {
         Self::default()
     }
@@ -109,12 +108,11 @@ impl MultiHostCache {
         }
     }
 
-    /// Removes the account from the cache.
     pub fn remove_account(&mut self, id: AccountId) {
         self.accounts.remove(&id);
     }
 
-    /// Removes an account entry built from `MultiHostHost` list without an account record.
+    /// Hosts currently cached for the account.
     pub fn account_hosts(&self, id: AccountId) -> &[HostSupport] {
         self.accounts.get(&id).map(|v| v.as_slice()).unwrap_or(&[])
     }

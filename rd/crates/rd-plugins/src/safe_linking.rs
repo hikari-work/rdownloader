@@ -313,19 +313,16 @@ pub struct SafeLinkingPlugin {
 }
 
 impl SafeLinkingPlugin {
-    /// Build the engine from a config.
     pub fn new(config: SafeLinkingConfig) -> Self {
         let rules = CompiledSafeLinking::new(&config);
         let id = PluginId::decrypter(&config.id);
         Self { id, config, rules }
     }
 
-    /// Config carried by this engine.
     pub fn config(&self) -> &SafeLinkingConfig {
         &self.config
     }
 
-    /// Manifest describing this configured engine.
     pub fn manifest(&self) -> PluginManifest {
         safe_linking_manifest(&self.config)
     }
@@ -881,7 +878,6 @@ impl SafeLinkingPlugin {
     }
 }
 
-/// Manifest for a configured `abstractSafeLinking` engine.
 pub fn safe_linking_manifest(config: &SafeLinkingConfig) -> PluginManifest {
     PluginManifest {
         id: format!("decrypter:{}", config.id),
@@ -907,7 +903,6 @@ pub fn safe_linking_manifest(config: &SafeLinkingConfig) -> PluginManifest {
     }
 }
 
-/// Manifest + plugin pair ready for registry wiring.
 pub fn registration(config: SafeLinkingConfig) -> (PluginManifest, Arc<dyn DecrypterPlugin>) {
     let manifest = safe_linking_manifest(&config);
     (manifest, Arc::new(SafeLinkingPlugin::new(config)))
@@ -941,12 +936,10 @@ pub fn keep_links_me_config() -> SafeLinkingConfig {
     }
 }
 
-/// Manifest for the concrete `KeepLinksMe` plugin.
 pub fn keep_links_me_manifest() -> PluginManifest {
     safe_linking_manifest(&keep_links_me_config())
 }
 
-/// Concrete `KeepLinksMe` plugin.
 pub fn keep_links_me_plugin() -> SafeLinkingPlugin {
     SafeLinkingPlugin::new(keep_links_me_config())
 }

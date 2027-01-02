@@ -210,12 +210,10 @@ impl PluginError {
         }
     }
 
-    /// Link or file is offline.
     pub fn offline(message: impl Into<String>) -> Self {
         Self::new(PluginErrorKind::Offline, message)
     }
 
-    /// File was not found on the hoster.
     pub fn file_not_found(message: impl Into<String>) -> Self {
         Self::new(PluginErrorKind::FileNotFound, message)
     }
@@ -238,42 +236,34 @@ impl PluginError {
         err
     }
 
-    /// Captcha challenge is required before continuing.
     pub fn captcha_required(message: impl Into<String>) -> Self {
         Self::new(PluginErrorKind::CaptchaRequired, message)
     }
 
-    /// The caller's IP is blocked by the hoster.
     pub fn ip_blocked(message: impl Into<String>) -> Self {
         Self::new(PluginErrorKind::IpBlocked, message)
     }
 
-    /// Feature requires a premium account.
     pub fn premium_only(message: impl Into<String>) -> Self {
         Self::new(PluginErrorKind::PremiumOnly, message).with_value(rd_core::VALUE_PREMIUM_ONLY)
     }
 
-    /// An account is required.
     pub fn account_required(message: impl Into<String>) -> Self {
         Self::new(PluginErrorKind::AccountRequired, message)
     }
 
-    /// The supplied account is invalid.
     pub fn account_invalid(message: impl Into<String>) -> Self {
         Self::new(PluginErrorKind::AccountInvalid, message)
     }
 
-    /// File is temporarily unavailable.
     pub fn temp_unavailable(message: impl Into<String>) -> Self {
         Self::new(PluginErrorKind::TempUnavailable, message)
     }
 
-    /// The whole hoster is temporarily unavailable.
     pub fn hoster_temp_unavailable(message: impl Into<String>) -> Self {
         Self::new(PluginErrorKind::HosterTempUnavailable, message)
     }
 
-    /// Target file already exists.
     pub fn already_exists(message: impl Into<String>) -> Self {
         Self::new(PluginErrorKind::AlreadyExists, message)
     }
@@ -327,13 +317,11 @@ impl PluginError {
         self
     }
 
-    /// Set the retry wait.
     pub fn with_wait(mut self, wait: Duration) -> Self {
         self.wait = Some(wait);
         self
     }
 
-    /// Set the retry reason.
     pub fn with_retry(mut self, retry: RetryReason) -> Self {
         self.retry = Some(retry);
         self

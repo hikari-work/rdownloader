@@ -1400,7 +1400,6 @@ async fn process_item(
         return finalize_link(shared, spec, link, None, false, &meta).await;
     }
 
-    // Hoster matching.
     let host_plugin = if direct_requested {
         shared.registry.host_plugin_by_id(&direct_http_id())
     } else {
@@ -1610,7 +1609,6 @@ async fn process_item(
         }
     }
 
-    // Recursive rules for unclaimed URLs.
     if let Some(matched) = recursive_match {
         if spec.cancel.is_cancelled() {
             return Processed::Cancelled;

@@ -139,7 +139,6 @@ impl Default for PastebinMetadata {
 }
 
 impl PastebinMetadata {
-    /// Metadata carrying `content_id`.
     pub fn new(content_id: impl Into<String>) -> Self {
         Self {
             content_id: Some(content_id.into()),
@@ -321,12 +320,10 @@ pub struct PastebinPlugin {
 }
 
 impl PastebinPlugin {
-    /// Build the engine from a config with default hooks.
     pub fn new(config: PastebinConfig) -> Self {
         Self::with_hooks(config, Arc::new(DefaultPastebinHooks))
     }
 
-    /// Build the engine with explicit site hooks.
     pub fn with_hooks(config: PastebinConfig, hooks: Arc<dyn PastebinHooks>) -> Self {
         let rules = CompiledPastebin::new(&config);
         let id = PluginId::decrypter(&config.id);
@@ -338,12 +335,10 @@ impl PastebinPlugin {
         }
     }
 
-    /// Config carried by this engine.
     pub fn config(&self) -> &PastebinConfig {
         &self.config
     }
 
-    /// Manifest describing this configured engine.
     pub fn manifest(&self) -> PluginManifest {
         pastebin_manifest(&self.config)
     }
@@ -666,7 +661,6 @@ fn make_link(id: u64, url: &Url) -> CrawledLink {
     CrawledLink::new(LinkId(id), url.as_str(), PluginId::hoster(&host), 0)
 }
 
-/// Manifest for a configured `AbstractPastebinCrawler` engine.
 pub fn pastebin_manifest(config: &PastebinConfig) -> PluginManifest {
     PluginManifest {
         id: format!("decrypter:{}", config.id),
@@ -692,13 +686,11 @@ pub fn pastebin_manifest(config: &PastebinConfig) -> PluginManifest {
     }
 }
 
-/// Manifest + plugin pair ready for registry wiring.
 pub fn registration(config: PastebinConfig) -> (PluginManifest, Arc<dyn DecrypterPlugin>) {
     let manifest = pastebin_manifest(&config);
     (manifest, Arc::new(PastebinPlugin::new(config)))
 }
 
-/// Manifest + plugin pair with explicit hooks for API/captcha site flows.
 pub fn registration_with_hooks(
     config: PastebinConfig,
     hooks: Arc<dyn PastebinHooks>,

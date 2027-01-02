@@ -183,7 +183,6 @@ pub struct AccountInfo {
     /// Epoch ms when traffic refills (`-1` unknown).
     #[serde(default = "default_minus_one")]
     pub traffic_reset_time: i64,
-    /// Periodic traffic refill expected.
     #[serde(default = "default_true")]
     pub traffic_refill: bool,
     /// Traffic ignored for downloads (zero traffic does not temp-disable).
@@ -267,17 +266,14 @@ impl AccountInfo {
         }
     }
 
-    /// Traffic refill expected.
     pub fn is_traffic_refill(&self) -> bool {
         self.traffic_refill
     }
 
-    /// Special traffic flag.
     pub fn is_special_traffic(&self) -> bool {
         self.special_traffic
     }
 
-    /// Sets `traffic_left` (`None` = unlimited).
     pub fn set_traffic_left(&mut self, traffic_left: Option<i64>) {
         self.traffic_left = traffic_left;
     }
@@ -321,7 +317,6 @@ impl AccountInfo {
         }
     }
 
-    /// Sets `valid_until` (`-1` never).
     pub fn set_valid_until(&mut self, valid_until: i64) {
         self.valid_until = valid_until;
     }
@@ -350,7 +345,6 @@ impl AccountInfo {
         }
     }
 
-    /// Stores the previous expiry timestamp.
     pub fn set_last_valid_until(&mut self, last_valid_until: i64) {
         self.last_valid_until = last_valid_until;
     }
@@ -536,10 +530,8 @@ mod tests {
         // server is 10s behind local clock
         assert!(i.set_valid_until_server_time(1_000_000, Some(now - 10_000), now));
         assert_eq!(i.valid_until, 1_010_000);
-        // no HTTP Date: raw value stored, returns false
         assert!(!i.set_valid_until_server_time(1_000_000, None, now));
         assert_eq!(i.valid_until, 1_000_000);
-        // -1 stays never
         assert!(i.set_valid_until_server_time(-1, None, now));
         assert_eq!(i.valid_until, -1);
 

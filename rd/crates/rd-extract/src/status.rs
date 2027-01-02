@@ -15,7 +15,6 @@ pub const EXIT_CREATE_ERROR: u8 = 9;
 pub const EXIT_OUTPUT_EXISTS: u8 = 10;
 pub const EXIT_USER_BREAK: u8 = 255;
 
-/// Map a legacy extraction exit code onto the shared status enum.
 pub const fn status_from_exit_code(code: u8) -> ExtractionStatus {
     match code {
         EXIT_SUCCESS => ExtractionStatus::Successful,

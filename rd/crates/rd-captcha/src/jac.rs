@@ -11,7 +11,6 @@ use tokio_util::sync::CancellationToken;
 
 use crate::solver::{CaptchaSolver, SolverError};
 
-/// OCR failure.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum OcrError {
     /// No text recognized.
@@ -81,7 +80,6 @@ impl JacLiteSolver {
         self
     }
 
-    /// Override the solver id.
     pub fn with_id(mut self, id: CaptchaSolverId) -> Self {
         self.id = id;
         self

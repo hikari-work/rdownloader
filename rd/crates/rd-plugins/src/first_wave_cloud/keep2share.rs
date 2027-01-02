@@ -29,7 +29,6 @@ const K2S_CLIENT_SECRET: &str = "pjc8pyZv7vhscxepFNzmu4P";
 const K2S_PAGE_SIZE: usize = 50;
 const K2S_MAX_PAGES: usize = 500;
 
-/// Manifest for `Keep2ShareCcDecrypter`.
 pub fn keep2share_cc_decrypter_manifest() -> PluginManifest {
     decrypter_manifest(
         "decrypter:Keep2ShareCcDecrypter",
@@ -315,7 +314,6 @@ impl Default for Keep2ShareCcDecrypter {
 }
 
 impl Keep2ShareCcDecrypter {
-    /// Create the plugin prototype.
     pub fn new() -> Self {
         Self {
             id: PluginId::decrypter("Keep2ShareCcDecrypter"),

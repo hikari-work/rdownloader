@@ -46,12 +46,9 @@ rd-plugin-wasm = { path = "crates/rd-plugin-wasm" }
 rd-crawler = { path = "crates/rd-crawler" }
 rd-engine = { path = "crates/rd-engine" }
 rd-accounts = { path = "crates/rd-accounts" }
-rd-captcha = { path = "crates/rd-captcha" }
 rd-automation = { path = "crates/rd-automation" }
-rd-extract = { path = "crates/rd-extract" }
 rd-reconnect = { path = "crates/rd-reconnect" }
 rd-api = { path = "crates/rd-api" }
-rd-extensions = { path = "crates/rd-extensions" }
 rd-i18n = { path = "crates/rd-i18n" }
 rd-theme = { path = "crates/rd-theme" }
 rd-host = { path = "crates/rd-host" }

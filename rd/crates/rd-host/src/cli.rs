@@ -30,7 +30,6 @@ pub enum CliAction {
     Focus,
     /// Minimize the running UI.
     Minimize,
-    /// Trigger a reconnect.
     Reconnect,
     /// Apply a `Namespace.Key=value` config assignment.
     Config(ConfigAssignment),

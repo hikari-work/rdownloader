@@ -17,14 +17,10 @@ use serde_json::Value;
 )]
 #[serde(rename_all = "snake_case")]
 pub enum Tab {
-    /// Downloads view.
     #[default]
     Downloads,
-    /// Linkgrabber view.
     Linkgrabber,
-    /// Settings view.
     Settings,
-    /// MyJD view.
     MyJd,
 }
 
@@ -42,7 +38,6 @@ impl Tab {
         }
     }
 
-    /// Zero-based tab index.
     pub fn index(self) -> usize {
         match self {
             Self::Downloads => 0,
@@ -84,7 +79,6 @@ pub enum EngineState {
     Stopped,
     /// Engine is running and may schedule downloads.
     Running,
-    /// Engine is paused.
     Paused,
 }
 
@@ -102,19 +96,16 @@ pub struct AutoConfirmStatus {
 pub struct LinkGrabberSnapshot {
     /// Crawled packages in display order.
     pub packages: Vec<CrawledPackage>,
-    /// Crawled links keyed by id.
     pub links: BTreeMap<LinkId, CrawledLink>,
     /// Number of crawler jobs still running.
     pub active_jobs: usize,
 }
 
 impl LinkGrabberSnapshot {
-    /// Number of crawled links currently listed.
     pub fn len(&self) -> usize {
         self.links.len()
     }
 
-    /// True when no crawled links are present.
     pub fn is_empty(&self) -> bool {
         self.links.is_empty()
     }
@@ -139,15 +130,10 @@ pub struct HostStatus {
     pub auto_confirm: Option<AutoConfirmStatus>,
     /// Reconnect handshake currently running.
     pub reconnect_active: bool,
-    /// Clipboard monitoring toggle state.
     pub clipboard_monitor: bool,
-    /// Silent mode toggle state.
     pub silent_mode: bool,
-    /// Speed limiter toggle state.
     pub speed_limiter_active: bool,
-    /// Global premium accounts toggle state.
     pub global_premium: bool,
-    /// Always-on-top toggle state.
     pub always_on_top: bool,
     /// Update check is available in this build (P2 hidden when false).
     pub update_available: bool,
@@ -178,12 +164,10 @@ impl Default for HostStatus {
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum MyJdState {
-    /// Not connected.
     #[default]
     Disconnected,
     /// Login or connect request in flight.
     Connecting,
-    /// Connected to the MyJD server.
     Connected,
     /// Last attempt failed.
     Error,
@@ -192,11 +176,9 @@ pub enum MyJdState {
 /// MyJD status snapshot.
 #[derive(Clone, Debug, PartialEq, Eq, Default)]
 pub struct MyJdStatus {
-    /// Connection state.
     pub state: MyJdState,
     /// Error or status text supplied by the backend, not translated.
     pub message: Option<String>,
-    /// Connected device name.
     pub device_name: Option<String>,
 }
 
@@ -213,17 +195,13 @@ pub struct AppState {
     pub packages: Vec<DownloadPackage>,
     /// Download links keyed by id; iteration order keeps insertion order stable.
     pub links: BTreeMap<LinkId, DownloadLink>,
-    /// Linkgrabber tree.
     pub linkgrabber: LinkGrabberSnapshot,
     /// Pending manual captcha challenges.
     pub captcha: Vec<CaptchaChallenge>,
-    /// Account snapshot entries.
     pub accounts: Vec<AccountInfo>,
     /// Config values keyed by `"<namespace>.<key>"`.
     pub config: BTreeMap<String, Value>,
-    /// Aggregated host status.
     pub status: HostStatus,
-    /// MyJD connection state.
     pub myjd: MyJdStatus,
     /// OS tray is available in the running environment.
     pub has_tray: bool,
@@ -232,12 +210,10 @@ pub struct AppState {
 }
 
 impl AppState {
-    /// Empty initial snapshot with no links, no error and no loading flag.
     pub fn empty() -> Self {
         Self::default()
     }
 
-    /// Reads a config value using namespace and key.
     pub fn config_value(&self, namespace: &str, key: &str) -> Option<&Value> {
         self.config.get(&format!("{namespace}.{key}"))
     }

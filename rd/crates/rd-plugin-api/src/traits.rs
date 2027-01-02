@@ -81,7 +81,6 @@ pub trait HostPlugin: Send + Sync {
         }
     }
 
-    /// Resolve a free download.
     async fn handle_free(
         &self,
         link: &mut DownloadLink,
@@ -159,7 +158,6 @@ pub trait HostPlugin: Send + Sync {
         ))
     }
 
-    /// Static config schema for this plugin.
     fn config_schema(&self) -> Option<&'static PluginConfigSchema> {
         None
     }

@@ -22,7 +22,6 @@ use crate::html;
 const ONE_FICHIER_FOLDER_PATTERN: &str = r"https?://(?:www\.)?(?:1fichier\.com|alterupload\.com|cjoint\.net|desfichiers\.net|desfichiers\.com|dfichiers\.com|megadl\.fr|mesfichiers\.org|piecejointe\.net|pjointe\.com|tenvoi\.com|dl4free\.com)/(?:(?:[a-z]{2})/)?dir/([A-Za-z0-9]+)";
 const ONE_FICHIER_HOST: &str = "1fichier.com";
 
-/// Manifest for `OneFichierComFolder`.
 pub fn one_fichier_com_folder_manifest() -> PluginManifest {
     decrypter_manifest(
         "decrypter:OneFichierComFolder",
@@ -186,7 +185,6 @@ impl Default for OneFichierComFolder {
 }
 
 impl OneFichierComFolder {
-    /// Create the plugin prototype.
     pub fn new() -> Self {
         Self {
             id: PluginId::decrypter("OneFichierComFolder"),
@@ -539,7 +537,6 @@ mod tests {
             Some("application/x-www-form-urlencoded")
         );
 
-        // Wrong-only password maps to typed PASSWORD retry reason.
         let wrong = CrawlHarness::new(plugin.id().clone());
         wrong.expect(
             Method::Get,

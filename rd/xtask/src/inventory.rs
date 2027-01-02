@@ -54,9 +54,7 @@ pub struct SourceInfo {
 /// Record counts per plugin kind.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct InventoryCounts {
-    /// Number of hoster records.
     pub hosters: usize,
-    /// Number of decrypter records.
     pub decrypters: usize,
     /// Number of emitted legacy `LazyCrawlerPlugin` instances.
     #[serde(default)]
@@ -170,27 +168,21 @@ pub enum InventoryError {
     /// File or directory read failure.
     #[error("failed reading {path}: {source}")]
     Read {
-        /// Path that failed to read.
         path: PathBuf,
-        /// Underlying I/O error.
         #[source]
         source: std::io::Error,
     },
     /// A Java source file is not valid UTF-8.
     #[error("invalid utf-8 in {path}: {source}")]
     Utf8 {
-        /// Path of the invalid file.
         path: PathBuf,
-        /// Underlying UTF-8 error.
         #[source]
         source: std::str::Utf8Error,
     },
     /// Failed writing the inventory file.
     #[error("failed writing inventory to {path}: {source}")]
     Write {
-        /// Output path.
         path: PathBuf,
-        /// Underlying I/O error.
         #[source]
         source: std::io::Error,
     },
@@ -786,7 +778,6 @@ fn parse_class_decl(clean: &str, path: &Path) -> (String, Option<String>, bool) 
                     pos += 1;
                 }
                 if &clean[start..pos] == "class" {
-                    // Skip whitespace, then class name.
                     pos = skip_ws(bytes, pos);
                     let name_start = pos;
                     while pos < bytes.len() && is_ident_byte(bytes[pos]) {
@@ -824,7 +815,6 @@ fn parse_class_decl(clean: &str, path: &Path) -> (String, Option<String>, bool) 
                         }
                         cursor += 1;
                     }
-                    // Look back for `abstract` before the `class` token.
                     let before = clean[..start].trim_end();
                     let is_abstract = before
                         .rsplit(|c: char| !(c.is_ascii_alphanumeric() || c == '_' || c == '$'))

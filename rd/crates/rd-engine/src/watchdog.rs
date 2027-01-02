@@ -139,16 +139,12 @@ impl DomainGate for NoDomainGate {}
 pub enum WatchdogSignal {
     /// Grant a slot and start the link task.
     Start {
-        /// Link to start.
         link_id: LinkId,
         /// True when started from the forced set.
         forced: bool,
     },
     /// Abort the active task for this link (stopping / remove).
-    Abort {
-        /// Active link to cancel.
-        link_id: LinkId,
-    },
+    Abort { link_id: LinkId },
 }
 
 /// Callback receiving watchdog signals synchronously during scheduling.
@@ -157,7 +153,6 @@ pub type SignalSink = Arc<dyn Fn(WatchdogSignal) + Send + Sync>;
 /// Active controller summary.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ActiveSummary {
-    /// Link id.
     pub link_id: LinkId,
     /// Hoster domain used for per-host concurrency.
     pub host: String,
@@ -172,9 +167,7 @@ pub struct ActiveSummary {
 /// Observable watchdog snapshot.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct WatchdogSnapshot {
-    /// Current state.
     pub state: WatchdogState,
-    /// Active controllers.
     pub active: Vec<ActiveSummary>,
     /// Normal active slots in use.
     pub active_normal: usize,
@@ -218,11 +211,9 @@ impl Default for WatchdogSnapshot {
 pub struct WatchdogDeps {
     /// Candidate link source.
     pub links: Arc<dyn LinkProvider>,
-    /// Domain-rule gate.
     pub gate: Arc<dyn DomainGate>,
     /// Scheduler limits.
     pub config: WatchdogConfig,
-    /// Event bus.
     pub events: Arc<EventBus>,
     /// Clock used for timestamps and waits.
     pub clock: SharedClock,
@@ -283,19 +274,16 @@ impl WatchdogHandle {
         rx.await.map_err(|_| ServiceError::Shutdown)?
     }
 
-    /// Latest snapshot.
     #[must_use]
     pub fn snapshot(&self) -> WatchdogSnapshot {
         self.watch.borrow().clone()
     }
 
-    /// Subscribe to snapshot updates.
     #[must_use]
     pub fn subscribe(&self) -> watch::Receiver<WatchdogSnapshot> {
         self.watch.clone()
     }
 
-    /// Current clock.
     #[must_use]
     pub fn clock(&self) -> SharedClock {
         self.clock.clone()
@@ -316,7 +304,6 @@ impl WatchdogHandle {
         self.request(|reply| WatchdogCommand::Stop { reply }).await
     }
 
-    /// Set or clear the stop mark.
     pub async fn set_stop_mark(&self, link: Option<LinkId>) -> Result<(), ServiceError> {
         self.request(|reply| WatchdogCommand::StopMark { link, reply })
             .await
@@ -334,7 +321,6 @@ impl WatchdogHandle {
             .await
     }
 
-    /// Remove links from scheduler queues (link removal).
     pub async fn deactivate(&self, links: Vec<LinkId>) -> Result<(), ServiceError> {
         self.request(|reply| WatchdogCommand::Deactivate { links, reply })
             .await
@@ -356,7 +342,6 @@ impl WatchdogHandle {
         .await
     }
 
-    /// Update the effective global speed limit.
     pub async fn set_speed_limit(&self, bps: u64) -> Result<(), ServiceError> {
         self.request(|reply| WatchdogCommand::SetSpeedLimit { bps, reply })
             .await
@@ -384,7 +369,6 @@ impl WatchdogHandle {
             .await
     }
 
-    /// Clear retry history for one link.
     pub async fn reset_history(&self, link_id: LinkId) -> Result<(), ServiceError> {
         self.request(|reply| WatchdogCommand::ResetHistory { link_id, reply })
             .await
@@ -459,7 +443,6 @@ enum WatchdogCommand {
 pub struct DownloadWatchdog;
 
 impl DownloadWatchdog {
-    /// Spawn the scheduler task.
     pub fn spawn(deps: WatchdogDeps) -> (WatchdogHandle, JoinHandle<()>) {
         let (tx, rx) = mpsc::channel(256);
         let clock = deps.clock.clone();
@@ -903,25 +886,20 @@ impl Owner {
     /// Six auto-slot conditions from doc §2.2.
     fn auto_slot_allowed(&self, links: &[DownloadLink], active_total: usize, now_ms: i64) -> bool {
         let cfg = &self.deps.config;
-        // 1. auto max speed limit enabled
         if cfg.auto_max_speed_limit == 0 {
             return false;
         }
-        // 2. active count cap (0 disables)
         if cfg.auto_max_downloads > 0 && active_total >= cfg.auto_max_downloads {
             return false;
         }
         let total_speed: u64 = self.active.values().map(|a| a.bytes_per_sec).sum();
-        // 3. measured speed below auto limit
         if total_speed >= cfg.auto_max_speed_limit {
             return false;
         }
-        // 4. effective speed limit is 0 or measured speed <= 80% of it
         let effective_limit = self.deps.config.download_speed_limit;
         if effective_limit > 0 && total_speed > effective_limit * 80 / 100 {
             return false;
         }
-        // 5. every running link with remaining bytes has speed > 0
         let by_id: BTreeMap<LinkId, &DownloadLink> = links.iter().map(|l| (l.id, l)).collect();
         for active in self.active.values() {
             let remaining = by_id
@@ -936,7 +914,6 @@ impl Owner {
                 return false;
             }
         }
-        // 6. time since latest link start >= min delay
         if let Some(latest) = self.latest_start_ms {
             if now_ms - latest < cfg.auto_min_delay_ms {
                 return false;
@@ -962,7 +939,7 @@ impl Owner {
         }
         let forced_cap = self.deps.config.forced_cap();
 
-        // --- Forced pass (allowed in RUNNING and PAUSE) ---
+        // Forced pass (allowed in RUNNING and PAUSE).
         let waiting = std::mem::take(&mut self.forced_waiting);
         let mut forced_candidates: Vec<DownloadLink> = waiting
             .iter()
@@ -983,9 +960,7 @@ impl Owner {
                 still_waiting.push(link.id);
                 continue;
             }
-            if self.try_start(&link, true, &mut host_counts, now, watch_tx) {
-                // started
-            } else {
+            if !self.try_start(&link, true, &mut host_counts, now, watch_tx) {
                 still_waiting.push(link.id);
             }
         }
@@ -993,7 +968,7 @@ impl Owner {
         // only queued forced entries live in `forced_waiting`.
         self.forced_waiting = still_waiting;
 
-        // --- Normal pass (RUNNING only, not offline/reconnect) ---
+        // Normal pass (RUNNING only, not offline/reconnect).
         if self.state == WatchdogState::Running && !self.offline && !self.reconnect_running {
             let normal_limit = self
                 .deps
@@ -1056,7 +1031,6 @@ impl Owner {
                     remaining.push(link.id);
                 }
             }
-            // Preserve any concurrent additions (none, owner is single-threaded).
             remaining.append(&mut self.activation);
             self.activation = remaining;
         }

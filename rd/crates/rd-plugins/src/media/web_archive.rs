@@ -66,7 +66,6 @@ impl Default for WebArchiveOrg {
 }
 
 impl WebArchiveOrg {
-    /// Create the plugin prototype.
     pub fn new() -> Self {
         Self {
             id: PluginId::decrypter("WebArchiveOrg"),
@@ -74,7 +73,6 @@ impl WebArchiveOrg {
     }
 }
 
-/// Manifest for `WebArchiveOrg`.
 pub fn manifest() -> PluginManifest {
     super::common::manifest(
         "decrypter:WebArchiveOrg",

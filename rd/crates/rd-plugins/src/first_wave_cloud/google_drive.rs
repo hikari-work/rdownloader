@@ -34,12 +34,10 @@ const GDI_WEB_DL_PATTERN: &str =
 const GDRIVE_API_FIELDS: &str = "kind,mimeType,id,name,size,description,md5Checksum,sha256Checksum,exportLinks,capabilities(canDownload),resourceKey,modifiedTime,shortcutDetails(targetId,targetMimeType),owners(displayName)";
 const GDRIVE_WEBSITE_FIELDS: &str = "kind,mimeType,id,title,fileSize,description,md5Checksum,sha256Checksum,exportLinks,capabilities(canDownload),resourceKey,modifiedDate,shortcutDetails(targetId,targetMimeType),ownerNames";
 
-/// Manifest for `GoogleDriveCrawler`.
 pub fn google_drive_crawler_manifest() -> PluginManifest {
     decrypter_manifest("decrypter:GoogleDriveCrawler", &[GDRIVE_CRAWLER_PATTERN])
 }
 
-/// Manifest for `GoogleDriveDirectoryIndexCrawler`.
 pub fn google_drive_directory_index_manifest() -> PluginManifest {
     decrypter_manifest(
         "decrypter:GoogleDriveDirectoryIndexCrawler",
@@ -47,9 +45,7 @@ pub fn google_drive_directory_index_manifest() -> PluginManifest {
     )
 }
 
-// ---------------------------------------------------------------------------
 // GoogleDriveCrawler shared URL/crypto helpers
-// ---------------------------------------------------------------------------
 
 static FOLDER_NORMAL_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?i)/folder/d/([a-zA-Z0-9\-_]+)").expect("folder normal regex is valid")
@@ -376,7 +372,6 @@ impl Default for GoogleDriveCrawler {
 }
 
 impl GoogleDriveCrawler {
-    /// Create the plugin prototype.
     pub fn new() -> Self {
         Self {
             id: PluginId::decrypter("GoogleDriveCrawler"),
@@ -790,9 +785,7 @@ async fn crawl_website_folder(
     Ok(())
 }
 
-// ---------------------------------------------------------------------------
 // GoogleDriveDirectoryIndexCrawler
-// ---------------------------------------------------------------------------
 
 /// Native port of the legacy `read()` + `gdidecode()` JS helpers: strip 24/20 wrapper
 /// chars around a reversed base64 payload, base64-decode, then UTF-8 percent-decode.
@@ -954,7 +947,6 @@ impl Default for GoogleDriveDirectoryIndexCrawler {
 }
 
 impl GoogleDriveDirectoryIndexCrawler {
-    /// Create the plugin prototype.
     pub fn new() -> Self {
         Self {
             id: PluginId::decrypter("GoogleDriveDirectoryIndexCrawler"),
@@ -1681,7 +1673,6 @@ mod tests {
             String::from_utf8(recorded[2].body.clone().expect("body").to_vec()).expect("utf8");
         assert_eq!(old_body, "password=&page_index=0&page_token=");
 
-        // Direct file response is wrapped as a directhttp link.
         let direct = CrawlHarness::new(plugin.id().clone());
         direct.expect(
             Method::Get,
@@ -1704,7 +1695,6 @@ mod tests {
         assert_eq!(links[0].size, Some(42));
         assert_eq!(links[0].plugin_id, PluginId::hoster("directhttp"));
 
-        // 401 status maps to account required.
         let unauthorized = CrawlHarness::new(plugin.id().clone());
         unauthorized.expect(
             Method::Get,
@@ -1724,7 +1714,6 @@ mod tests {
             PluginErrorKind::Decrypter(DecrypterRetryReason::NoAccount)
         ));
 
-        // Non-JSON login page maps to account required as in legacy catch fallback.
         let login = CrawlHarness::new(plugin.id().clone());
         login.expect(
             Method::Get,

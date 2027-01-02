@@ -144,7 +144,6 @@ const BUILTIN_EN: &[(&str, &str)] = &[
     ("error.detail", "%s1: %s2"),
 ];
 
-/// Builds the built-in English pack containing the core UI keys.
 pub fn builtin_english() -> LanguagePack {
     let entries: HashMap<String, String> = BUILTIN_EN
         .iter()

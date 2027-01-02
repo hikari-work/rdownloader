@@ -1,23 +1,16 @@
 //! Pure helpers for reading captcha challenge metadata from `properties`.
 
-use rd_core::{CaptchaChallenge, CaptchaId, LinkId};
+use rd_core::{CaptchaChallenge, LinkId};
 use serde_json::Value;
 
 /// Priority property key (higher value runs first, FIFO on ties).
 pub const PROP_PRIORITY: &str = "priority";
-/// Link id property key.
 pub const PROP_LINK_ID: &str = "link_id";
-/// Package name property key.
 pub const PROP_PACKAGE: &str = "package";
-/// Same-IP-required property key.
 pub const PROP_SAME_IP_REQUIRED: &str = "same_ip_required";
-/// Challenge has a proxy available property key.
 pub const PROP_HAS_PROXY: &str = "has_proxy";
-/// Crawler-origin challenge property key.
 pub const PROP_CRAWLER: &str = "crawler";
-/// Token site key property key.
 pub const PROP_SITE_KEY: &str = "site_key";
-/// User-facing explain property key.
 pub const PROP_EXPLAIN: &str = "explain";
 
 fn bool_prop(challenge: &CaptchaChallenge, key: &str) -> bool {
@@ -47,7 +40,6 @@ pub fn challenge_priority(challenge: &CaptchaChallenge) -> i64 {
     }
 }
 
-/// Package name attached to this challenge.
 pub fn challenge_package(challenge: &CaptchaChallenge) -> Option<&str> {
     challenge
         .properties
@@ -84,9 +76,4 @@ pub fn challenge_explain(challenge: &CaptchaChallenge) -> Option<&str> {
         .properties
         .get(PROP_EXPLAIN)
         .and_then(Value::as_str)
-}
-
-/// Explicit challenge id property override (session blacklist entries).
-pub fn challenge_id_matches(challenge: &CaptchaChallenge, id: CaptchaId) -> bool {
-    challenge.id == id
 }

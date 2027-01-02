@@ -36,7 +36,7 @@ pub use deep::{
 pub use dupe::{is_dupe, normalize_url_key};
 pub use embedded::extract_embedded_urls;
 pub use error::CrawlerError;
-pub use linkchecker::{map_availability, LinkChecker, ROUND_SIZE};
+pub use linkchecker::{LinkChecker, ROUND_SIZE};
 pub use linkname_cleaner::{
     clean_display_name, clean_package_name, derive_package_name_from_filename, is_archive_name,
     strip_archive_suffix,

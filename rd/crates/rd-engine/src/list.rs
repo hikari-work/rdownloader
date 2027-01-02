@@ -24,15 +24,12 @@ pub const STRUCTURAL_FLUSH_DELAY: Duration = Duration::from_millis(500);
 /// New package request.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct NewPackage {
-    /// Package name.
     pub name: String,
     /// Optional target folder; empty means the engine default.
     #[serde(default)]
     pub download_folder: Option<String>,
-    /// Package priority override.
     #[serde(default)]
     pub priority: Option<Priority>,
-    /// Enabled override.
     #[serde(default)]
     pub enabled: Option<bool>,
 }
@@ -40,7 +37,6 @@ pub struct NewPackage {
 /// New link request.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct NewLink {
-    /// Target URL.
     pub url: String,
     /// Optional display/file name.
     #[serde(default)]
@@ -51,16 +47,13 @@ pub struct NewLink {
     /// Hoster override; derived from the URL when absent.
     #[serde(default)]
     pub hoster: Option<String>,
-    /// Known file size.
     #[serde(default)]
     pub size: Option<i64>,
     /// Preferred final filename.
     #[serde(default)]
     pub final_filename: Option<String>,
-    /// Link priority.
     #[serde(default)]
     pub priority: Option<Priority>,
-    /// Enabled flag.
     #[serde(default)]
     pub enabled: Option<bool>,
 }
@@ -74,7 +67,6 @@ pub struct AddLinks {
     /// New package to create when `package_id` is None.
     #[serde(default)]
     pub package: Option<NewPackage>,
-    /// Links to add.
     #[serde(default)]
     pub links: Vec<NewLink>,
 }
@@ -82,7 +74,6 @@ pub struct AddLinks {
 /// Result of adding links.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AddLinksResult {
-    /// Package the links were added into.
     pub package_id: PackageId,
     /// Created link ids in order.
     pub link_ids: Vec<LinkId>,
@@ -106,14 +97,12 @@ pub struct ListSnapshot {
     pub version: u64,
     /// Packages in display order.
     pub packages: Vec<DownloadPackage>,
-    /// Links by id.
     pub links: BTreeMap<LinkId, DownloadLink>,
     /// Ordered link ids per package.
     pub link_order: BTreeMap<PackageId, Vec<LinkId>>,
 }
 
 impl ListSnapshot {
-    /// Find a package by id.
     #[must_use]
     pub fn package(&self, id: PackageId) -> Option<&DownloadPackage> {
         self.packages.iter().find(|p| p.id == id)
@@ -144,13 +133,11 @@ impl ListSnapshot {
         out
     }
 
-    /// Ordered link ids.
     #[must_use]
     pub fn ordered_ids(&self) -> Vec<LinkId> {
         self.ordered_links().into_iter().map(|l| l.id).collect()
     }
 
-    /// Package download folder, when set.
     #[must_use]
     pub fn folder_for(&self, package_id: PackageId) -> Option<&str> {
         self.package(package_id)
@@ -179,21 +166,15 @@ pub trait LinkProvider: Send + Sync {
 
 /// Persistence backend for the list service.
 pub trait ListPersistence: Send + Sync {
-    /// Load packages and link records at startup.
     fn load(&self) -> Result<(Vec<DownloadPackage>, Vec<LinkRecord>), ServiceError>;
-    /// Insert or update a package.
     fn upsert_package(&self, pkg: &DownloadPackage) -> Result<(), ServiceError>;
     /// Delete a package (links are cascaded by the store).
     fn delete_package(&self, id: PackageId) -> Result<(), ServiceError>;
     /// Insert or update a link (preserving stored ranges and position).
     fn upsert_link(&self, link: &DownloadLink) -> Result<(), ServiceError>;
-    /// Delete a link row.
     fn delete_link(&self, id: LinkId) -> Result<(), ServiceError>;
-    /// Rewrite package display positions.
     fn reorder_packages(&self, ordered: &[PackageId]) -> Result<(), ServiceError>;
-    /// Rewrite in-package link display positions.
     fn reorder_links(&self, package_id: PackageId, ordered: &[LinkId]) -> Result<(), ServiceError>;
-    /// Update progress/ranges for one link.
     fn update_progress(
         &self,
         id: LinkId,
@@ -214,7 +195,6 @@ pub struct StorePersistence {
 }
 
 impl StorePersistence {
-    /// Wrap a store handle.
     #[must_use]
     pub fn new(store: Arc<Store>) -> Self {
         Self { store }
@@ -274,7 +254,6 @@ impl ListPersistence for StorePersistence {
 
 /// Dependencies for [`DownloadListService::spawn`].
 pub struct ListDeps {
-    /// Optional persistent backend.
     pub persistence: Option<Arc<dyn ListPersistence>>,
     /// Event bus for list/package topics.
     pub events: Arc<EventBus>,
@@ -321,13 +300,11 @@ impl DownloadListHandle {
         self.watch.borrow().clone()
     }
 
-    /// Subscribe to snapshot updates.
     #[must_use]
     pub fn subscribe(&self) -> watch::Receiver<ListSnapshot> {
         self.watch.clone()
     }
 
-    /// Current clock.
     #[must_use]
     pub fn clock(&self) -> SharedClock {
         self.clock.clone()
@@ -345,7 +322,6 @@ impl DownloadListHandle {
         rx.await.map_err(|_| ServiceError::Shutdown)?
     }
 
-    /// Create a package.
     pub async fn add_package(&self, pkg: NewPackage) -> Result<PackageId, ServiceError> {
         self.request(|reply| ListCommand::AddPackage { pkg, reply })
             .await
@@ -369,7 +345,6 @@ impl DownloadListHandle {
             .await
     }
 
-    /// Remove links.
     pub async fn remove_links(&self, ids: Vec<LinkId>) -> Result<(), ServiceError> {
         self.request(|reply| ListCommand::RemoveLinks { ids, reply })
             .await
@@ -381,7 +356,6 @@ impl DownloadListHandle {
             .await
     }
 
-    /// Enable/disable packages and links.
     pub async fn set_enabled(
         &self,
         packages: Vec<PackageId>,
@@ -413,7 +387,6 @@ impl DownloadListHandle {
         .await
     }
 
-    /// Change a package download folder.
     pub async fn set_folder(
         &self,
         package_id: PackageId,
@@ -433,7 +406,6 @@ impl DownloadListHandle {
             .await
     }
 
-    /// Set or clear a link comment.
     pub async fn set_link_comment(
         &self,
         id: LinkId,
@@ -443,19 +415,16 @@ impl DownloadListHandle {
             .await
     }
 
-    /// Set a link chunk count.
     pub async fn set_link_chunks(&self, id: LinkId, chunks: u32) -> Result<(), ServiceError> {
         self.request(|reply| ListCommand::SetLinkChunks { id, chunks, reply })
             .await
     }
 
-    /// Rename a package.
     pub async fn rename_package(&self, id: PackageId, name: String) -> Result<(), ServiceError> {
         self.request(|reply| ListCommand::RenamePackage { id, name, reply })
             .await
     }
 
-    /// Set or clear a package comment.
     pub async fn set_package_comment(
         &self,
         id: PackageId,
@@ -493,7 +462,6 @@ impl DownloadListHandle {
         .await
     }
 
-    /// Get one link.
     pub async fn get_link(&self, id: LinkId) -> Result<Option<DownloadLink>, ServiceError> {
         self.request(|reply| ListCommand::GetLink { id, reply })
             .await
@@ -513,7 +481,6 @@ impl DownloadListHandle {
         .await
     }
 
-    /// Record volatile progress for a link.
     pub async fn update_progress(
         &self,
         link_id: LinkId,
@@ -531,7 +498,6 @@ impl DownloadListHandle {
         .await
     }
 
-    /// Force a debounced write to run now.
     pub async fn flush(&self) -> Result<(), ServiceError> {
         self.request(|reply| ListCommand::Flush { reply }).await
     }

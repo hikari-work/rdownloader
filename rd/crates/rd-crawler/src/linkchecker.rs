@@ -29,7 +29,6 @@ impl LinkChecker {
         }
     }
 
-    /// Configured worker cap.
     pub fn max_threads(&self) -> usize {
         self.max_threads
     }
@@ -64,10 +63,9 @@ impl LinkChecker {
             .await
             .map_err(|_| PluginError::stopped())?;
         let availability = plugin.check_link(link, None, cx).await?;
-        Ok(map_availability(availability))
+        Ok(availability)
     }
 
-    /// Chunk indexes for one host batch into [`ROUND_SIZE`] round ranges.
     pub fn round_ranges(len: usize) -> Vec<std::ops::Range<usize>> {
         let mut ranges = Vec::new();
         let mut start = 0;
@@ -78,9 +76,4 @@ impl LinkChecker {
         }
         ranges
     }
-}
-
-/// Availability mapping for checker results (identity on the typed enum).
-pub fn map_availability(status: Availability) -> Availability {
-    status
 }

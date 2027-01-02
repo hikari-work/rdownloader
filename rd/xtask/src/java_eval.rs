@@ -778,7 +778,6 @@ impl<'a> Interp<'a> {
         if let Some(rest) = cond.strip_prefix('!') {
             return self.eval_cond(idx, rest, env).map(|v| !v);
         }
-        // Strip wrapping parens.
         if cond.starts_with('(') && matching_delim(cond, 0, b'(', b')') == Some(cond.len() - 1) {
             return self.eval_cond(idx, &cond[1..cond.len() - 1], env);
         }
@@ -811,7 +810,6 @@ impl<'a> Interp<'a> {
         if expr.is_empty() {
             return Val::Unknown;
         }
-        // Whole expression wrapped in parens.
         if expr.starts_with('(') && matching_delim(expr, 0, b'(', b')') == Some(expr.len() - 1) {
             return self.eval_expr(idx, &expr[1..expr.len() - 1], env);
         }
@@ -1099,7 +1097,6 @@ impl<'a> Interp<'a> {
         }
 
         loop {
-            // Skip whitespace between postfix pieces.
             while pos < bytes.len() && bytes[pos].is_ascii_whitespace() {
                 pos += 1;
             }
@@ -1176,7 +1173,6 @@ impl<'a> Interp<'a> {
                 _ => break,
             }
         }
-        // A bare identifier with no postfix.
         if let Some(name) = bare_ident {
             if let Some(value) = env.get(&name) {
                 return value.clone();
@@ -1861,7 +1857,6 @@ fn parse_class_methods(class: &SourceClass) -> Vec<MethodDef> {
                 let mut after = skip_ws(bytes, close + 1);
                 if clean[after..].starts_with("throws") {
                     after += "throws".len();
-                    // Skip exception list up to `{` or `;`.
                     while after < bytes.len() && bytes[after] != b'{' && bytes[after] != b';' {
                         if bytes[after] == b'"' {
                             after = skip_string(clean, after);

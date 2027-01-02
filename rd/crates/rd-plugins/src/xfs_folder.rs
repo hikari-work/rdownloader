@@ -164,7 +164,6 @@ pub struct XfsFolderConfig {
 }
 
 impl XfsFolderConfig {
-    /// Build a config for one plugin id and host with explicit manifest patterns.
     pub fn new(id: impl Into<String>, host: impl Into<String>, url_patterns: Vec<String>) -> Self {
         let host = host.into();
         Self {
@@ -265,7 +264,6 @@ pub fn builtin_config() -> XfsFolderConfig {
     }
 }
 
-/// Manifest for one XFS folder instance.
 #[must_use]
 pub fn manifest(config: &XfsFolderConfig) -> PluginManifest {
     PluginManifest {
@@ -292,7 +290,6 @@ pub fn manifest(config: &XfsFolderConfig) -> PluginManifest {
     }
 }
 
-/// Manifest for the built-in full-table XFS folder plugin.
 #[must_use]
 pub fn builtin_manifest() -> PluginManifest {
     manifest(&builtin_config())
@@ -305,13 +302,11 @@ pub struct XfsFolderDecrypter {
 }
 
 impl XfsFolderDecrypter {
-    /// Bind the crawler to `config`.
     pub fn new(config: XfsFolderConfig) -> Self {
         let id = PluginId::decrypter(&config.id);
         Self { id, config }
     }
 
-    /// Config used by this plugin.
     pub fn config(&self) -> &XfsFolderConfig {
         &self.config
     }

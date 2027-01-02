@@ -31,11 +31,8 @@ pub const DIALOG_SUPPORTED_KINDS: &[CaptchaKind] = &[
 /// Pending dialog request sent to the UI/API layer.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct DialogRequest {
-    /// Challenge id.
     pub challenge_id: CaptchaId,
-    /// Hoster string.
     pub hoster: String,
-    /// Captcha kind.
     pub kind: CaptchaKind,
     /// Image bytes (PNG) when available.
     pub image_png: Option<Vec<u8>>,
@@ -65,9 +62,7 @@ pub enum DialogAnswerPayload {
 /// Answer sent back by the UI/API.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DialogAnswer {
-    /// Challenge id this answer belongs to.
     pub challenge_id: CaptchaId,
-    /// Answer payload.
     pub payload: DialogAnswerPayload,
 }
 
@@ -118,7 +113,6 @@ impl DialogSolver {
             .collect()
     }
 
-    /// Number of pending dialogs.
     pub fn pending_count(&self) -> usize {
         self.pending
             .lock()

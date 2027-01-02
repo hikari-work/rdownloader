@@ -190,7 +190,7 @@ impl Store {
         Ok(target)
     }
 
-    // ---- settings ----
+    // settings
 
     /// Reads a JSON setting.
     pub fn get_setting(&self, key: &str) -> Result<Option<Value>, StoreError> {
@@ -210,7 +210,7 @@ impl Store {
         settings::delete(&conn, key)
     }
 
-    // ---- downloads ----
+    // downloads
 
     /// Inserts or updates a download package.
     pub fn upsert_package(&self, pkg: &DownloadPackage) -> Result<(), StoreError> {
@@ -239,7 +239,7 @@ impl Store {
         Ok(())
     }
 
-    // ---- links ----
+    // links
 
     /// Inserts or updates a download link (new rows append to package order;
     /// updates preserve position and stored resume ranges).
@@ -338,7 +338,7 @@ impl Store {
         links::list_history(&conn, limit)
     }
 
-    // ---- crawled ----
+    // crawled
 
     /// Inserts or updates a crawled package.
     pub fn upsert_crawled_package(&self, pkg: &CrawledPackage) -> Result<(), StoreError> {
@@ -385,7 +385,7 @@ impl Store {
         crawled::list_links(&conn)
     }
 
-    // ---- accounts ----
+    // accounts
 
     /// Inserts or updates an account, sealing secrets.
     pub fn upsert_account(&self, record: &AccountRecord) -> Result<(), StoreError> {
@@ -421,7 +421,7 @@ impl Store {
         accounts::delete(&conn, id)
     }
 
-    // ---- rules ----
+    // rules
 
     /// Upserts a packagizer rule.
     pub fn upsert_packagizer_rule(&self, rule: &PackagizerRule) -> Result<(), StoreError> {
@@ -547,7 +547,7 @@ impl Store {
         rules::delete_hoster_rule(&conn, id)
     }
 
-    // ---- captcha stats ----
+    // captcha stats
 
     /// Records one captcha solver attempt outcome.
     pub fn record_captcha_attempt(
@@ -593,7 +593,7 @@ impl Store {
         captcha_stats::list(&conn)
     }
 
-    // ---- search history ----
+    // search history
 
     /// Records a search query for a scope at the current time.
     pub fn record_search(&self, scope: &str, query: &str) -> Result<(), StoreError> {

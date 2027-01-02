@@ -23,11 +23,8 @@ pub enum LinkKind {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum LinkAttr {
-    /// `href`
     Href,
-    /// `src`
     Src,
-    /// `action`
     Action,
 }
 

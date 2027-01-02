@@ -100,7 +100,6 @@ fn store_roundtrip_preserves_rules_order_and_broken_flags() {
     assert_eq!(filters[0].id, RuleId("deny-all".into()));
     assert!(filters.iter().any(|r| r.id.0 == "OfflineView"));
 
-    // Delete a rule and verify removal is persisted.
     let mut only_custom = reopened
         .packagizer_rules()
         .into_iter()

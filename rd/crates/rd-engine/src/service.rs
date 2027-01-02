@@ -49,21 +49,15 @@ pub struct EngineDeps {
     pub paths: Option<rd_config::AppPaths>,
     /// Optional state store (enables list persistence, progress and resume hints).
     pub store: Option<Arc<Store>>,
-    /// Optional config service.
     pub config: Option<Arc<ConfigService>>,
-    /// Event bus.
     pub events: Option<Arc<EventBus>>,
-    /// Clock.
     pub clock: Option<SharedClock>,
-    /// Id generator.
     pub ids: Option<Arc<dyn IdGen>>,
     /// HTTP client (defaults to the real reqwest engine).
     pub http: Option<Arc<dyn HttpClient>>,
-    /// Plugin registry.
     pub registry: Option<Arc<PluginRegistry>>,
     /// Account provider for plugin account handles.
     pub accounts: Option<Arc<dyn rd_core::AccountProvider>>,
-    /// Plugin config store.
     pub plugin_config: Option<Arc<dyn PluginConfigStore>>,
     /// Scratch directory for plugins.
     pub temp_dir: Option<PathBuf>,
@@ -71,11 +65,8 @@ pub struct EngineDeps {
     pub default_folder: Option<PathBuf>,
     /// Shared speed limiter (overrides configured limit).
     pub limiter: Option<SpeedLimiter>,
-    /// Disk free-space provider.
     pub free_space: Option<Arc<dyn FreeSpaceProvider>>,
-    /// Collision prompt.
     pub exists_prompt: Option<Arc<dyn crate::task::ExistsPrompt>>,
-    /// Domain-rule gate.
     pub domain_gate: Option<Arc<dyn DomainGate>>,
     /// Global `IfFileExistsAction` override.
     pub if_file_exists: Option<IfFileExistsAction>,
@@ -104,16 +95,12 @@ struct MasterDeps {
 
 /// Join handles for the engine tasks.
 pub struct EngineJoin {
-    /// List owner task.
     pub list: JoinHandle<()>,
-    /// Watchdog scheduler task.
     pub watchdog: JoinHandle<()>,
-    /// Engine master task.
     pub master: JoinHandle<()>,
 }
 
 impl EngineJoin {
-    /// Await all engine tasks.
     pub async fn join(self) -> Result<(), ServiceError> {
         self.list
             .await
@@ -136,7 +123,6 @@ pub struct EngineHandle {
     limiter: SpeedLimiter,
     master_tx: mpsc::UnboundedSender<MasterCommand>,
     store: Option<Arc<Store>>,
-    events: Arc<EventBus>,
 }
 
 impl std::fmt::Debug for EngineHandle {
@@ -158,7 +144,6 @@ impl EngineHandle {
         self.watchdog.clone()
     }
 
-    /// Latest list snapshot.
     #[must_use]
     pub fn snapshot(&self) -> ListSnapshot {
         self.list.snapshot()
@@ -170,31 +155,26 @@ impl EngineHandle {
         self.list.snapshot()
     }
 
-    /// Subscribe to list snapshot updates.
     #[must_use]
     pub fn subscribe(&self) -> watch::Receiver<ListSnapshot> {
         self.list.subscribe()
     }
 
-    /// Latest watchdog snapshot.
     #[must_use]
     pub fn watchdog_snapshot(&self) -> WatchdogSnapshot {
         self.watchdog.snapshot()
     }
 
-    /// Subscribe to watchdog snapshots.
     #[must_use]
     pub fn subscribe_watchdog(&self) -> watch::Receiver<WatchdogSnapshot> {
         self.watchdog.subscribe()
     }
 
-    /// Current speed snapshot.
     #[must_use]
     pub fn speed(&self) -> crate::limiter::SpeedSnapshot {
         self.limiter.snapshot()
     }
 
-    /// Create a package.
     pub async fn add_package(&self, pkg: NewPackage) -> Result<PackageId, ServiceError> {
         self.list.add_package(pkg).await
     }
@@ -247,7 +227,6 @@ impl EngineHandle {
         self.list.remove_packages(packages).await
     }
 
-    /// Enable/disable packages and links.
     pub async fn set_enabled(
         &self,
         packages: Vec<PackageId>,
@@ -257,7 +236,6 @@ impl EngineHandle {
         self.list.set_enabled(packages, links, enabled).await
     }
 
-    /// Set priorities.
     pub async fn set_priority(
         &self,
         packages: Vec<PackageId>,
@@ -267,7 +245,6 @@ impl EngineHandle {
         self.list.set_priority(packages, links, priority).await
     }
 
-    /// Change a package download folder.
     pub async fn set_folder(
         &self,
         package_id: PackageId,
@@ -340,12 +317,10 @@ impl EngineHandle {
         self.watchdog.force(links).await
     }
 
-    /// Set or clear a stop mark.
     pub async fn set_stop_mark(&self, link: Option<LinkId>) -> Result<(), ServiceError> {
         self.watchdog.set_stop_mark(link).await
     }
 
-    /// Update the effective global speed limit.
     pub async fn set_speed_limit(&self, bps: u64) -> Result<(), ServiceError> {
         self.watchdog.set_speed_limit(bps).await
     }
@@ -376,7 +351,6 @@ impl EngineHandle {
         if let Some(store) = &self.store {
             let _ = store.clean_shutdown();
         }
-        let _ = &self.events;
         flush_result.and(list_result)
     }
 }
@@ -580,7 +554,6 @@ impl DownloadEngine {
             limiter,
             master_tx,
             store: deps.store,
-            events,
         };
         (
             handle,
@@ -999,7 +972,6 @@ mod tests {
         let final_path = tp.folder.join("file.bin");
         assert_eq!(std::fs::read(&final_path).unwrap(), data);
         assert!(!tp.folder.join("file.bin.part").exists());
-        // persisted in store
         let stored = tp.store.get_link(id).unwrap().unwrap();
         assert_eq!(
             stored.final_state,
@@ -1056,7 +1028,6 @@ mod tests {
 
         let mut sub = events.subscribe();
         engine.start().await.unwrap();
-        // wait for first progress with bytes loaded
         let loaded = tokio::time::timeout(Duration::from_secs(5), async {
             loop {
                 let ev = sub.recv().await.unwrap();
@@ -1149,7 +1120,6 @@ mod tests {
             .await
             .unwrap();
         let id = added.link_ids[0];
-        // pause before any start to prove forced bypasses pause
         engine.start().await.unwrap();
         engine.wait_idle().await.unwrap();
         let snap = engine.snapshot();

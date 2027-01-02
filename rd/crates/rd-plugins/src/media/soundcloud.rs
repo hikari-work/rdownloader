@@ -136,7 +136,6 @@ impl Default for SoundCloudComDecrypter {
 }
 
 impl SoundCloudComDecrypter {
-    /// Create the plugin prototype.
     pub fn new() -> Self {
         Self {
             id: PluginId::decrypter("SoundCloudComDecrypter"),
@@ -224,7 +223,6 @@ impl SoundCloudComDecrypter {
     }
 }
 
-/// Manifest for `SoundCloudComDecrypter`.
 pub fn manifest() -> PluginManifest {
     super::common::manifest(
         "decrypter:SoundCloudComDecrypter",

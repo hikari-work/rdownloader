@@ -51,7 +51,6 @@ impl Default for BilibiliComDecrypter {
 }
 
 impl BilibiliComDecrypter {
-    /// Create the plugin prototype.
     pub fn new() -> Self {
         Self {
             id: PluginId::decrypter("BilibiliComDecrypter"),
@@ -59,7 +58,6 @@ impl BilibiliComDecrypter {
     }
 }
 
-/// Manifest for `BilibiliComDecrypter`.
 pub fn manifest() -> PluginManifest {
     super::common::manifest(
         "decrypter:BilibiliComDecrypter",

@@ -35,7 +35,6 @@ const RANDOM_USER_AGENTS: &[&str] = &[
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0",
 ];
 
-/// User-Agent selection mode.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum UserAgentMode {
     Fixed(String),

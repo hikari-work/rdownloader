@@ -5,7 +5,6 @@ use std::fmt;
 use base64::Engine;
 use url::Url;
 
-/// Supported authentication schemes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AuthScheme {
     Basic,
@@ -100,14 +99,12 @@ impl Auth {
         ))
     }
 
-    /// Scoped host, if any.
     pub fn host(&self) -> Option<&str> {
         match self {
             Self::Basic { host, .. } | Self::Bearer { host, .. } => host.as_deref(),
         }
     }
 
-    /// Scheme of this credential.
     pub fn scheme(&self) -> AuthScheme {
         match self {
             Self::Basic { .. } => AuthScheme::Basic,

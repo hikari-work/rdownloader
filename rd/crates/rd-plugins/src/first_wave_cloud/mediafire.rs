@@ -21,7 +21,6 @@ use crate::html;
 
 const MEDIAFIRE_FOLDER_PATTERN: &str = r#"https?://(?:(?:www|app)\.)?(?:mediafire\.com|mfi\.re)/.+|https?://download\d+.mediafire(?:cdn)?\.com/[^/]+/([a-z0-9]+)/([^/"']+)"#;
 
-/// Manifest for `MediafireComFolder`.
 pub fn mediafire_com_folder_manifest() -> PluginManifest {
     decrypter_manifest("decrypter:MediafireComFolder", &[MEDIAFIRE_FOLDER_PATTERN])
 }
@@ -485,7 +484,6 @@ impl Default for MediafireComFolder {
 }
 
 impl MediafireComFolder {
-    /// Create the plugin prototype.
     pub fn new() -> Self {
         Self {
             id: PluginId::decrypter("MediafireComFolder"),

@@ -45,7 +45,6 @@ const INSERT_HEAD: &str = "INSERT INTO download_links (\
 /// Full stored link row including fields that live outside the domain struct.
 #[derive(Debug, Clone)]
 pub struct LinkRecord {
-    /// Domain link.
     pub link: DownloadLink,
     /// Verified completed byte ranges `[[start,end),..]`, sorted and merged.
     pub resume_ranges: Option<Vec<(u64, u64)>>,
@@ -64,7 +63,6 @@ pub struct DownloadHistoryRow {
     pub name: String,
     /// URL snapshot (sealed when protected).
     pub url: Option<String>,
-    /// Hoster name.
     pub hoster: Option<String>,
     /// Expected total size in bytes.
     pub size: Option<i64>,

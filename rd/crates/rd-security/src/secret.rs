@@ -29,7 +29,6 @@ impl SecretString {
         std::mem::take(&mut self.0)
     }
 
-    /// True when empty.
     #[must_use]
     pub fn is_empty(&self) -> bool {
         self.0.is_empty()
@@ -102,7 +101,6 @@ impl SecretBytes {
         std::mem::take(&mut self.0)
     }
 
-    /// True when empty.
     #[must_use]
     pub fn is_empty(&self) -> bool {
         self.0.is_empty()

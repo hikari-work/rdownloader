@@ -206,7 +206,6 @@ impl LoadedPlugin {
         }
     }
 
-    /// Mark the loaded plugin enabled or disabled.
     pub fn with_enabled(mut self, enabled: bool) -> Self {
         self.descriptor.enabled = enabled;
         self
@@ -218,22 +217,18 @@ impl LoadedPlugin {
         self
     }
 
-    /// Descriptor for this plugin.
     pub fn descriptor(&self) -> &PluginDescriptor {
         &self.descriptor
     }
 
-    /// Runtime object.
     pub fn runtime(&self) -> &PluginRuntime {
         &self.runtime
     }
 
-    /// Plugin id.
     pub fn id(&self) -> &PluginId {
         &self.descriptor.id
     }
 
-    /// Validated manifest.
     pub fn manifest(&self) -> &PluginManifest {
         &self.descriptor.manifest
     }
@@ -350,7 +345,6 @@ impl Default for PluginRegistry {
 }
 
 impl PluginRegistry {
-    /// Empty registry snapshot.
     pub fn empty() -> Self {
         Self::from_loaded(Vec::new())
     }
@@ -425,7 +419,6 @@ impl PluginRegistry {
         None
     }
 
-    /// Host plugin by id.
     pub fn host_plugin_by_id(&self, id: &PluginId) -> Option<Arc<dyn HostPlugin>> {
         self.host_by_id.get(id).cloned()
     }
@@ -463,7 +456,6 @@ impl PluginRegistry {
         concrete
     }
 
-    /// Decrypter plugin by id.
     pub fn decrypter_by_id(&self, id: &PluginId) -> Option<Arc<dyn DecrypterPlugin>> {
         self.decrypter_by_id.get(id).cloned()
     }
@@ -493,7 +485,6 @@ impl PluginRegistry {
             .cloned()
     }
 
-    /// Container plugin by id.
     pub fn container_by_id(&self, id: &PluginId) -> Option<Arc<dyn ContainerPlugin>> {
         self.container_by_id.get(id).cloned()
     }
@@ -503,7 +494,6 @@ impl PluginRegistry {
         self.descriptors.clone()
     }
 
-    /// Descriptor by id.
     pub fn descriptor(&self, id: &PluginId) -> Option<&PluginDescriptor> {
         self.descriptors.iter().find(|d| &d.id == id)
     }
@@ -521,12 +511,10 @@ impl PluginRegistry {
         &self.diagnostics
     }
 
-    /// Number of registered descriptors.
     pub fn len(&self) -> usize {
         self.descriptors.len()
     }
 
-    /// True when no descriptors are registered.
     pub fn is_empty(&self) -> bool {
         self.descriptors.is_empty()
     }
@@ -641,7 +629,6 @@ pub struct PluginRegistryBuilder {
 }
 
 impl PluginRegistryBuilder {
-    /// Empty builder.
     pub fn new() -> Self {
         Self::default()
     }

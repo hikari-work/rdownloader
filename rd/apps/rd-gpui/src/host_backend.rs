@@ -655,7 +655,7 @@ mod tests {
     use rd_core::{CrawledPackageKind, JobId, PackageId, Priority};
     use rd_crawler::{JobStatus, LinkGrabberJob, LinkGrabberSnapshot};
     use rd_engine::{ActiveSummary, ListSnapshot, WatchdogSnapshot, WatchdogState};
-    use rd_host::{GateState, HostMode, RuntimeBuilder};
+    use rd_host::{GateState, RuntimeBuilder};
     use serde_json::json;
 
     fn synthetic_snapshot() -> HostSnapshot {
@@ -795,7 +795,6 @@ mod tests {
         let home = tempfile::tempdir().expect("temp home");
         let host = RuntimeBuilder::new()
             .home(home.path())
-            .mode(HostMode::Headless)
             .build()
             .await
             .expect("host starts");

@@ -18,9 +18,7 @@ pub enum FixtureError {
     /// Directory or file read failure.
     #[error("failed reading {path}: {source}")]
     Read {
-        /// Path that failed to read.
         path: PathBuf,
-        /// Underlying I/O error.
         #[source]
         source: std::io::Error,
     },

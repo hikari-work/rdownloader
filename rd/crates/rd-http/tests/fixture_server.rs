@@ -33,7 +33,7 @@ fn profile_with_clock(clock: Arc<FixedClock>) -> BrowserProfile {
     p
 }
 
-// --- cookies ---------------------------------------------------------------
+// cookies
 
 #[tokio::test]
 async fn cookie_set_sent_and_expired_after_max_age() {
@@ -141,7 +141,7 @@ async fn set_cookie_deletion_removes_existing_cookie() {
     assert!(transport.recorded()[2].header("cookie").is_none());
 }
 
-// --- redirects -------------------------------------------------------------
+// redirects
 
 #[tokio::test]
 async fn redirect_self_loop_is_detected() {
@@ -332,7 +332,7 @@ async fn redirect_disabled_returns_302_to_caller() {
     assert_eq!(transport.request_count(), 1);
 }
 
-// --- auth ------------------------------------------------------------------
+// auth
 
 #[tokio::test]
 async fn basic_auth_challenge_retries_once_with_credentials() {
@@ -485,7 +485,7 @@ async fn url_userinfo_becomes_basic_auth_and_is_stripped_from_target() {
     );
 }
 
-// --- encoding, ranges, bodies ---------------------------------------------
+// encoding, ranges, bodies
 
 #[tokio::test]
 async fn gzip_and_brotli_responses_are_decoded() {
@@ -652,12 +652,12 @@ async fn truncated_body_reports_incomplete_body() {
     );
 }
 
-// --- block detection and status handling ----------------------------------
+// block detection and status handling
 
 #[tokio::test]
 async fn cloudflare_challenge_is_blocked_and_allowed_statuses_pass() {
     let mut profile = BrowserProfile::new();
-    profile.add_block_detector(Arc::new(CloudflareDetector::new()));
+    profile.add_block_detector(Arc::new(CloudflareDetector));
     let (transport, engine) = fixture_engine();
     transport.expect(
         Method::Get,
@@ -784,7 +784,7 @@ async fn error_flags_match_taxonomy() {
     assert!(HttpError::Proxy(rd_http::ProxyKind::Http).is_proxy_failure());
 }
 
-// --- redacted debug capture ------------------------------------------------
+// redacted debug capture
 
 #[tokio::test]
 async fn debug_capture_redacts_secrets() {
@@ -817,7 +817,7 @@ async fn debug_capture_redacts_secrets() {
     assert!(!rendered.contains("cookiesecret"));
 }
 
-// --- fake stream body helper for ResponseBody coverage --------------------
+// fake stream body helper for ResponseBody coverage
 
 #[tokio::test]
 async fn response_body_empty_and_text_round_trip() {
@@ -828,7 +828,7 @@ async fn response_body_empty_and_text_round_trip() {
     );
 }
 
-// --- ReqwestTransport against an ephemeral loopback TCP server ------------
+// ReqwestTransport against an ephemeral loopback TCP server
 
 mod tcp_server {
     use std::sync::Arc;

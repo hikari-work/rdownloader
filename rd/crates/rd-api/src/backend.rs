@@ -17,9 +17,8 @@ use crate::error::ApiError;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum ListKind {
-    /// Active download list.
     Downloads,
-    /// Linkgrabber (crawled, unconfirmed) list; default destination.
+    /// Crawled (unconfirmed) links; default destination.
     #[default]
     LinkGrabber,
 }
@@ -30,11 +29,8 @@ pub enum ListKind {
 pub struct QueryOptions {
     /// Zero-based offset into the result set.
     pub start_at: Option<u32>,
-    /// Maximum number of results to return.
     pub max_results: Option<u32>,
-    /// Restrict to these package ids.
     pub package_ids: Vec<u64>,
-    /// Restrict to these link ids.
     pub link_ids: Vec<u64>,
     /// Include the url field (default true).
     pub url: Option<bool>,
@@ -60,13 +56,9 @@ pub struct QueryOptions {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct LinkDto {
-    /// Stable link id.
     pub link_id: u64,
-    /// Owning package id.
     pub package_id: u64,
-    /// Source url.
     pub url: String,
-    /// Display file name.
     pub name: String,
     /// Total size in bytes, 0 when unknown.
     pub size: u64,
@@ -74,15 +66,11 @@ pub struct LinkDto {
     pub bytes_loaded: u64,
     /// Current speed in bytes per second.
     pub speed: u64,
-    /// Link status label.
     pub status: String,
-    /// Enabled flag.
     pub enabled: bool,
-    /// Finished flag.
     pub finished: bool,
     /// Availability label (`ONLINE`, `OFFLINE`, `UNCHECKED`).
     pub availability: String,
-    /// Extraction status label.
     pub extract_status: String,
 }
 
@@ -90,11 +78,8 @@ pub struct LinkDto {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PackageDto {
-    /// Stable package id.
     pub package_id: u64,
-    /// Package name.
     pub name: String,
-    /// Enabled flag.
     pub enabled: bool,
     /// Bytes downloaded so far across links.
     pub bytes_loaded: u64,
@@ -104,7 +89,6 @@ pub struct PackageDto {
     pub speed: u64,
     /// Estimated seconds remaining, -1 when unknown.
     pub eta: i64,
-    /// Link ids belonging to the package.
     pub link_ids: Vec<u64>,
 }
 
@@ -112,11 +96,8 @@ pub struct PackageDto {
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AddLinksRequest {
-    /// Plain urls to add.
     pub urls: Vec<String>,
-    /// Optional package name.
     pub package_name: Option<String>,
-    /// Optional comment.
     pub comment: Option<String>,
     /// Auto-confirm/start after adding.
     pub autostart: bool,
@@ -134,7 +115,6 @@ pub struct AddLinksRequest {
 pub struct ConfirmRequest {
     /// Link ids to confirm; empty selects the whole linkgrabber list.
     pub link_ids: Vec<u64>,
-    /// Package ids to confirm.
     pub package_ids: Vec<u64>,
 }
 
@@ -142,17 +122,12 @@ pub struct ConfirmRequest {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AccountDto {
-    /// Stable account id.
     pub account_id: u64,
-    /// Hoster id.
     pub hoster: String,
     /// Login name; sensitive, never logged.
     pub username: String,
-    /// Account type label.
     pub account_type: String,
-    /// Enabled flag.
     pub enabled: bool,
-    /// Valid flag.
     pub valid: bool,
     /// Remaining traffic bytes; 0 means none, negative unknown.
     pub traffic_left: i64,
@@ -160,7 +135,6 @@ pub struct AccountDto {
     pub traffic_max: i64,
     /// Expiry timestamp in milliseconds; -1 never.
     pub valid_until: i64,
-    /// Last error label, if any.
     pub error: Option<String>,
 }
 
@@ -168,13 +142,9 @@ pub struct AccountDto {
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ConfigEntry {
-    /// Config interface/namespace name.
     pub interface_name: String,
-    /// Config key.
     pub key: String,
-    /// Current value.
     pub value: Value,
-    /// Default value when known.
     pub default_value: Option<Value>,
 }
 
@@ -183,64 +153,48 @@ pub struct ConfigEntry {
 /// Every method returns only data; transport, auth, and envelopes live here.
 #[async_trait]
 pub trait ApiBackend: Send + Sync {
-    /// Packages in the requested list matching the query.
     async fn query_packages(
         &self,
         list: ListKind,
         query: &QueryOptions,
     ) -> Result<Vec<PackageDto>, ApiError>;
 
-    /// Links in the requested list matching the query.
     async fn query_links(
         &self,
         list: ListKind,
         query: &QueryOptions,
     ) -> Result<Vec<LinkDto>, ApiError>;
 
-    /// Queue links (or a crypted container payload) for crawling.
     async fn add_links(&self, request: AddLinksRequest) -> Result<Value, ApiError>;
 
-    /// Remove links from the requested list.
     async fn remove_links(&self, list: ListKind, link_ids: &[u64]) -> Result<(), ApiError>;
 
-    /// Move linkgrabber links into the download list.
     async fn confirm_linkgrabber(&self, request: ConfirmRequest) -> Result<(), ApiError>;
 
-    /// Remove every link from linkgrabber.
     async fn clear_linkgrabber(&self) -> Result<(), ApiError>;
 
-    /// Start or resume downloads.
     async fn start(&self) -> Result<(), ApiError>;
 
-    /// Pause downloads.
     async fn pause(&self) -> Result<(), ApiError>;
 
-    /// Stop downloads.
     async fn stop(&self) -> Result<(), ApiError>;
 
-    /// List accounts.
     async fn list_accounts(&self) -> Result<Vec<AccountDto>, ApiError>;
 
-    /// Add an account.
     async fn add_account(&self, account: AccountDto) -> Result<AccountDto, ApiError>;
 
-    /// Remove accounts by id.
     async fn remove_accounts(&self, account_ids: &[u64]) -> Result<(), ApiError>;
 
-    /// Update an account.
     async fn update_account(&self, account: AccountDto) -> Result<(), ApiError>;
 
-    /// List every config entry.
     async fn config_list(&self) -> Result<Vec<ConfigEntry>, ApiError>;
 
-    /// Get one config entry.
     async fn config_get(
         &self,
         interface_name: &str,
         key: &str,
     ) -> Result<Option<ConfigEntry>, ApiError>;
 
-    /// Set one config entry.
     async fn config_set(
         &self,
         interface_name: &str,
@@ -248,16 +202,13 @@ pub trait ApiBackend: Send + Sync {
         value: Value,
     ) -> Result<(), ApiError>;
 
-    /// Reset one config entry to its default.
     async fn config_reset(&self, interface_name: &str, key: &str) -> Result<(), ApiError>;
 
     /// System information for `system/getSystemInfos`.
     async fn system_info(&self) -> Result<Value, ApiError>;
 
-    /// Request application restart.
     async fn restart(&self) -> Result<(), ApiError>;
 
-    /// Request application shutdown.
     async fn shutdown(&self) -> Result<(), ApiError>;
 
     /// Plugin list for `plugins/list`.
@@ -309,7 +260,6 @@ impl Default for MemoryBackend {
 }
 
 impl MemoryBackend {
-    /// Creates an empty backend.
     #[must_use]
     pub fn new() -> Self {
         Self {

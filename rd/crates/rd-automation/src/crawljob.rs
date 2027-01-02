@@ -53,7 +53,6 @@ impl BooleanStatus {
         }
     }
 
-    /// True when the value is not `UNSET`.
     #[must_use]
     pub fn is_set(self) -> bool {
         self != Self::Unset
@@ -709,7 +708,6 @@ impl EventTrigger {
         )
     }
 
-    /// Whether synchronous execution is the default.
     #[must_use]
     pub fn is_default_synchronous(self) -> bool {
         matches!(

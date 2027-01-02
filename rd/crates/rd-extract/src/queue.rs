@@ -22,15 +22,11 @@ pub mod topics {
 pub struct ExtractJob {
     /// Stable archive identity (legacy `PROPERTY_ARCHIVE_ID`).
     pub archive_id: String,
-    /// Detected archive or split kind.
     pub kind: ArchiveKind,
     /// Archive files on disk, in part order.
     pub files: Vec<PathBuf>,
-    /// Destination directory.
     pub extract_to: PathBuf,
-    /// Per-archive password candidates.
     pub passwords: Vec<String>,
-    /// Verified per-archive password.
     pub final_password: Option<String>,
 }
 

@@ -51,7 +51,6 @@ pub struct FixtureServer {
 }
 
 impl FixtureServer {
-    /// Start a server returning `data` with range support.
     pub fn start(data: Vec<u8>, ignore_ranges: bool) -> Self {
         Self::with_throttle(data, ignore_ranges, 32 * 1024, Duration::ZERO)
     }
@@ -96,7 +95,6 @@ impl FixtureServer {
         }
     }
 
-    /// URL for `name` on this server.
     pub fn url(&self, name: &str) -> String {
         format!("http://{}/{}", self.addr, name.trim_start_matches('/'))
     }
@@ -111,7 +109,6 @@ impl FixtureServer {
         self.state.bytes_sent.load(Ordering::SeqCst)
     }
 
-    /// Clear recorded requests.
     pub fn clear_requests(&self) {
         self.state.requests.lock().expect("requests lock").clear();
     }

@@ -35,7 +35,6 @@ pub struct RemoteApi {
 }
 
 impl RemoteApi {
-    /// Creates a server from configuration and a backend facade.
     #[must_use]
     pub fn new(config: ApiConfig, backend: Arc<dyn ApiBackend>) -> Self {
         let device_id = if config.device_id.trim().is_empty() {
@@ -59,7 +58,6 @@ impl RemoteApi {
         }
     }
 
-    /// Configuration accessor.
     #[must_use]
     pub fn config(&self) -> &ApiConfig {
         &self.config
@@ -83,7 +81,6 @@ impl RemoteApi {
         Ok(TcpListener::bind(&addr).await?)
     }
 
-    /// Builds the axum router.
     pub fn router(self) -> Router {
         Router::new().fallback(handle).with_state(Arc::new(self))
     }

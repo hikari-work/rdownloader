@@ -15,10 +15,8 @@ use url::Url;
 use crate::html::{self, UNKNOWN_FILENAME};
 use crate::http_util::{map_http_error, plugin_profile};
 
-/// Stable plugin id.
 pub const DIRECT_HTTP_ID: &str = "hoster:directhttp";
 
-/// Manifest for the built-in DirectHTTP plugin.
 pub fn manifest() -> PluginManifest {
     PluginManifest {
         id: DIRECT_HTTP_ID.to_string(),
@@ -160,7 +158,6 @@ async fn probe(cx: &PluginContext, url: &Url) -> Result<ProbeOutcome, PluginErro
     }
 }
 
-/// Built-in DirectHTTP host plugin.
 pub struct DirectHttp {
     id: PluginId,
 }
@@ -172,7 +169,6 @@ impl Default for DirectHttp {
 }
 
 impl DirectHttp {
-    /// Create the plugin prototype.
     pub fn new() -> Self {
         Self {
             id: PluginId::hoster("directhttp"),

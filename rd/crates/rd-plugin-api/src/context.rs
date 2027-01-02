@@ -93,43 +93,36 @@ impl PluginContext {
         }
     }
 
-    /// Replace the HTTP client.
     pub fn with_http(mut self, http: Arc<dyn HttpClient>) -> Self {
         self.http = http;
         self
     }
 
-    /// Replace the config store.
     pub fn with_config(mut self, config: Arc<dyn PluginConfigStore>) -> Self {
         self.config = config;
         self
     }
 
-    /// Replace the clock.
     pub fn with_clock(mut self, clock: Arc<dyn Clock>) -> Self {
         self.clock = clock;
         self
     }
 
-    /// Replace the logger.
     pub fn with_logger(mut self, logger: PluginLogger) -> Self {
         self.logger = logger;
         self
     }
 
-    /// Replace the cancellation token.
     pub fn with_cancel(mut self, cancel: CancellationToken) -> Self {
         self.cancel = cancel;
         self
     }
 
-    /// Replace the scratch directory.
     pub fn with_temp_dir(mut self, temp_dir: PathBuf) -> Self {
         self.temp_dir = temp_dir;
         self
     }
 
-    /// Replace the environment.
     pub fn with_env(mut self, env: PluginEnvironment) -> Self {
         self.env = env;
         self
@@ -187,7 +180,6 @@ impl AccountHandle {
         }
     }
 
-    /// Mark the account as a multihost account.
     pub fn with_multihost(mut self) -> Self {
         self.multihost = true;
         self
@@ -205,7 +197,6 @@ impl AccountHandle {
         self
     }
 
-    /// Mark the account invalid.
     pub fn mark_invalid(mut self) -> Self {
         self.valid = false;
         self
@@ -288,7 +279,6 @@ impl DownloadableSpec {
         self
     }
 
-    /// Set the suggested filename.
     pub fn with_filename(mut self, filename: impl Into<String>) -> Self {
         self.filename = Some(filename.into());
         self
@@ -343,13 +333,11 @@ impl RawLink {
         }
     }
 
-    /// Set a suggested filename.
     pub fn with_name(mut self, name: impl Into<String>) -> Self {
         self.name = Some(name.into());
         self
     }
 
-    /// Set a known size.
     pub fn with_size(mut self, size: i64) -> Self {
         self.size = Some(size);
         self
@@ -380,7 +368,6 @@ impl ContainerInput {
         self
     }
 
-    /// Attach a decryption password.
     pub fn with_password(mut self, password: impl Into<String>) -> Self {
         self.password = Some(password.into());
         self
@@ -445,7 +432,6 @@ impl CrawlContext {
         }
     }
 
-    /// Install the distribution callback.
     pub fn with_sink<F>(mut self, sink: F) -> Self
     where
         F: Fn(Vec<CrawledLink>) + Send + Sync + 'static,
@@ -454,25 +440,21 @@ impl CrawlContext {
         self
     }
 
-    /// Replace the cancellation token.
     pub fn with_cancel(mut self, cancel: CancellationToken) -> Self {
         self.cancel = cancel;
         self
     }
 
-    /// Replace the logger.
     pub fn with_logger(mut self, logger: PluginLogger) -> Self {
         self.logger = logger;
         self
     }
 
-    /// Replace the scratch directory.
     pub fn with_temp_dir(mut self, temp_dir: PathBuf) -> Self {
         self.temp_dir = temp_dir;
         self
     }
 
-    /// Replace the environment marker.
     pub fn with_env(mut self, env: PluginEnvironment) -> Self {
         self.env = env;
         self
@@ -511,7 +493,6 @@ pub struct UserInputRequest {
 }
 
 impl UserInputRequest {
-    /// Build a request with a title and message.
     pub fn new(title: impl Into<String>, message: impl Into<String>) -> Self {
         Self {
             title: title.into(),

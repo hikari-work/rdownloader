@@ -221,7 +221,6 @@ impl ConfigService {
             .unwrap_or_else(|| key.default_value())
     }
 
-    /// Typed setter for a registry key.
     pub fn set_key<T: ConfigValueType>(
         &self,
         key: &ConfigKey<T>,
@@ -331,7 +330,6 @@ impl ConfigService {
         }
     }
 
-    /// Typed reset for a registry key.
     pub fn reset_key<T: ConfigValueType>(
         &self,
         key: &ConfigKey<T>,
@@ -381,7 +379,6 @@ impl ConfigService {
         self.inner.version_tx.subscribe()
     }
 
-    /// Current config version.
     #[must_use]
     pub fn version(&self) -> u64 {
         self.inner

@@ -14,7 +14,6 @@ pub struct ApiError {
 }
 
 impl ApiError {
-    /// Builds an error with an explicit status, code, and message.
     #[must_use]
     pub fn new(status: u16, code: impl Into<String>, message: impl Into<String>) -> Self {
         Self {
@@ -24,37 +23,31 @@ impl ApiError {
         }
     }
 
-    /// 400 bad request.
     #[must_use]
     pub fn bad_request(message: impl Into<String>) -> Self {
         Self::new(400, "BAD_REQUEST", message)
     }
 
-    /// 401 authentication required.
     #[must_use]
     pub fn unauthorized(message: impl Into<String>) -> Self {
         Self::new(401, "AUTH_REQUIRED", message)
     }
 
-    /// 403 insufficient scope or rejected origin.
     #[must_use]
     pub fn forbidden(code: &str, message: impl Into<String>) -> Self {
         Self::new(403, code, message)
     }
 
-    /// 404 unknown namespace or method.
     #[must_use]
     pub fn not_found(code: &str, message: impl Into<String>) -> Self {
         Self::new(404, code, message)
     }
 
-    /// 501 not implemented for this build.
     #[must_use]
     pub fn not_implemented(message: impl Into<String>) -> Self {
         Self::new(501, "NOT_IMPLEMENTED", message)
     }
 
-    /// 500 backend failure.
     #[must_use]
     pub fn internal(message: impl Into<String>) -> Self {
         Self::new(500, "BACKEND_ERROR", message)
@@ -72,13 +65,11 @@ impl std::error::Error for ApiError {}
 /// Failure to bind or run an API listener.
 #[derive(Debug, thiserror::Error)]
 pub enum ServerError {
-    /// The listener is disabled by configuration.
     #[error("listener disabled by configuration")]
     Disabled,
     /// Socket bind or accept failure.
     #[error("listener io error: {0}")]
     Io(#[from] std::io::Error),
-    /// Listener configuration is invalid.
     #[error("invalid listener config: {0}")]
     Config(String),
 }
@@ -127,60 +118,35 @@ impl MyJdError {
 pub enum MyJdErrorSource {
     /// Relay/server error.
     MyJd,
-    /// Device error.
     Device,
-    /// Unknown origin.
     Unknown,
 }
 
 /// Server error enum names with their HTTP status codes (doc 15 §2.3).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ServerErrorType {
-    /// Maintenance window.
     Maintenance,
-    /// Server overloaded.
     Overload,
-    /// Rate limited.
     TooManyRequests,
-    /// Email not confirmed.
     ErrorEmailNotConfirmed,
-    /// Client outdated.
     Outdated,
-    /// Session token invalid.
     TokenInvalid,
-    /// Device offline.
     Offline,
-    /// Unspecified failure.
     Unknown,
-    /// Malformed request.
     BadRequest,
-    /// Authentication failed.
     AuthFailed,
-    /// Invalid email.
     EmailInvalid,
-    /// Captcha challenge failed.
     ChallengeFailed,
-    /// Method forbidden.
     MethodForbidden,
-    /// Email forbidden.
     EmailForbidden,
-    /// Email quota reached.
     EmailQuota,
-    /// Email blocked.
     EmailBlocked,
-    /// Generic failure.
     Failed,
-    /// Storage not found.
     StorageNotFound,
-    /// Storage limit reached.
     StorageLimitReached,
-    /// Storage already exists.
     StorageAlreadyExists,
-    /// Storage key invalid.
     StorageInvalidKey,
-    /// Storage key not found.
     StorageKeyNotFound,
-    /// Storage id invalid.
     StorageInvalidStorageId,
 }
 
@@ -230,7 +196,6 @@ impl ServerErrorType {
         }
     }
 
-    /// Converts into the protocol error type.
     #[must_use]
     pub fn into_error(self) -> MyJdError {
         MyJdError::Protocol {
@@ -244,19 +209,12 @@ impl ServerErrorType {
 /// Device error enum names with their HTTP status codes (doc 15 §2.3).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DeviceErrorType {
-    /// Session token invalid.
     TokenInvalid,
-    /// Command not found.
     ApiCommandNotFound,
-    /// Authentication failed.
     AuthFailed,
-    /// File not found.
     FileNotFound,
-    /// Internal error.
     InternalServerError,
-    /// Interface not found.
     ApiInterfaceNotFound,
-    /// Invalid parameters.
     BadParameters,
 }
 
@@ -286,7 +244,6 @@ impl DeviceErrorType {
         }
     }
 
-    /// Converts into the protocol error type.
     #[must_use]
     pub fn into_error(self) -> MyJdError {
         MyJdError::Protocol {

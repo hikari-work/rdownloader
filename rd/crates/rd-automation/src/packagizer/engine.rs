@@ -93,7 +93,6 @@ impl PackagizerEngine {
         }
     }
 
-    /// Sets whether the engine is globally enabled.
     #[must_use]
     pub fn with_enabled(mut self, enabled: bool) -> Self {
         self.enabled = enabled;
@@ -135,7 +134,6 @@ impl PackagizerEngine {
         self
     }
 
-    /// Whether rule evaluation is enabled.
     #[must_use]
     pub fn is_enabled(&self) -> bool {
         self.enabled
@@ -153,7 +151,6 @@ impl PackagizerEngine {
         &self.broken
     }
 
-    /// Configured default download folder.
     #[must_use]
     pub fn default_download_folder(&self) -> &str {
         &self.default_download_folder
@@ -173,7 +170,7 @@ impl PackagizerEngine {
         self.run_phase(link, ctx, true)
     }
 
-    /// Applies rules and returns whether multiple rules matched, with a mutable context.
+    /// Applies rules to the link and mutable context, returning the outcome.
     pub fn apply_rules(
         &self,
         link: &mut CrawledLink,
@@ -530,7 +527,7 @@ fn compile_rules(
     (out_rules, compiled, broken)
 }
 
-// ---- default rules (docs 13 §2.5) ----
+// Default rules (docs 13 §2.5).
 
 /// Canonical built-in packagizer rules in legacy tail order.
 #[must_use]

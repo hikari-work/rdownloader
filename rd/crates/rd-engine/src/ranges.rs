@@ -10,7 +10,6 @@ pub struct RangeSet {
 }
 
 impl RangeSet {
-    /// Empty range set.
     #[must_use]
     pub fn new() -> Self {
         Self::default()
@@ -68,25 +67,21 @@ impl RangeSet {
         self.ranges.clone()
     }
 
-    /// Borrowed marked ranges.
     #[must_use]
     pub fn ranges(&self) -> &[(u64, u64)] {
         &self.ranges
     }
 
-    /// Total marked bytes.
     #[must_use]
     pub fn total_marked(&self) -> u64 {
         self.ranges.iter().map(|(s, e)| e - s).sum()
     }
 
-    /// True when nothing is marked.
     #[must_use]
     pub fn is_empty(&self) -> bool {
         self.ranges.is_empty()
     }
 
-    /// Clears every marked range.
     pub fn reset(&mut self) {
         self.ranges.clear();
     }

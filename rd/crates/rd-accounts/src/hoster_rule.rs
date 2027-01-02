@@ -60,8 +60,7 @@ impl HosterRuleController {
     }
 
     /// Validates one rule in place: prunes dead/duplicate refs and empty groups, injects
-    /// unreferenced single-host/multihost accounts, creates the free group (disabled when
-    /// the hoster has accounts), and applies plugin support.
+    /// unused accounts, creates the free group, and applies plugin support.
     pub fn validate_rule(
         rule: &mut HosterRule,
         accounts: &[Account],
@@ -71,7 +70,7 @@ impl HosterRuleController {
         rule.hoster = rule.hoster.trim().to_ascii_lowercase();
         let host = rule.hoster.clone();
 
-        // 1. Prune references to missing accounts and drop duplicates within each group.
+        // Prune references to missing accounts and drop duplicates within each group.
         for group in &mut rule.groups {
             let mut seen = HashSet::new();
             let mut saw_free = false;
@@ -105,7 +104,7 @@ impl HosterRuleController {
             }
         }
 
-        // 2. Append unreferenced single-host accounts to the default single-host group.
+        // Append unreferenced single-host accounts to the default single-host group.
         let host_accounts: Vec<&Account> = accounts
             .iter()
             .filter(|a| a.hoster.eq_ignore_ascii_case(&host))
@@ -141,7 +140,7 @@ impl HosterRuleController {
             }
         }
 
-        // 3. Append unreferenced multihost accounts supporting this host.
+        // Append unreferenced multihost accounts supporting this host.
         let missing_multi: Vec<AccountId> = multihost
             .accounts_for_host(&host)
             .into_iter()
@@ -176,7 +175,7 @@ impl HosterRuleController {
             }
         }
 
-        // 4. Free/no-account group: create when missing, disabled when the hoster has accounts.
+        // Free/no-account group: create when missing, disabled when the hoster has accounts.
         if find_group_index(&rule.groups, accounts, &host, GroupClass::Free).is_none() {
             let mut r = free_ref();
             if !host_accounts.is_empty() {
@@ -189,7 +188,6 @@ impl HosterRuleController {
             });
         }
 
-        // 5. Plugin support.
         match support {
             PluginRuleSupport::Offline => {
                 rule.enabled = false;

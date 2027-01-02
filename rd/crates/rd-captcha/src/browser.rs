@@ -31,11 +31,8 @@ pub const BROWSER_SUPPORTED_KINDS: &[CaptchaKind] = &[
 /// Pending browser request sent to the browser bridge/UI layer.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct BrowserRequest {
-    /// Challenge id.
     pub challenge_id: CaptchaId,
-    /// Hoster string.
     pub hoster: String,
-    /// Captcha kind.
     pub kind: CaptchaKind,
     /// Privacy-reduced interactive URL handed to the browser.
     pub site_url: Option<String>,
@@ -63,9 +60,7 @@ pub enum BrowserAnswerPayload {
 /// Answer sent back by the browser bridge/UI.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BrowserAnswer {
-    /// Challenge id.
     pub challenge_id: CaptchaId,
-    /// Answer payload.
     pub payload: BrowserAnswerPayload,
 }
 

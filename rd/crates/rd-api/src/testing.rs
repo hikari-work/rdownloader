@@ -9,7 +9,6 @@ use tokio::net::{TcpListener, TcpStream};
 /// Parsed HTTP response.
 #[derive(Debug, Clone)]
 pub struct TestResponse {
-    /// Status code.
     pub status: u16,
     /// Response headers lowercased names.
     pub headers: Vec<(String, String)>,
@@ -27,7 +26,6 @@ impl TestResponse {
             .map(|(_, v)| v.as_str())
     }
 
-    /// Parses the body as JSON.
     pub fn json(&self) -> serde_json::Value {
         serde_json::from_str(&self.body)
             .unwrap_or_else(|e| panic!("body is not json ({e}): {:?}", self.body))

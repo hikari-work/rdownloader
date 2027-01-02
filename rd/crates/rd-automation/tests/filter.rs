@@ -1,4 +1,4 @@
-use rd_automation::filter::rule::{quick_filter_counts, seed_filter_defaults};
+use rd_automation::filter::rule::seed_filter_defaults;
 use rd_automation::{
     BooleanMatchType, BooleanStatusFilter, FilterMatchType, LinkFilterEngine, LinkFilterRule,
     MatchType, OnlineStatus, OnlineStatusFilter, RegexFilter, RuleCondition,
@@ -230,7 +230,7 @@ fn quick_filter_counts_extensions_hosters_exceptions_and_filtered() {
         link("ads.jpg", "https://example.com/ads.jpg", "example.com"),
         link("mystery", "https://other.com/mystery", "other.com"),
     ];
-    let counts = quick_filter_counts(&engine, &links);
+    let counts = engine.quick_filter_counts(&links);
     assert_eq!(counts.total, 3);
     assert_eq!(counts.by_extension.get("pdf"), Some(&1));
     assert_eq!(counts.by_extension.get("jpg"), Some(&1));

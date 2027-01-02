@@ -1,5 +1,4 @@
-//! Standalone compile/test harness for the Slice D1 first-wave cloud module while the
-//! integration owner still wires it into `lib.rs`.
+//! Standalone compile/test harness for the Slice D1 first-wave cloud module.
 
 #[path = "../src/first_wave_cloud.rs"]
 mod first_wave_cloud;

@@ -45,7 +45,6 @@ impl Default for RedditComCrawlerRedditMedia {
 }
 
 impl RedditComCrawlerRedditMedia {
-    /// Create the plugin prototype.
     pub fn new() -> Self {
         Self {
             id: PluginId::decrypter("RedditComCrawlerRedditMedia"),
@@ -53,7 +52,6 @@ impl RedditComCrawlerRedditMedia {
     }
 }
 
-/// Manifest for `RedditComCrawlerRedditMedia`.
 pub fn manifest() -> PluginManifest {
     super::common::manifest(
         "decrypter:RedditComCrawlerRedditMedia",

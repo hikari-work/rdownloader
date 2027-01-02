@@ -90,7 +90,6 @@ impl fmt::Display for TlsError {
     }
 }
 
-/// Authentication failure classes.
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum AuthError {
@@ -219,13 +218,6 @@ impl HttpError {
 impl From<Cancelled> for HttpError {
     fn from(_: Cancelled) -> Self {
         Self::Cancelled
-    }
-}
-
-/// Serializable proxy kind placeholder re-used by error payloads.
-impl From<ProxyKind> for HttpError {
-    fn from(kind: ProxyKind) -> Self {
-        Self::Proxy(kind)
     }
 }
 

@@ -300,13 +300,11 @@ impl PackagizerHandle {
         )
     }
 
-    /// Rules that failed compilation.
     #[must_use]
     pub fn broken_packagizer_rules(&self) -> Vec<BrokenRule> {
         self.packagizer_engine().broken_rules().to_vec()
     }
 
-    /// Filter rules that failed compilation.
     #[must_use]
     pub fn broken_link_filters(&self) -> Vec<BrokenRule> {
         self.filter_engine().broken_rules().to_vec()
@@ -334,7 +332,6 @@ impl PackagizerHandle {
         self.persist()
     }
 
-    /// True when packagizer evaluation is enabled.
     #[must_use]
     pub fn packagizer_enabled(&self) -> bool {
         self.state
@@ -343,7 +340,6 @@ impl PackagizerHandle {
             .packagizer_enabled
     }
 
-    /// True when link filter evaluation is enabled.
     #[must_use]
     pub fn link_filter_enabled(&self) -> bool {
         self.state

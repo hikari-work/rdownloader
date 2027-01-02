@@ -36,12 +36,10 @@ const MEGAENC_KEY: &str = "6B316F36416C2D316B7A3F217A303579585858585858585858585
 const MEGAENC_KEY2: &str = "ED1F4C200B35139806B260563B3D3876F011B4750F3A1A4A5EFD0BBE67554B44";
 const MEGAENC_IV: &str = "79F10A01844A0B27FF5B2D4E0ED3163E";
 
-/// Manifest for `MegaEncDecrypter`.
 pub fn mega_enc_manifest() -> PluginManifest {
     decrypter_manifest("decrypter:MegaEncDecrypter", &[MEGAENC_LEGACY_PATTERN])
 }
 
-/// Manifest for `MegaNzFolder`.
 pub fn mega_nz_folder_manifest() -> PluginManifest {
     decrypter_manifest("decrypter:MegaNzFolder", &[MEGANZ_FOLDER_PATTERN])
 }
@@ -126,7 +124,6 @@ impl Default for MegaEncDecrypter {
 }
 
 impl MegaEncDecrypter {
-    /// Create the plugin prototype.
     pub fn new() -> Self {
         Self {
             id: PluginId::decrypter("MegaEncDecrypter"),
@@ -163,9 +160,7 @@ impl DecrypterPlugin for MegaEncDecrypter {
     }
 }
 
-// ---------------------------------------------------------------------------
 // MegaNzFolder crypto
-// ---------------------------------------------------------------------------
 
 fn decrypt_aes128_cbc_nopadding(key: &[u8], iv: &[u8], data: &[u8]) -> Option<Vec<u8>> {
     if data.is_empty() || data.len() % 16 != 0 {
@@ -226,9 +221,7 @@ fn decrypt_mega_attr(input: &str, key_string: &str) -> Option<String> {
     MEGA_JSON_RE.captures(&text).map(|caps| caps[1].to_string())
 }
 
-// ---------------------------------------------------------------------------
 // MegaNzFolder URL parsing
-// ---------------------------------------------------------------------------
 
 static FOLDER_NEW_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
@@ -316,9 +309,7 @@ fn to_url_safe_key(key: &str) -> String {
         .replace('=', "")
 }
 
-// ---------------------------------------------------------------------------
 // MegaNzFolder API
-// ---------------------------------------------------------------------------
 
 static CS_COUNTER: AtomicU64 = AtomicU64::new(0);
 
@@ -435,7 +426,6 @@ async fn fetch_folder_nodes(
                     ));
                 }
                 // Legacy treats -9 and all other error codes as offline.
-                let _ = code;
                 return Err(decrypter_error(
                     DecrypterRetryReason::FileNotFound,
                     "mega folder not found",
@@ -730,7 +720,6 @@ impl Default for MegaNzFolder {
 }
 
 impl MegaNzFolder {
-    /// Create the plugin prototype.
     pub fn new() -> Self {
         Self {
             id: PluginId::decrypter("MegaNzFolder"),
@@ -1249,7 +1238,6 @@ mod tests {
         assert_eq!(links.len(), 2);
         assert!(links.iter().any(|link| link.name == "deep.bin"));
 
-        // Preferred node URL returns only the matching subtree.
         let folder_only = mega_harness_with_first_page(&plugin, fixture_nodes(), "").await;
         let mut cx = folder_only.context();
         plugin
@@ -1333,7 +1321,6 @@ mod tests {
             PluginErrorKind::Decrypter(DecrypterRetryReason::FileNotFound)
         ));
 
-        // Wrong but well-formed master key.
         let wrong_key = CrawlHarness::new(plugin.id().clone());
         wrong_key.expect(
             Method::Post,
@@ -1357,7 +1344,6 @@ mod tests {
             PluginErrorKind::Decrypter(DecrypterRetryReason::Password)
         ));
 
-        // Missing key without password.
         let missing_key = mega_harness_with_first_page(&plugin, fixture_nodes(), "").await;
         let mut cx = missing_key.context();
         let error = plugin

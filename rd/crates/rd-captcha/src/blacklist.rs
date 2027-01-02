@@ -19,46 +19,67 @@ pub enum BlacklistSource {
 }
 
 /// What a blacklist entry matches.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone)]
 pub enum BlacklistMatcher {
     /// Host or origin host.
     Host(String),
     /// Hoster plus package name.
     HosterPackage {
-        /// Hoster string.
         hoster: String,
-        /// Package name.
         package: String,
     },
     /// Regular expression matched against hoster and site URL.
-    Pattern(String),
+    Pattern {
+        source: String,
+        regex: Regex,
+    },
     /// Every challenge in scope.
     All,
-    /// A single download link.
     Link(LinkId),
     /// A single challenge id (session scope).
     Challenge(CaptchaId),
 }
 
+impl PartialEq for BlacklistMatcher {
+    fn eq(&self, other: &Self) -> bool {
+        match (self, other) {
+            (Self::Host(a), Self::Host(b)) => a == b,
+            (
+                Self::HosterPackage {
+                    hoster: a,
+                    package: b,
+                },
+                Self::HosterPackage {
+                    hoster: c,
+                    package: d,
+                },
+            ) => a == c && b == d,
+            (Self::Pattern { source: a, .. }, Self::Pattern { source: b, .. }) => a == b,
+            (Self::All, Self::All) => true,
+            (Self::Link(a), Self::Link(b)) => a == b,
+            (Self::Challenge(a), Self::Challenge(b)) => a == b,
+            _ => false,
+        }
+    }
+}
+
+impl Eq for BlacklistMatcher {}
+
 /// One blacklist entry with its source scope.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BlacklistEntry {
-    /// Source scope.
     pub source: BlacklistSource,
-    /// Matching rule.
     pub matcher: BlacklistMatcher,
 }
 
 /// Error raised for an invalid blacklist pattern.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum BlacklistError {
-    /// Pattern does not compile.
     #[error("invalid blacklist pattern: {0}")]
     InvalidPattern(String),
 }
 
 impl BlacklistEntry {
-    /// Match a single host.
     pub fn host(source: BlacklistSource, host: impl Into<String>) -> Self {
         Self {
             source,
@@ -66,7 +87,6 @@ impl BlacklistEntry {
         }
     }
 
-    /// Match a hoster and package pair.
     pub fn hoster_package(
         source: BlacklistSource,
         hoster: impl Into<String>,
@@ -81,20 +101,23 @@ impl BlacklistEntry {
         }
     }
 
-    /// Match a regex pattern (validated at construction).
+    /// Validated at construction.
     pub fn pattern(
         source: BlacklistSource,
         pattern: impl Into<String>,
     ) -> Result<Self, BlacklistError> {
         let pattern = pattern.into();
-        Regex::new(&pattern).map_err(|e| BlacklistError::InvalidPattern(e.to_string()))?;
+        let regex =
+            Regex::new(&pattern).map_err(|e| BlacklistError::InvalidPattern(e.to_string()))?;
         Ok(Self {
             source,
-            matcher: BlacklistMatcher::Pattern(pattern),
+            matcher: BlacklistMatcher::Pattern {
+                source: pattern,
+                regex,
+            },
         })
     }
 
-    /// Match every challenge in the source scope.
     pub fn all(source: BlacklistSource) -> Self {
         Self {
             source,
@@ -102,7 +125,6 @@ impl BlacklistEntry {
         }
     }
 
-    /// Match a single link.
     pub fn link(source: BlacklistSource, link_id: LinkId) -> Self {
         Self {
             source,
@@ -110,7 +132,6 @@ impl BlacklistEntry {
         }
     }
 
-    /// Match a single challenge id.
     pub fn challenge(source: BlacklistSource, challenge_id: CaptchaId) -> Self {
         Self {
             source,
@@ -125,7 +146,7 @@ impl BlacklistEntry {
             BlacklistMatcher::HosterPackage { hoster, package } => {
                 format!("hoster {hoster} package {package}")
             }
-            BlacklistMatcher::Pattern(p) => format!("pattern {p}"),
+            BlacklistMatcher::Pattern { source, .. } => format!("pattern {source}"),
             BlacklistMatcher::All => "all captchas".to_owned(),
             BlacklistMatcher::Link(id) => format!("link {id}"),
             BlacklistMatcher::Challenge(id) => format!("challenge {id}"),
@@ -162,14 +183,14 @@ impl BlacklistEntry {
                 challenge.hoster.eq_ignore_ascii_case(hoster)
                     && challenge_package(challenge).is_some_and(|p| p == package)
             }
-            BlacklistMatcher::Pattern(pattern) => Regex::new(pattern).is_ok_and(|re| {
-                re.is_match(&challenge.hoster)
+            BlacklistMatcher::Pattern { regex, .. } => {
+                regex.is_match(&challenge.hoster)
                     || challenge
                         .site_url
                         .as_deref()
-                        .is_some_and(|u| re.is_match(u))
-                    || challenge_package(challenge).is_some_and(|p| re.is_match(p))
-            }),
+                        .is_some_and(|u| regex.is_match(u))
+                    || challenge_package(challenge).is_some_and(|p| regex.is_match(p))
+            }
             BlacklistMatcher::All => true,
             BlacklistMatcher::Link(id) => challenge_link_id(challenge) == Some(*id),
             BlacklistMatcher::Challenge(id) => challenge.id == *id,
@@ -184,12 +205,10 @@ pub struct BlacklistState {
 }
 
 impl BlacklistState {
-    /// Empty blacklist.
     pub fn new() -> Self {
         Self::default()
     }
 
-    /// Build from existing entries.
     pub fn from_entries(entries: Vec<BlacklistEntry>) -> Self {
         Self { entries }
     }
@@ -201,12 +220,10 @@ impl BlacklistState {
         }
     }
 
-    /// Entries currently stored.
     pub fn entries(&self) -> &[BlacklistEntry] {
         &self.entries
     }
 
-    /// True when empty.
     pub fn is_empty(&self) -> bool {
         self.entries.is_empty()
     }

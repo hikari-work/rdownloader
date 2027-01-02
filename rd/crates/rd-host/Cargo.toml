@@ -15,14 +15,11 @@ rd-plugins = { workspace = true }
 rd-plugin-decl = { workspace = true }
 rd-plugin-wasm = { workspace = true, optional = true }
 rd-accounts = { workspace = true }
-rd-captcha = { workspace = true }
 rd-crawler = { workspace = true }
 rd-engine = { workspace = true }
 rd-automation = { workspace = true }
-rd-extract = { workspace = true }
 rd-reconnect = { workspace = true }
 rd-api = { workspace = true }
-rd-extensions = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }

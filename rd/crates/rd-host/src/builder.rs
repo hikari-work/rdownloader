@@ -10,7 +10,6 @@ use rd_accounts::{AccountHandle, AccountManager, InMemoryAccountRepository, Mana
 use rd_api::config::Cnl2Config;
 use rd_api::{ApiBackend, ApiConfig, Cnl2Server, OriginConfirmer, RemoteApi, StaticConfirmer};
 use rd_automation::PackagizerHandle;
-use rd_captcha::{CaptchaSettings, ChallengeController, InMemoryCaptchaStatsStore};
 use rd_config::general;
 use rd_config::{AppPaths, ChangeOutcome, ConfigError, ConfigService, ConfigSnapshot};
 use rd_core::domain::LinkCollectingJob;
@@ -23,8 +22,6 @@ use rd_engine::{
     AddLinks, DownloadEngine, EngineDeps, EngineHandle, EngineJoin, ListSnapshot, NewLink,
     NewPackage, WatchdogSnapshot,
 };
-use rd_extensions::ExtensionRegistry;
-use rd_extract::ExtractService;
 use rd_http::{HttpClient, HttpEngine};
 use rd_plugin_api::{LoadedPlugin, PluginRegistry, PluginRuntime};
 use rd_reconnect::ReconnectService;
@@ -76,28 +73,20 @@ fn resolve_key_passphrase(home: &std::path::Path) -> Result<String, HostError> {
 /// Host composition failure.
 #[derive(Debug, thiserror::Error)]
 pub enum HostError {
-    /// Configuration failure.
     #[error("config error: {0}")]
     Config(#[from] ConfigError),
-    /// Store failure.
     #[error("store error: {0}")]
     Store(#[from] rd_store::StoreError),
-    /// Security/key store failure.
     #[error("security error: {0}")]
     Security(#[from] rd_security::SecurityError),
-    /// Automation/rule failure.
     #[error("automation error: {0}")]
     Automation(String),
-    /// Crawler failure.
     #[error("crawler error: {0}")]
     Crawler(#[from] rd_crawler::CrawlerError),
-    /// Engine/list failure.
     #[error("engine error: {0}")]
     Engine(#[from] ServiceError),
-    /// Account manager failure.
     #[error("accounts error: {0}")]
     Accounts(#[from] rd_accounts::AccountsError),
-    /// IO failure.
     #[error("io error: {0}")]
     Io(#[from] std::io::Error),
     /// Unclassified internal failure.
@@ -112,7 +101,6 @@ pub enum DownloadCleanup {
     Finished,
     /// Links with a failed final state.
     Failed,
-    /// Disabled links.
     Disabled,
 }
 
@@ -121,11 +109,9 @@ pub enum DownloadCleanup {
 pub enum GrabberCleanup {
     /// Disabled and offline links.
     All,
-    /// Disabled links.
     Disabled,
     /// Duplicate links; the crawler drops duplicates on add, so this is a no-op.
     Dupes,
-    /// Offline links.
     Offline,
     /// Links of incomplete archives (not exposed by the current crawler snapshot).
     IncompleteArchives,
@@ -162,30 +148,14 @@ fn normalize_comment(comment: Option<String>) -> Option<String> {
         .filter(|text| !text.is_empty())
 }
 
-/// Process role selected at startup.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum HostMode {
-    /// No window; `rd-daemon` default.
-    #[default]
-    Headless,
-    /// Desktop shell present.
-    Desktop,
-}
-
 /// Boolean startup gates exposed as watch channels (docs 17 §7.2).
 #[derive(Debug, Clone)]
 pub struct GateState {
-    /// Home directory exists.
     pub home_ready: bool,
-    /// Config loaded.
     pub config_loaded: bool,
-    /// Runtime services started.
     pub runtime_started: bool,
-    /// State database migrated.
     pub db_migrated: bool,
-    /// Plugins loaded.
     pub plugins_loaded: bool,
-    /// API listeners started.
     pub api_ready: bool,
 }
 
@@ -201,37 +171,30 @@ pub struct Gates {
 }
 
 impl Gates {
-    /// Receiver for `home_ready`.
     #[must_use]
     pub fn home_ready(&self) -> watch::Receiver<bool> {
         self.home_ready.clone()
     }
-    /// Receiver for `config_loaded`.
     #[must_use]
     pub fn config_loaded(&self) -> watch::Receiver<bool> {
         self.config_loaded.clone()
     }
-    /// Receiver for `runtime_started`.
     #[must_use]
     pub fn runtime_started(&self) -> watch::Receiver<bool> {
         self.runtime_started.clone()
     }
-    /// Receiver for `db_migrated`.
     #[must_use]
     pub fn db_migrated(&self) -> watch::Receiver<bool> {
         self.db_migrated.clone()
     }
-    /// Receiver for `plugins_loaded`.
     #[must_use]
     pub fn plugins_loaded(&self) -> watch::Receiver<bool> {
         self.plugins_loaded.clone()
     }
-    /// Receiver for `api_ready`.
     #[must_use]
     pub fn api_ready(&self) -> watch::Receiver<bool> {
         self.api_ready.clone()
     }
-    /// Snapshot of all gates.
     #[must_use]
     pub fn state(&self) -> GateState {
         GateState {
@@ -299,19 +262,12 @@ fn set_gate(sender: &watch::Sender<bool>) {
 /// Read-only snapshot streamed to the UI.
 #[derive(Debug, Clone)]
 pub struct HostSnapshot {
-    /// Download list snapshot.
     pub downloads: ListSnapshot,
-    /// Linkgrabber snapshot.
     pub linkgrabber: Arc<LinkGrabberSnapshot>,
-    /// Accounts snapshot.
     pub accounts: rd_accounts::AccountsSnapshot,
-    /// Config snapshot.
     pub config: Arc<ConfigSnapshot>,
-    /// Watchdog status.
     pub watchdog: WatchdogSnapshot,
-    /// Product and crate versions.
     pub crate_versions: Value,
-    /// Current startup gates.
     pub gates: GateState,
 }
 
@@ -369,7 +325,6 @@ pub fn config_summary(cfg: &ConfigService) -> Value {
 pub struct RuntimeBuilder {
     home: Option<PathBuf>,
     http: Option<Arc<dyn HttpClient>>,
-    mode: HostMode,
     clock: Option<SharedClock>,
     ids: Option<Arc<dyn IdGen>>,
     bus: Option<Arc<EventBus>>,
@@ -382,13 +337,11 @@ impl Default for RuntimeBuilder {
 }
 
 impl RuntimeBuilder {
-    /// Empty builder using platform defaults.
     #[must_use]
     pub fn new() -> Self {
         Self {
             home: None,
             http: None,
-            mode: HostMode::Headless,
             clock: None,
             ids: None,
             bus: None,
@@ -409,28 +362,18 @@ impl RuntimeBuilder {
         self
     }
 
-    /// Select the process role.
-    #[must_use]
-    pub fn mode(mut self, mode: HostMode) -> Self {
-        self.mode = mode;
-        self
-    }
-
-    /// Inject a clock.
     #[must_use]
     pub fn with_clock(mut self, clock: SharedClock) -> Self {
         self.clock = Some(clock);
         self
     }
 
-    /// Inject an id generator.
     #[must_use]
     pub fn with_ids(mut self, ids: Arc<dyn IdGen>) -> Self {
         self.ids = Some(ids);
         self
     }
 
-    /// Inject an event bus.
     #[must_use]
     pub fn with_event_bus(mut self, bus: Arc<EventBus>) -> Self {
         self.bus = Some(bus);
@@ -473,7 +416,6 @@ impl HostHandle {
         self.inner.add_files(paths, origin).await
     }
 
-    /// Move linkgrabber links into the download list.
     pub async fn confirm_crawl(&self, ids: Vec<LinkId>) -> Result<Vec<LinkId>, HostError> {
         self.inner.confirm_crawl(ids).await
     }
@@ -484,13 +426,11 @@ impl HostHandle {
         Ok(())
     }
 
-    /// Remove download packages and their links.
     pub async fn remove_packages(&self, ids: Vec<PackageId>) -> Result<(), HostError> {
         self.inner.engine.remove_packages(ids).await?;
         Ok(())
     }
 
-    /// Enable or disable download links.
     pub async fn set_links_enabled(
         &self,
         ids: Vec<LinkId>,
@@ -503,7 +443,6 @@ impl HostHandle {
         Ok(())
     }
 
-    /// Enable or disable download packages.
     pub async fn set_packages_enabled(
         &self,
         ids: Vec<PackageId>,
@@ -516,7 +455,6 @@ impl HostHandle {
         Ok(())
     }
 
-    /// Set priority on download links.
     pub async fn set_links_priority(
         &self,
         ids: Vec<LinkId>,
@@ -529,12 +467,10 @@ impl HostHandle {
         Ok(())
     }
 
-    /// Set priority on one download link.
     pub async fn set_link_priority(&self, id: LinkId, priority: Priority) -> Result<(), HostError> {
         self.set_links_priority(vec![id], priority).await
     }
 
-    /// Set priority on one package.
     pub async fn set_package_priority(
         &self,
         id: PackageId,
@@ -558,7 +494,6 @@ impl HostHandle {
         Ok(())
     }
 
-    /// Rename a package.
     pub async fn rename_package(&self, id: PackageId, name: String) -> Result<(), HostError> {
         let name = validate_name(&name)?;
         self.inner
@@ -569,14 +504,12 @@ impl HostHandle {
         Ok(())
     }
 
-    /// Change a package download folder.
     pub async fn set_package_folder(&self, id: PackageId, folder: String) -> Result<(), HostError> {
         let folder = validate_folder(&folder)?;
         self.inner.engine.set_folder(id, folder).await?;
         Ok(())
     }
 
-    /// Set or clear a link comment.
     pub async fn set_link_comment(
         &self,
         id: LinkId,
@@ -590,7 +523,6 @@ impl HostHandle {
         Ok(())
     }
 
-    /// Set or clear a package comment.
     pub async fn set_package_comment(
         &self,
         id: PackageId,
@@ -695,25 +627,21 @@ impl HostHandle {
         Ok(())
     }
 
-    /// Set or clear the download stop mark.
     pub async fn set_stop_mark(&self, link: Option<LinkId>) -> Result<(), HostError> {
         self.inner.engine.set_stop_mark(link).await?;
         Ok(())
     }
 
-    /// Remove linkgrabber links.
     pub async fn linkgrabber_remove_links(&self, ids: Vec<LinkId>) -> Result<(), HostError> {
         self.inner.crawler.remove_links(ids).await?;
         Ok(())
     }
 
-    /// Remove a linkgrabber package and its links.
     pub async fn linkgrabber_remove_package(&self, id: PackageId) -> Result<(), HostError> {
         self.inner.crawler.remove_package(id).await?;
         Ok(())
     }
 
-    /// Enable or disable linkgrabber links and packages.
     pub async fn linkgrabber_set_enabled(
         &self,
         links: Vec<LinkId>,
@@ -727,7 +655,6 @@ impl HostHandle {
         Ok(())
     }
 
-    /// Set priority on linkgrabber links and packages.
     pub async fn linkgrabber_set_priority(
         &self,
         links: Vec<LinkId>,
@@ -802,28 +729,23 @@ impl HostHandle {
         Ok(count)
     }
 
-    /// Start/resume downloads.
     pub async fn start_downloads(&self) -> Result<(), HostError> {
         self.inner.start_downloads().await
     }
 
-    /// Pause downloads.
     pub async fn pause_downloads(&self) -> Result<(), HostError> {
         self.inner.pause_downloads().await
     }
 
-    /// Stop downloads.
     pub async fn stop_downloads(&self) -> Result<(), HostError> {
         self.inner.stop_downloads().await
     }
 
-    /// Read one config value.
     #[must_use]
     pub fn config_get(&self, namespace: &str, key: &str) -> Option<Value> {
         self.inner.config.get(namespace, key)
     }
 
-    /// Validate and set one config value.
     pub fn config_set(
         &self,
         namespace: &str,
@@ -838,7 +760,6 @@ impl HostHandle {
         self.inner.flush().await
     }
 
-    /// Latest UI snapshot.
     #[must_use]
     pub fn snapshot(&self) -> HostSnapshot {
         self.inner.snapshot()
@@ -850,7 +771,6 @@ impl HostHandle {
         self.inner.snapshot_tx.subscribe()
     }
 
-    /// Startup gates.
     #[must_use]
     pub fn gates(&self) -> &Gates {
         &self.inner.gates
@@ -862,7 +782,6 @@ impl HostHandle {
         self.inner.shutdown_token.clone()
     }
 
-    /// Resolved paths.
     #[must_use]
     pub fn paths(&self) -> &AppPaths {
         &self.inner.paths
@@ -881,12 +800,10 @@ pub struct Host {
 }
 
 impl Host {
-    /// Builds a host with the given builder configuration.
     async fn start_with(builder: RuntimeBuilder) -> Result<Self, HostError> {
         let RuntimeBuilder {
             home,
             http,
-            mode,
             clock,
             ids,
             bus,
@@ -998,18 +915,9 @@ impl Host {
         };
         let (engine, engine_join) = DownloadEngine::spawn(engine_deps);
 
-        let captcha = Arc::new(
-            ChallengeController::new(clock.clone(), ids.clone(), CaptchaSettings::default())
-                .with_events(events.clone())
-                .with_stats(Arc::new(InMemoryCaptchaStatsStore::default())),
-        );
-        let extract = Mutex::new(ExtractService::new(events.clone()));
         let reconnect = Mutex::new(
             ReconnectService::new(clock.clone(), rd_reconnect::ReconnectSettings::default())
                 .with_event_bus(events.clone()),
-        );
-        let extensions = Mutex::new(
-            ExtensionRegistry::new(mode == HostMode::Headless).with_event_bus(events.clone()),
         );
 
         set_gate(&gates_tx.plugins_loaded);
@@ -1030,19 +938,13 @@ impl Host {
             paths: paths.clone(),
             config: config.clone(),
             store: store.clone(),
-            bus: events,
             clock,
             ids,
             registry: registry.clone(),
-            http: http.clone(),
             crawler: crawler.clone(),
             engine: engine.clone(),
             accounts: accounts.clone(),
-            captcha,
-            packagizer,
-            extract,
             reconnect,
-            extensions,
             gates: gates.clone(),
             snapshot_tx,
             shutdown_token: CancellationToken::new(),
@@ -1068,7 +970,6 @@ impl Host {
         }
     }
 
-    /// Add raw text to the linkgrabber.
     pub async fn add_links_text(
         &self,
         text: impl Into<String>,
@@ -1086,33 +987,27 @@ impl Host {
         self.inner.add_files(paths, origin).await
     }
 
-    /// Move linkgrabber links to the download list.
     pub async fn confirm_crawl(&self, ids: Vec<LinkId>) -> Result<Vec<LinkId>, HostError> {
         self.inner.confirm_crawl(ids).await
     }
 
-    /// Start/resume downloads.
     pub async fn start_downloads(&self) -> Result<(), HostError> {
         self.inner.start_downloads().await
     }
 
-    /// Pause downloads.
     pub async fn pause_downloads(&self) -> Result<(), HostError> {
         self.inner.pause_downloads().await
     }
 
-    /// Stop downloads.
     pub async fn stop_downloads(&self) -> Result<(), HostError> {
         self.inner.stop_downloads().await
     }
 
-    /// Read a config value.
     #[must_use]
     pub fn config_get(&self, namespace: &str, key: &str) -> Option<Value> {
         self.inner.config.get(namespace, key)
     }
 
-    /// Validate and set a config value.
     pub fn config_set(
         &self,
         namespace: &str,
@@ -1122,19 +1017,16 @@ impl Host {
         self.inner.config.set(namespace, key, value)
     }
 
-    /// Config service handle.
     #[must_use]
     pub fn config_service(&self) -> Arc<ConfigService> {
         self.inner.config.clone()
     }
 
-    /// General config summary for startup output.
     #[must_use]
     pub fn config_summary(&self) -> Value {
         config_summary(&self.inner.config)
     }
 
-    /// Store pending extraction passwords.
     pub fn add_extraction_passwords(&self, passwords: &[String]) -> Result<usize, HostError> {
         self.inner.add_extraction_passwords(passwords)
     }
@@ -1148,7 +1040,6 @@ impl Host {
         self.inner.import_legacy(legacy_home, dry_run)
     }
 
-    /// Request a reconnect through the reconnect state machine.
     pub fn request_reconnect(&self) -> Result<(), HostError> {
         self.inner.request_reconnect()
     }
@@ -1158,25 +1049,21 @@ impl Host {
         self.inner.flush().await
     }
 
-    /// Latest snapshot.
     #[must_use]
     pub fn snapshot(&self) -> HostSnapshot {
         self.inner.snapshot()
     }
 
-    /// Snapshot stream.
     #[must_use]
     pub fn subscribe_snapshot(&self) -> watch::Receiver<HostSnapshot> {
         self.inner.snapshot_tx.subscribe()
     }
 
-    /// Startup gates.
     #[must_use]
     pub fn gates(&self) -> &Gates {
         &self.inner.gates
     }
 
-    /// Resolved application paths.
     #[must_use]
     pub fn paths(&self) -> &AppPaths {
         &self.inner.paths
@@ -1313,26 +1200,13 @@ pub(crate) struct HostInner {
     pub(crate) paths: AppPaths,
     pub(crate) config: Arc<ConfigService>,
     pub(crate) store: Arc<Store>,
-    #[allow(dead_code)]
-    pub(crate) bus: Arc<EventBus>,
     pub(crate) clock: SharedClock,
     pub(crate) ids: Arc<dyn IdGen>,
     pub(crate) registry: Arc<PluginRegistry>,
-    #[allow(dead_code)]
-    pub(crate) http: Arc<dyn HttpClient>,
     pub(crate) crawler: LinkGrabberHandle,
     pub(crate) engine: EngineHandle,
     pub(crate) accounts: AccountHandle,
-    #[allow(dead_code)]
-    pub(crate) captcha: Arc<ChallengeController>,
-    #[allow(dead_code)]
-    pub(crate) packagizer: Arc<PackagizerHandle>,
-    #[allow(dead_code)]
-    extract: Mutex<ExtractService>,
-    #[allow(dead_code)]
     reconnect: Mutex<ReconnectService>,
-    #[allow(dead_code)]
-    extensions: Mutex<ExtensionRegistry>,
     gates: Gates,
     snapshot_tx: watch::Sender<HostSnapshot>,
     pub(crate) shutdown_token: CancellationToken,
@@ -1649,13 +1523,11 @@ impl HostInner {
 }
 
 impl HostHandle {
-    /// Resolved home directory.
     #[must_use]
     pub fn home(&self) -> &Path {
         self.inner.paths.home()
     }
 
-    /// Config service handle.
     #[must_use]
     pub fn config_service(&self) -> Arc<ConfigService> {
         self.inner.config.clone()
@@ -1666,12 +1538,10 @@ impl HostHandle {
         self.inner.wait_crawl_settle(timeout).await
     }
 
-    /// Store pending extraction passwords.
     pub fn add_extraction_passwords(&self, passwords: &[String]) -> Result<usize, HostError> {
         self.inner.add_extraction_passwords(passwords)
     }
 
-    /// Import a legacy home directory.
     pub fn import_legacy(
         &self,
         legacy_home: &Path,
@@ -1680,7 +1550,6 @@ impl HostHandle {
         self.inner.import_legacy(legacy_home, dry_run)
     }
 
-    /// Request a reconnect.
     pub fn request_reconnect(&self) -> Result<(), HostError> {
         self.inner.request_reconnect()
     }
@@ -1732,7 +1601,6 @@ mod tests {
         let home = TempHome::new().expect("temp home");
         let host = RuntimeBuilder::new()
             .home(home.root())
-            .mode(HostMode::Headless)
             .with_http(fixture_http())
             .build()
             .await

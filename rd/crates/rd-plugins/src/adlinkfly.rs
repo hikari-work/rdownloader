@@ -542,12 +542,10 @@ pub struct AdLinkFlyPlugin {
 }
 
 impl AdLinkFlyPlugin {
-    /// Build the engine from a per-site config.
     pub fn new(config: AdLinkFlyConfig) -> Self {
         Self::with_overrides_inner(config, Arc::new(DefaultAdLinkFlyOverrides))
     }
 
-    #[allow(dead_code)] // wiring happens in the parent integration slice
     pub(crate) fn with_overrides(
         config: AdLinkFlyConfig,
         overrides: Arc<dyn AdLinkFlyOverrides>,
@@ -569,12 +567,10 @@ impl AdLinkFlyPlugin {
         }
     }
 
-    /// Config carried by this engine.
     pub fn config(&self) -> &AdLinkFlyConfig {
         &self.config
     }
 
-    /// Manifest describing this configured engine.
     pub fn manifest(&self) -> PluginManifest {
         adlinkfly_manifest(&self.config)
     }
@@ -955,7 +951,6 @@ fn make_links(urls: &[Url]) -> Vec<CrawledLink> {
         .collect()
 }
 
-/// Manifest for a configured `MightyScriptAdLinkFly` engine.
 pub fn adlinkfly_manifest(config: &AdLinkFlyConfig) -> PluginManifest {
     PluginManifest {
         id: format!("decrypter:{}", config.id),
@@ -981,7 +976,6 @@ pub fn adlinkfly_manifest(config: &AdLinkFlyConfig) -> PluginManifest {
     }
 }
 
-/// Manifest + plugin pair ready for registry wiring.
 pub fn registration(config: AdLinkFlyConfig) -> (PluginManifest, Arc<dyn DecrypterPlugin>) {
     let manifest = adlinkfly_manifest(&config);
     (manifest, Arc::new(AdLinkFlyPlugin::new(config)))

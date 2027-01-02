@@ -47,7 +47,6 @@ impl AppPaths {
         Self { home: path.into() }
     }
 
-    /// Application home root.
     #[must_use]
     pub fn home(&self) -> &Path {
         &self.home
@@ -71,43 +70,36 @@ impl AppPaths {
         self.cfg_dir().join("plugins")
     }
 
-    /// Log directory.
     #[must_use]
     pub fn logs_dir(&self) -> PathBuf {
         self.home.join("logs")
     }
 
-    /// Scratch directory.
     #[must_use]
     pub fn tmp_dir(&self) -> PathBuf {
         self.home.join("tmp")
     }
 
-    /// Cache directory.
     #[must_use]
     pub fn cache_dir(&self) -> PathBuf {
         self.home.join("cache")
     }
 
-    /// Backup directory.
     #[must_use]
     pub fn backups_dir(&self) -> PathBuf {
         self.home.join("backups")
     }
 
-    /// Installed plugins directory.
     #[must_use]
     pub fn plugins_dir(&self) -> PathBuf {
         self.home.join("plugins")
     }
 
-    /// Themes directory.
     #[must_use]
     pub fn themes_dir(&self) -> PathBuf {
         self.home.join("themes")
     }
 
-    /// Translations directory.
     #[must_use]
     pub fn translations_dir(&self) -> PathBuf {
         self.home.join("translations")

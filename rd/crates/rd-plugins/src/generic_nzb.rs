@@ -20,7 +20,6 @@ use super::generic_common::{
 };
 use crate::http_util::{map_http_error, plugin_profile};
 
-/// Stable GenericNZBDecrypter plugin id.
 pub const NZB_ID: &str = "decrypter:GenericNZBDecrypter";
 
 /// Legacy URL pattern from the annotation.
@@ -39,7 +38,6 @@ static NZB_FILENAME_SCHEME_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?i)^([^\{]+)\{\{(.*?)\}\}\.nzb$").expect("nzb filename scheme regex compiles")
 });
 
-/// Manifest for `GenericNZBDecrypter`.
 pub fn manifest() -> PluginManifest {
     PluginManifest {
         id: NZB_ID.to_string(),
@@ -134,7 +132,6 @@ impl Default for GenericNZBDecrypter {
 }
 
 impl GenericNZBDecrypter {
-    /// Create the plugin prototype.
     pub fn new() -> Self {
         Self {
             id: PluginId::decrypter("GenericNZBDecrypter"),

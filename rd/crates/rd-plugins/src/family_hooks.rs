@@ -52,9 +52,7 @@ fn linked_patterns_match(patterns: &[String], url: &str) -> bool {
         .any(|pattern| Regex::new(pattern).is_ok_and(|regex| regex.is_match(url)))
 }
 
-// ---------------------------------------------------------------------------------------
 // PornEmbedParser subclass hooks
-// ---------------------------------------------------------------------------------------
 
 pub(crate) fn porn_embed_hook(name: &str) -> Arc<dyn PornEmbedOverrides> {
     match name {
@@ -566,9 +564,7 @@ impl PornEmbedOverrides for CaminspectorHook {
     }
 }
 
-// ---------------------------------------------------------------------------------------
 // MightyScriptAdLinkFly subclass hooks
-// ---------------------------------------------------------------------------------------
 
 pub(crate) fn adlinkfly_hook(name: &str) -> Arc<dyn AdLinkFlyOverrides> {
     match name {
@@ -923,9 +919,7 @@ impl AdLinkFlyOverrides for ShrtflyHook {
     }
 }
 
-// ---------------------------------------------------------------------------------------
 // AbstractPastebinCrawler subclass hooks
-// ---------------------------------------------------------------------------------------
 
 pub(crate) fn pastebin_hook(name: &str) -> Arc<dyn PastebinHooks> {
     match name {

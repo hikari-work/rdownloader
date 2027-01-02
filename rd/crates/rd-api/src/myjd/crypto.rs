@@ -20,7 +20,6 @@ type HmacSha256 = Hmac<Sha256>;
 const SECRET_DOMAIN_SERVER: &str = "server";
 const SECRET_DOMAIN_DEVICE: &str = "device";
 
-/// Secret derivation domain.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SecretDomain {
     /// `loginSecret` used for server calls.

@@ -7,11 +7,8 @@ use crate::state::AppState;
 /// Active UI theme: color tokens plus icon set identity (doc 16 §7.8).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct UiTheme {
-    /// Light or dark variant.
     pub variant: ThemeVariant,
-    /// Resolved color tokens.
     pub tokens: ThemeTokens,
-    /// Active icon set.
     pub icon_set: IconSet,
 }
 
@@ -22,7 +19,6 @@ impl Default for UiTheme {
 }
 
 impl UiTheme {
-    /// Light theme with the standard icon set.
     pub fn light() -> Self {
         Self {
             variant: ThemeVariant::Light,
@@ -31,7 +27,6 @@ impl UiTheme {
         }
     }
 
-    /// Dark theme with the standard icon set.
     pub fn dark() -> Self {
         Self {
             variant: ThemeVariant::Dark,
@@ -70,7 +65,6 @@ impl UiTheme {
         self.tokens.fg_on_surface_contrast()
     }
 
-    /// Contrast of the disabled foreground token on `surface`.
     pub fn disabled_on_surface_contrast(&self) -> f64 {
         self.tokens.disabled_on_surface_contrast()
     }

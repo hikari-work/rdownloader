@@ -55,7 +55,6 @@ impl DeviceConnectionStatus {
         }
     }
 
-    /// Wire byte value.
     #[must_use]
     pub const fn as_byte(self) -> u8 {
         self as u8
@@ -75,9 +74,7 @@ pub struct DeviceRequest {
     pub session_token: String,
     /// 32-character lowercase hex device id.
     pub device_id: String,
-    /// RemoteAPI namespace.
     pub namespace: String,
-    /// RemoteAPI method.
     pub method: String,
 }
 

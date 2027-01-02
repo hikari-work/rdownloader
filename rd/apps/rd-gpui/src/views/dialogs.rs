@@ -58,21 +58,15 @@ impl DialogError {
 /// Add Links dialog state (modeless 700x300 in legacy).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AddLinksDialog {
-    /// Dialog is open.
     pub open: bool,
     /// Multiline URL/text input.
     pub text: String,
     /// Destination folder.
     pub destination: String,
-    /// Package name.
     pub package_name: String,
-    /// Archive extraction password.
     pub archive_password: String,
-    /// Download password.
     pub download_password: String,
-    /// Link priority.
     pub priority: Priority,
-    /// User comment.
     pub comment: String,
     /// Extract archives after download.
     pub extract: bool,
@@ -117,7 +111,6 @@ impl Default for AddLinksDialog {
 }
 
 impl AddLinksDialog {
-    /// Fresh closed dialog.
     pub fn new() -> Self {
         Self::default()
     }
@@ -155,7 +148,6 @@ impl AddLinksDialog {
         )
     }
 
-    /// Opens the dialog, optionally prefilled with `destination`.
     pub fn open(&mut self, destination: impl Into<String>) {
         self.open = true;
         if self.destination.trim().is_empty() {
@@ -168,7 +160,6 @@ impl AddLinksDialog {
         *self = Self::default();
     }
 
-    /// Validates the input and builds the request.
     pub fn validate(&self) -> Result<AddLinksRequest, Vec<&'static str>> {
         let mut errors = Vec::new();
         if self.text.trim().is_empty() {
@@ -227,11 +218,8 @@ impl CaptchaDialogKind {
 /// Captcha dialog state (image or multi-click).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CaptchaDialog {
-    /// Challenge id.
     pub challenge_id: CaptchaId,
-    /// Hoster label.
     pub hoster: String,
-    /// Dialog flavour.
     pub kind: CaptchaDialogKind,
     /// PNG image bytes when loaded.
     pub image_png: Option<Vec<u8>>,
@@ -271,7 +259,6 @@ impl CaptchaDialog {
         }
     }
 
-    /// Replaces the loaded captcha image.
     pub fn set_image(&mut self, png: Vec<u8>) {
         self.image_png = Some(png);
         self.image_loaded = true;
@@ -282,7 +269,6 @@ impl CaptchaDialog {
         (self.deadline_ms - now_ms).max(0)
     }
 
-    /// True when the countdown elapsed.
     pub fn expired(&self, now_ms: i64) -> bool {
         now_ms >= self.deadline_ms
     }
@@ -303,7 +289,6 @@ impl CaptchaDialog {
         self.rotation_deg = (self.rotation_deg - 90).rem_euclid(360);
     }
 
-    /// Toggles greyscale rendering.
     pub fn toggle_greyscale(&mut self) {
         self.greyscale = !self.greyscale;
     }
@@ -375,7 +360,6 @@ impl CaptchaDialog {
         !self.expired(now_ms) && self.answer().is_ok()
     }
 
-    /// Validated submit command.
     pub fn submit_command(&self, now_ms: i64) -> Result<UiCommand, DialogError> {
         if self.expired(now_ms) {
             return Err(DialogError::Expired);
@@ -387,7 +371,6 @@ impl CaptchaDialog {
         })
     }
 
-    /// Non-submit action command.
     pub fn action_command(&self, action: CaptchaAction) -> UiCommand {
         UiCommand::CaptchaAction {
             id: self.challenge_id,
@@ -420,11 +403,8 @@ impl CaptchaDialog {
 /// One captcha dialog action button.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct CaptchaButton {
-    /// Action id.
     pub action: CaptchaAction,
-    /// Label i18n key.
     pub label_key: &'static str,
-    /// Enabled state.
     pub enabled: bool,
     /// True for the default (skip single) action.
     pub default_action: bool,
@@ -434,11 +414,8 @@ pub struct CaptchaButton {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum FileExistsChoice {
-    /// Overwrite the existing file.
     Overwrite,
-    /// Auto-rename the new file.
     Rename,
-    /// Skip the file.
     Skip,
 }
 
@@ -465,7 +442,6 @@ impl FileExistsChoice {
 /// File-exists overwrite prompt state.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FileExistsDialog {
-    /// Dialog is open.
     pub open: bool,
     /// Conflicting filename.
     pub file_name: String,
@@ -489,7 +465,6 @@ impl FileExistsDialog {
         }
     }
 
-    /// Builds the validated command.
     pub fn command(&self) -> Result<UiCommand, DialogError> {
         let choice = self.choice.ok_or(DialogError::NoChoice)?;
         Ok(UiCommand::ResolveFileExists {
@@ -502,11 +477,8 @@ impl FileExistsDialog {
 /// Confirm-delete prompt state.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ConfirmDeleteDialog {
-    /// Dialog is open.
     pub open: bool,
-    /// Number of selected links.
     pub link_count: usize,
-    /// Number of selected packages.
     pub package_count: usize,
     /// OS trash is available; disables file deletion when false.
     pub trash_available: bool,
@@ -519,7 +491,6 @@ pub struct ConfirmDeleteDialog {
 }
 
 impl ConfirmDeleteDialog {
-    /// Opens a prompt for the current selection.
     pub fn new(link_count: usize, package_count: usize, trash_available: bool) -> Self {
         Self {
             open: true,
@@ -555,7 +526,6 @@ impl ConfirmDeleteDialog {
             .then(|| persist_dont_show_again_command(state, Self::DIALOG_ID, true))
     }
 
-    /// True when files on disk are affected.
     pub fn affects_files(&self) -> bool {
         self.delete_files && self.trash_available || self.final_selection
     }
@@ -814,17 +784,14 @@ impl FocusOrder {
         }
     }
 
-    /// Number of fields in the order.
     pub fn len(&self) -> usize {
         self.enabled.len()
     }
 
-    /// True when there are no fields.
     pub fn is_empty(&self) -> bool {
         self.enabled.is_empty()
     }
 
-    /// Currently focused field index.
     pub fn current(&self) -> Option<usize> {
         self.current
     }
@@ -839,7 +806,6 @@ impl FocusOrder {
         }
     }
 
-    /// Clears focus.
     pub fn clear(&mut self) {
         self.current = None;
     }
@@ -888,13 +854,10 @@ impl Iterator for FocusOrder {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum ContainerDeletePolicy {
-    /// Delete the container file after import.
     Delete,
     /// Move the container file to the OS trash.
     Recycle,
-    /// Ask the user after import.
     Ask,
-    /// Leave the container file in place.
     DontDelete,
 }
 
@@ -945,7 +908,6 @@ pub fn is_supported_container(input: &str) -> bool {
 /// Add Container dialog state.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AddContainerDialog {
-    /// Dialog is open.
     pub open: bool,
     /// Container file path or URL.
     pub input: String,
@@ -953,7 +915,6 @@ pub struct AddContainerDialog {
     pub password: String,
     /// Container appears to be encrypted and needs a password.
     pub encrypted: bool,
-    /// Delete-after-import policy.
     pub delete_policy: ContainerDeletePolicy,
 }
 
@@ -978,7 +939,6 @@ impl AddContainerDialog {
         Self::default()
     }
 
-    /// Opens the dialog with `input` prefilled.
     pub fn open(&mut self, input: impl Into<String>) {
         self.open = true;
         self.input = input.into();
@@ -1020,11 +980,6 @@ impl AddContainerDialog {
         self.encrypted && self.password.trim().is_empty()
     }
 
-    /// Validates the input and builds the container import command.
-    pub fn validate(&self) -> Result<UiCommand, Vec<&'static str>> {
-        self.command()
-    }
-
     /// Validated command submitted by the OK button.
     pub fn command(&self) -> Result<UiCommand, Vec<&'static str>> {
         let mut errors = Vec::new();
@@ -1048,20 +1003,16 @@ impl AddContainerDialog {
 /// Password prompt following an encrypted container import.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ContainerPasswordDialog {
-    /// Dialog is open.
     pub open: bool,
     /// Container file path or URL.
     pub input: String,
-    /// Entered password.
     pub password: String,
-    /// Remember the password.
     pub remember: bool,
     /// Number of rejected attempts.
     pub attempts: u32,
 }
 
 impl ContainerPasswordDialog {
-    /// Opens the prompt for `input`.
     pub fn new(input: impl Into<String>) -> Self {
         Self {
             open: true,
@@ -1108,25 +1059,20 @@ impl ContainerPasswordDialog {
 /// Destination folder chooser state.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct FolderChooserDialog {
-    /// Dialog is open.
     pub open: bool,
-    /// Selected path.
     pub path: String,
     /// Recent folders, newest first.
     pub history: Vec<String>,
     /// User is creating a new folder inside `path`.
     pub creating_folder: bool,
-    /// Name of the folder to create.
     pub new_folder_name: String,
 }
 
 impl FolderChooserDialog {
-    /// Fresh closed chooser.
     pub fn new() -> Self {
         Self::default()
     }
 
-    /// Opens the chooser with `path`.
     pub fn open(&mut self, path: impl Into<String>) {
         self.open = true;
         self.path = path.into();
@@ -1134,7 +1080,6 @@ impl FolderChooserDialog {
         self.new_folder_name.clear();
     }
 
-    /// Closes the chooser.
     pub fn close(&mut self) {
         self.open = false;
         self.creating_folder = false;
@@ -1199,19 +1144,15 @@ impl FolderChooserDialog {
 /// New package name prompt.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct NewPackageDialog {
-    /// Dialog is open.
     pub open: bool,
-    /// Package name input.
     pub name: String,
 }
 
 impl NewPackageDialog {
-    /// Fresh closed dialog.
     pub fn new() -> Self {
         Self::default()
     }
 
-    /// Opens the dialog, optionally prefilled.
     pub fn open(&mut self, name: impl Into<String>) {
         self.open = true;
         self.name = name.into();
@@ -1246,7 +1187,6 @@ impl NewPackageDialog {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum MergeMode {
-    /// Merge into one of the existing packages.
     Existing,
     /// Move links into a newly named package.
     New,
@@ -1268,29 +1208,23 @@ impl MergeMode {
 /// Resolved merge destination.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum MergeTarget {
-    /// Existing package name.
     Existing(String),
-    /// New package name.
     New(String),
 }
 
 /// Merge-to-package dialog state.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MergePackageDialog {
-    /// Dialog is open.
     pub open: bool,
     /// Existing package names as merge targets.
     pub targets: Vec<String>,
     /// Selected target index when merging into an existing package.
     pub target_index: Option<usize>,
-    /// Merge mode.
     pub mode: MergeMode,
-    /// New package name in [`MergeMode::New`].
     pub new_name: String,
 }
 
 impl MergePackageDialog {
-    /// Opens the dialog for `targets`.
     pub fn new(targets: Vec<String>) -> Self {
         let target_index = (!targets.is_empty()).then_some(0);
         Self {
@@ -1302,7 +1236,6 @@ impl MergePackageDialog {
         }
     }
 
-    /// Validates the selection and resolves the target package.
     pub fn validate(&self) -> Result<MergeTarget, Vec<&'static str>> {
         let mut errors = Vec::new();
         let target = match self.mode {
@@ -1414,33 +1347,25 @@ impl AskPasswordKind {
 /// Scope of remember checkboxes in password prompts.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RememberScope {
-    /// Remember for package, hoster or globally.
     PackageHosterGlobal,
-    /// Remember only globally.
     Global,
-    /// Remember for this archive or globally.
     ArchiveGlobal,
 }
 
 /// Effect of cancelling a password prompt.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PasswordCancel {
-    /// Skip the single link.
     SkipLink,
     /// Abort the crawl or job.
     AbortJob,
-    /// Abort extraction.
     AbortExtraction,
 }
 
 /// Remember checkboxes selected in a password prompt.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RememberFlags {
-    /// Remember for the package/archive.
     pub package: bool,
-    /// Remember for the hoster.
     pub hoster: bool,
-    /// Remember globally.
     pub global: bool,
 }
 
@@ -1450,13 +1375,10 @@ pub const EXTRACTION_PASSWORD_TIMEOUT_MS: i64 = 600_000;
 /// Credential/URL prompt state for the password dialog variants.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AskPasswordDialog {
-    /// Dialog is open.
     pub open: bool,
-    /// Prompt variant.
     pub kind: AskPasswordKind,
     /// Hoster or service label.
     pub hoster: String,
-    /// Optional package name.
     pub package: Option<String>,
     /// Username when [`AskPasswordKind::UserPassword`].
     pub username: String,
@@ -1464,7 +1386,6 @@ pub struct AskPasswordDialog {
     pub password: String,
     /// Link input for crypted/download link prompts.
     pub link: String,
-    /// Remember flags.
     pub remember: RememberFlags,
     /// Timeout deadline in epoch milliseconds (extraction prompt only).
     pub deadline_ms: Option<i64>,
@@ -1490,12 +1411,10 @@ impl AskPasswordDialog {
         }
     }
 
-    /// Masked password for display.
     pub fn masked_password(&self) -> String {
         mask_secret(&self.password)
     }
 
-    /// True when the extraction timeout elapsed.
     pub fn expired(&self, now_ms: i64) -> bool {
         self.deadline_ms.is_some_and(|deadline| now_ms >= deadline)
     }
@@ -1505,12 +1424,10 @@ impl AskPasswordDialog {
         self.deadline_ms.map(|deadline| (deadline - now_ms).max(0))
     }
 
-    /// What cancelling does for this prompt kind.
     pub fn cancel_behavior(&self) -> PasswordCancel {
         self.kind.cancel_behavior()
     }
 
-    /// Validates the fields for the prompt variant.
     pub fn validate(&self, now_ms: i64) -> Result<PasswordAnswer, Vec<&'static str>> {
         let mut errors = Vec::new();
         if self.expired(now_ms) {
@@ -1550,19 +1467,12 @@ impl AskPasswordDialog {
 /// Validated result of a password prompt; `Debug` never prints the secret.
 #[derive(Clone, PartialEq, Eq)]
 pub struct PasswordAnswer {
-    /// Prompt variant.
     pub kind: AskPasswordKind,
-    /// Hoster or service.
     pub hoster: String,
-    /// Optional package.
     pub package: Option<String>,
-    /// Username for login prompts.
     pub username: Option<String>,
-    /// Password or key.
     pub password: String,
-    /// Link for link prompts.
     pub link: Option<String>,
-    /// Remember flags.
     pub remember: RememberFlags,
 }
 
@@ -1602,9 +1512,7 @@ fn is_valid_web_url(raw: &str) -> bool {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum PremiumChoice {
-    /// Use the premium account.
     UsePremium,
-    /// Continue with a free download.
     ContinueFree,
 }
 
@@ -1632,18 +1540,15 @@ impl PremiumChoice {
 /// Ask-to-use-premium dialog state.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AskPremiumDialog {
-    /// Dialog is open.
     pub open: bool,
     /// Hoster text shown in the prompt.
     pub hoster: String,
-    /// Chosen decision.
     pub choice: Option<PremiumChoice>,
     /// Persist the decision for this hoster.
     pub dont_ask_again: bool,
 }
 
 impl AskPremiumDialog {
-    /// Opens the prompt for `hoster`.
     pub fn new(hoster: impl Into<String>) -> Self {
         Self {
             open: true,
@@ -1694,7 +1599,6 @@ pub enum Cnl2Choice {
     AllowOnce,
     /// Allow and add to the whitelist.
     AlwaysAllow,
-    /// Deny the request.
     Deny,
 }
 
@@ -1715,18 +1619,14 @@ impl Cnl2Choice {
 /// CNL2 external request confirmation prompt.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Cnl2ConfirmDialog {
-    /// Dialog is open.
     pub open: bool,
-    /// Source domain of the request.
     pub source_domain: String,
     /// Number of links in the request summary.
     pub link_count: usize,
-    /// Chosen decision.
     pub choice: Option<Cnl2Choice>,
 }
 
 impl Cnl2ConfirmDialog {
-    /// Opens the prompt for `source_domain`.
     pub fn new(source_domain: impl Into<String>, link_count: usize) -> Self {
         Self {
             open: true,
@@ -1780,16 +1680,12 @@ impl Cnl2ConfirmDialog {
 /// CNL2 request password prompt.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Cnl2PasswordDialog {
-    /// Dialog is open.
     pub open: bool,
-    /// Source domain of the request.
     pub source_domain: String,
-    /// Entered password.
     pub password: String,
 }
 
 impl Cnl2PasswordDialog {
-    /// Opens the password prompt for `source_domain`.
     pub fn new(source_domain: impl Into<String>) -> Self {
         Self {
             open: true,
@@ -1798,7 +1694,6 @@ impl Cnl2PasswordDialog {
         }
     }
 
-    /// Masked password for display.
     pub fn masked_password(&self) -> String {
         mask_secret(&self.password)
     }
@@ -1815,15 +1710,12 @@ impl Cnl2PasswordDialog {
 /// Account add/edit dialog state.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AccountEditDialog {
-    /// Dialog is open.
     pub open: bool,
     /// Hoster plugin id.
     pub hoster: String,
-    /// Account username.
     pub username: String,
     /// Password or cookie payload; never displayed in clear.
     pub password: String,
-    /// Account enabled flag.
     pub enabled: bool,
     /// Editing an existing account.
     pub editing: bool,
@@ -1843,7 +1735,6 @@ impl Default for AccountEditDialog {
 }
 
 impl AccountEditDialog {
-    /// Fresh closed dialog.
     pub fn new() -> Self {
         Self::default()
     }
@@ -1860,7 +1751,6 @@ impl AccountEditDialog {
         }
     }
 
-    /// Masked password for display.
     pub fn masked_password(&self) -> String {
         mask_secret(&self.password)
     }
@@ -1903,13 +1793,10 @@ impl AccountEditDialog {
 /// Validated account payload; secret write goes through `rd-security`.
 #[derive(Clone, PartialEq, Eq)]
 pub struct AccountDraft {
-    /// Hoster plugin id.
     pub hoster: String,
-    /// Username.
     pub username: String,
     /// Password or cookie payload.
     pub password: String,
-    /// Enabled flag.
     pub enabled: bool,
 }
 
@@ -1927,14 +1814,11 @@ impl fmt::Debug for AccountDraft {
 /// Hoster rule editor dialog state.
 #[derive(Clone, Debug)]
 pub struct HosterRuleDialog {
-    /// Dialog is open.
     pub open: bool,
-    /// Rule being edited.
     pub rule: HosterRule,
 }
 
 impl HosterRuleDialog {
-    /// Opens the editor for `rule`.
     pub fn new(rule: HosterRule) -> Self {
         Self { open: true, rule }
     }
@@ -1991,25 +1875,15 @@ impl HosterRuleDialog {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum RuleConditionField {
-    /// File name.
     FileName,
-    /// Package name.
     PackageName,
-    /// Comment.
     Comment,
-    /// Hoster URL.
     HosterUrl,
-    /// Source URL.
     SourceUrl,
-    /// File size range.
     FileSize,
-    /// File type/category.
     FileType,
-    /// Link origin.
     Origin,
-    /// Online status.
     OnlineStatus,
-    /// Plugin status.
     PluginStatus,
 }
 
@@ -2070,13 +1944,9 @@ impl RuleConditionField {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum RuleMatchType {
-    /// Contains the substring.
     Contains,
-    /// Equals the value.
     Equals,
-    /// Does not contain the substring.
     NotContains,
-    /// Regular expression.
     Regex,
     /// Wildcard pattern (`*`, `?`).
     Wildcard,
@@ -2140,9 +2010,7 @@ pub fn wildcard_to_regex(pattern: &str) -> String {
 /// One rule condition row.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RuleCondition {
-    /// Field being tested.
     pub field: RuleConditionField,
-    /// Match type.
     pub match_type: RuleMatchType,
     /// Pattern or value.
     pub pattern: String,
@@ -2193,25 +2061,15 @@ impl RuleCondition {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum RuleActionKind {
-    /// Download destination folder.
     DownloadDestination,
-    /// File name.
     FileName,
-    /// Package name.
     PackageName,
-    /// Package key.
     PackageKey,
-    /// Comment.
     Comment,
-    /// Priority.
     Priority,
-    /// Download chunks.
     Chunks,
-    /// Enabled flag.
     Enabled,
-    /// Auto-extract archives.
     AutoExtract,
-    /// Move-to-downloadlist mode.
     MoveToDownloadlist,
 }
 
@@ -2285,7 +2143,6 @@ pub fn parse_priority(raw: &str) -> Option<Priority> {
 /// One Packagizer action row.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RuleAction {
-    /// Action kind.
     pub kind: RuleActionKind,
     /// Value encoded as text in the editor.
     pub value: String,
@@ -2377,19 +2234,14 @@ fn next_rule_id(prefix: &str, existing: &[String]) -> RuleId {
 /// Packagizer rule editor state.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PackagizerRuleEditor {
-    /// Dialog is open.
     pub open: bool,
     /// Existing rule id when editing.
     pub id: Option<RuleId>,
-    /// Rule name.
     pub name: String,
-    /// Rule enabled flag.
     pub enabled: bool,
     /// Evaluation order.
     pub order: i32,
-    /// Condition rows.
     pub conditions: Vec<RuleCondition>,
-    /// Action rows.
     pub actions: Vec<RuleAction>,
     /// Stop processing further rules after this one.
     pub stop_after_this_rule: bool,
@@ -2411,12 +2263,10 @@ impl Default for PackagizerRuleEditor {
 }
 
 impl PackagizerRuleEditor {
-    /// Fresh closed editor.
     pub fn new() -> Self {
         Self::default()
     }
 
-    /// Builds editor state from an existing stored rule.
     pub fn from_rule(rule: &PackagizerRule) -> Self {
         let conditions = rule
             .conditions
@@ -2518,19 +2368,15 @@ impl PackagizerRuleEditor {
 /// Link filter rule editor state.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LinkFilterRuleEditor {
-    /// Dialog is open.
     pub open: bool,
     /// Existing rule id when editing.
     pub id: Option<RuleId>,
-    /// Rule name.
     pub name: String,
-    /// Rule enabled flag.
     pub enabled: bool,
     /// Accept (true) or deny (false) matching links.
     pub accept: bool,
     /// Evaluation order.
     pub order: i32,
-    /// Condition rows.
     pub conditions: Vec<RuleCondition>,
 }
 
@@ -2549,12 +2395,10 @@ impl Default for LinkFilterRuleEditor {
 }
 
 impl LinkFilterRuleEditor {
-    /// Fresh closed accept rule editor.
     pub fn new() -> Self {
         Self::default()
     }
 
-    /// Fresh closed deny rule editor.
     pub fn deny() -> Self {
         Self {
             accept: false,
@@ -2562,7 +2406,6 @@ impl LinkFilterRuleEditor {
         }
     }
 
-    /// Builds editor state from an existing stored rule.
     pub fn from_rule(rule: &LinkFilterRule) -> Self {
         Self {
             open: true,
@@ -2781,7 +2624,6 @@ pub fn normalize_solver_order(solvers: &[String]) -> Vec<String> {
 /// Domain row in wizard step 2.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct WizardDomain {
-    /// Domain name.
     pub domain: String,
     /// Selected for captcha handling.
     pub selected: bool,
@@ -2790,7 +2632,6 @@ pub struct WizardDomain {
 /// Captcha type row in wizard step 3.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct WizardCaptchaType {
-    /// Captcha kind.
     pub kind: CaptchaKind,
     /// Enabled for solving.
     pub selected: bool,
@@ -2810,9 +2651,7 @@ pub struct WizardCheck {
 /// 4-step captcha setup wizard state.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CaptchaWizard {
-    /// Dialog is open.
     pub open: bool,
-    /// Current step.
     pub step: CaptchaWizardStep,
     /// Proposed silent-mode setting.
     pub silent_mode: bool,

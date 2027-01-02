@@ -71,7 +71,6 @@ pub struct YetiFolderConfig {
 }
 
 impl YetiFolderConfig {
-    /// Build a config for one plugin id and host with explicit manifest patterns.
     pub fn new(id: impl Into<String>, host: impl Into<String>, url_patterns: Vec<String>) -> Self {
         let host = host.into();
         Self {
@@ -144,7 +143,6 @@ pub fn builtin_config() -> YetiFolderConfig {
     }
 }
 
-/// Manifest for one YetiShare folder instance.
 #[must_use]
 pub fn manifest(config: &YetiFolderConfig) -> PluginManifest {
     PluginManifest {
@@ -171,7 +169,6 @@ pub fn manifest(config: &YetiFolderConfig) -> PluginManifest {
     }
 }
 
-/// Manifest for the built-in full-table YetiShare folder plugin.
 #[must_use]
 pub fn builtin_manifest() -> PluginManifest {
     manifest(&builtin_config())
@@ -184,13 +181,11 @@ pub struct YetiFolderDecrypter {
 }
 
 impl YetiFolderDecrypter {
-    /// Bind the crawler to `config`.
     pub fn new(config: YetiFolderConfig) -> Self {
         let id = PluginId::decrypter(&config.id);
         Self { id, config }
     }
 
-    /// Config used by this plugin.
     pub fn config(&self) -> &YetiFolderConfig {
         &self.config
     }

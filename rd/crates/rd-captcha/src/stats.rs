@@ -17,13 +17,9 @@ pub enum CaptchaCounter {
     Requested,
     /// A solver returned an answer.
     Answered,
-    /// Challenge skipped.
     Skipped,
-    /// Challenge timed out.
     Timeout,
-    /// Refresh requested.
     Refresh,
-    /// Challenge aborted/cancelled.
     Aborted,
     /// Answer accepted.
     Correct,
@@ -36,28 +32,18 @@ pub enum CaptchaCounter {
 /// Counter bag used for attempt and per-solver statistics.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CaptchaCounters {
-    /// Requested counter.
     pub requested: u64,
-    /// Answered counter.
     pub answered: u64,
-    /// Skipped counter.
     pub skipped: u64,
-    /// Timeout counter.
     pub timeout: u64,
-    /// Refresh counter.
     pub refresh: u64,
-    /// Aborted counter.
     pub aborted: u64,
-    /// Correct counter.
     pub correct: u64,
-    /// Incorrect counter.
     pub incorrect: u64,
-    /// Failed counter.
     pub failed: u64,
 }
 
 impl CaptchaCounters {
-    /// Increment one counter.
     pub fn increment(&mut self, counter: CaptchaCounter) {
         match counter {
             CaptchaCounter::Requested => self.requested += 1,
@@ -72,7 +58,6 @@ impl CaptchaCounters {
         }
     }
 
-    /// Read one counter.
     pub fn get(&self, counter: CaptchaCounter) -> u64 {
         match counter {
             CaptchaCounter::Requested => self.requested,
@@ -91,7 +76,6 @@ impl CaptchaCounters {
 /// Per-link attempt statistics (RAM only, never persisted).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AttemptStats {
-    /// Counters.
     pub counters: CaptchaCounters,
     /// Last requested captcha kind.
     pub last_captcha_type: Option<CaptchaKind>,
@@ -104,7 +88,6 @@ pub struct AttemptStats {
 /// Per-solver aggregate statistics.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SolverStats {
-    /// Counters.
     pub counters: CaptchaCounters,
     /// Total measured solver time.
     pub total_time_ms: u64,
@@ -128,9 +111,7 @@ pub enum StatTarget {
 pub struct StatEvent {
     /// Link owning the challenge, when known.
     pub link_id: Option<LinkId>,
-    /// Challenge or solver target.
     pub target: StatTarget,
-    /// Counter to increment.
     pub counter: CaptchaCounter,
     /// Solver elapsed time (recorded once per solve).
     pub elapsed_ms: Option<u64>,
@@ -139,7 +120,6 @@ pub struct StatEvent {
 }
 
 impl StatEvent {
-    /// Attempt-level event.
     pub fn attempt(link_id: Option<LinkId>, counter: CaptchaCounter) -> Self {
         Self {
             link_id,
@@ -150,7 +130,6 @@ impl StatEvent {
         }
     }
 
-    /// Attempt-level event with captcha kind.
     pub fn attempt_kind(
         link_id: Option<LinkId>,
         counter: CaptchaCounter,
@@ -162,7 +141,6 @@ impl StatEvent {
         }
     }
 
-    /// Solver-level event.
     pub fn solver(
         solver_id: CaptchaSolverId,
         counter: CaptchaCounter,
@@ -186,13 +164,9 @@ impl StatEvent {
 
 /// Storage for captcha attempt and solver statistics.
 pub trait CaptchaStatsStore: Send + Sync {
-    /// Record one event.
     fn record(&self, event: StatEvent);
-    /// Attempt statistics for one link.
     fn attempt(&self, link_id: LinkId) -> Option<AttemptStats>;
-    /// Statistics for one solver.
     fn solver(&self, solver_id: &CaptchaSolverId) -> SolverStats;
-    /// All solver statistics.
     fn solvers(&self) -> BTreeMap<CaptchaSolverId, SolverStats>;
     /// Aggregate challenge-level counters (sum of attempt events).
     fn total(&self) -> CaptchaCounters;
@@ -233,7 +207,6 @@ impl Default for InMemoryCaptchaStatsStore {
 }
 
 impl InMemoryCaptchaStatsStore {
-    /// Empty in-memory store.
     pub fn new() -> Self {
         Self {
             data: Mutex::new(StoreData::default()),

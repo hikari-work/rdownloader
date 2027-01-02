@@ -19,26 +19,14 @@ pub enum RepoError {
 pub trait AccountRepository: Send + Sync {
     /// All persisted accounts ordered by id.
     fn list_all(&self) -> Result<Vec<Account>, RepoError>;
-    /// One account by id.
     fn get(&self, id: AccountId) -> Result<Option<Account>, RepoError>;
-    /// Inserts or replaces an account.
     fn upsert(&self, account: &Account) -> Result<(), RepoError>;
-    /// Deletes an account.
     fn delete(&self, id: AccountId) -> Result<(), RepoError>;
     /// All persisted hoster rules in order.
-    fn load_rules(&self) -> Result<Vec<HosterRule>, RepoError> {
-        Ok(Vec::new())
-    }
+    fn load_rules(&self) -> Result<Vec<HosterRule>, RepoError>;
     /// Inserts or replaces one hoster rule (keyed by hoster).
-    fn save_rule(&self, rule: &HosterRule) -> Result<(), RepoError> {
-        let _ = rule;
-        Ok(())
-    }
-    /// Deletes the rule for `hoster`.
-    fn delete_rule(&self, hoster: &str) -> Result<(), RepoError> {
-        let _ = hoster;
-        Ok(())
-    }
+    fn save_rule(&self, rule: &HosterRule) -> Result<(), RepoError>;
+    fn delete_rule(&self, hoster: &str) -> Result<(), RepoError>;
 }
 
 #[derive(Default)]
@@ -54,7 +42,6 @@ pub struct InMemoryAccountRepository {
 }
 
 impl InMemoryAccountRepository {
-    /// Empty repository.
     pub fn new() -> Self {
         Self::default()
     }

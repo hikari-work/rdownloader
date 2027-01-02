@@ -80,7 +80,6 @@ impl Default for ArchiveOrgCrawler {
 }
 
 impl ArchiveOrgCrawler {
-    /// Create the plugin prototype.
     pub fn new() -> Self {
         Self {
             id: PluginId::decrypter("ArchiveOrgCrawler"),
@@ -88,7 +87,6 @@ impl ArchiveOrgCrawler {
     }
 }
 
-/// Manifest for `ArchiveOrgCrawler`.
 pub fn manifest() -> PluginManifest {
     super::common::manifest(
         "decrypter:ArchiveOrgCrawler",
@@ -963,7 +961,6 @@ mod tests {
     #[tokio::test]
     async fn view_archive_listing_filters_by_file_parameter() {
         let plugin = ArchiveOrgCrawler::new();
-        /* Rows embed the date/url/size fields in realistic markup. */
         let html = "<table>\
             <tr><td><span>2024-01-01 10:00</span><a href=\"/download/a.zip\">a</a><span id=\"size\">100</span></tr>\
             <tr><td><span>2024-01-02 11:30</span><a href=\"/download/b.zip\">b</a><span id=\"size\">200</span></tr>\

@@ -57,7 +57,6 @@ impl Default for TwitterComShorturls {
 }
 
 impl TwitterComShorturls {
-    /// Create the plugin prototype.
     pub fn new() -> Self {
         Self {
             id: PluginId::decrypter("TwitterComShorturls"),
@@ -65,7 +64,6 @@ impl TwitterComShorturls {
     }
 }
 
-/// Manifest for `TwitterComShorturls`.
 pub fn twitter_shorturls_manifest() -> PluginManifest {
     super::common::manifest(
         "decrypter:TwitterComShorturls",
@@ -145,7 +143,6 @@ impl Default for VKontakteRuShorturls {
 }
 
 impl VKontakteRuShorturls {
-    /// Create the plugin prototype.
     pub fn new() -> Self {
         Self {
             id: PluginId::decrypter("VKontakteRuShorturls"),
@@ -153,7 +150,6 @@ impl VKontakteRuShorturls {
     }
 }
 
-/// Manifest for `VKontakteRuShorturls`.
 pub fn vk_shorturls_manifest() -> PluginManifest {
     super::common::manifest(
         "decrypter:VKontakteRuShorturls",
@@ -252,7 +248,6 @@ impl Default for SoundCloudComDecrypterShorturls {
 }
 
 impl SoundCloudComDecrypterShorturls {
-    /// Create the plugin prototype.
     pub fn new() -> Self {
         Self {
             id: PluginId::decrypter("SoundCloudComDecrypterShorturls"),
@@ -260,7 +255,6 @@ impl SoundCloudComDecrypterShorturls {
     }
 }
 
-/// Manifest for `SoundCloudComDecrypterShorturls`.
 pub fn soundcloud_shorturls_manifest() -> PluginManifest {
     super::common::manifest(
         "decrypter:SoundCloudComDecrypterShorturls",

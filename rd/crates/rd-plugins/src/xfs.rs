@@ -78,7 +78,6 @@ pub(crate) fn match_file_url(url: &Url) -> Option<&'static XfsHostConfig> {
         .map(|(_, config)| *config)
 }
 
-/// Manifest for one configured XFS host.
 pub fn manifest(config: &XfsHostConfig) -> PluginManifest {
     PluginManifest {
         id: format!("hoster:{}", config.host),
@@ -111,7 +110,6 @@ pub struct XfsPlugin {
 }
 
 impl XfsPlugin {
-    /// Bind the generic core to `config`.
     pub fn new(config: &'static XfsHostConfig) -> Self {
         Self {
             id: PluginId::hoster(config.host),
@@ -119,7 +117,6 @@ impl XfsPlugin {
         }
     }
 
-    /// Host config used by this plugin.
     pub fn config(&self) -> &'static XfsHostConfig {
         self.config
     }

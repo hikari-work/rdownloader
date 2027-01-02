@@ -101,14 +101,12 @@ impl LinkFilterEngine {
         }
     }
 
-    /// Sets whether filtering is globally enabled.
     #[must_use]
     pub fn with_enabled(mut self, enabled: bool) -> Self {
         self.enabled = enabled;
         self
     }
 
-    /// Whether filtering is enabled.
     #[must_use]
     pub fn is_enabled(&self) -> bool {
         self.enabled
@@ -126,7 +124,6 @@ impl LinkFilterEngine {
         &self.broken
     }
 
-    /// Finds a rule by id.
     #[must_use]
     pub fn rule(&self, id: &str) -> Option<&LinkFilterRule> {
         self.rules.iter().find(|r| r.id.0 == id)
@@ -277,13 +274,7 @@ fn has_matching_filter(link: &CrawledLink) -> bool {
     }
 }
 
-/// Quick-filter counts helper over a list of crawled links.
-#[must_use]
-pub fn quick_filter_counts(engine: &LinkFilterEngine, links: &[CrawledLink]) -> QuickFilterCounts {
-    engine.quick_filter_counts(links)
-}
-
-// ---- built-in views (docs 13 §3.2) ----
+// Built-in views (docs 13 §3.2).
 
 /// Canonical built-in filter views in legacy append order.
 #[must_use]

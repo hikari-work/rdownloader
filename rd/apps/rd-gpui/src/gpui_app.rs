@@ -270,17 +270,7 @@ pub fn run_desktop(home: Option<PathBuf>, headless: bool) -> i32 {
     };
 
     let use_headless = headless || !display_available();
-    let mode = if use_headless {
-        rd_host::HostMode::Headless
-    } else {
-        rd_host::HostMode::Desktop
-    };
-    let host = match runtime.block_on(
-        rd_host::RuntimeBuilder::new()
-            .home(&home_path)
-            .mode(mode)
-            .build(),
-    ) {
+    let host = match runtime.block_on(rd_host::RuntimeBuilder::new().home(&home_path).build()) {
         Ok(host) => host,
         Err(err) => {
             eprintln!("host start failed: {err}");
@@ -686,7 +676,6 @@ struct RowRenderSpec<'a> {
     linkgrabber: bool,
 }
 
-/// Main window view entity.
 pub struct MainWindow {
     bridge: UiBridge,
     state: Arc<AppState>,

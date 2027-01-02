@@ -20,9 +20,7 @@ use crate::solver::{CaptchaSolver, SolverError};
 pub struct ExternalSolveRequest {
     /// API key (never logged).
     pub key: String,
-    /// Challenge kind.
     pub kind: CaptchaKind,
-    /// Hoster string.
     pub hoster: String,
     /// Privacy-filtered site URL.
     pub site_url: Option<String>,
@@ -51,7 +49,6 @@ pub struct ExternalSolveResponse {
     /// Optional status token (`ok` on success).
     #[serde(default)]
     pub status: Option<String>,
-    /// Answer payload.
     #[serde(default)]
     pub answer: Option<String>,
     /// Error token/reason.
@@ -64,7 +61,6 @@ pub struct ExternalSolveResponse {
 pub struct ApiKey(String);
 
 impl ApiKey {
-    /// Wrap an API key.
     pub fn new(key: impl Into<String>) -> Self {
         Self(key.into())
     }
@@ -84,7 +80,6 @@ impl std::fmt::Debug for ApiKey {
 /// Configuration/construction errors for the external solver client.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum ExternalSolverError {
-    /// Endpoint is not a valid URL.
     #[error("invalid external solver endpoint: {0}")]
     InvalidEndpoint(String),
 }
@@ -147,7 +142,6 @@ impl ExternalSolverClient {
         self
     }
 
-    /// Enable or disable this solver instance.
     pub fn with_enabled(mut self, enabled: bool) -> Self {
         self.enabled = enabled;
         self

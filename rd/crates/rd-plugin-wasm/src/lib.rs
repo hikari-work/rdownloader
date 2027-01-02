@@ -571,9 +571,8 @@ impl<B: HostBackend> HostDispatch<B> {
                     data: input.into_bytes(),
                 })
             }
-            HostCall::Log { level, message } => {
+            HostCall::Log { message, .. } => {
                 self.policy.check_log_size(message.len())?;
-                let _ = level;
                 Ok(HostResponse { data: Vec::new() })
             }
         }

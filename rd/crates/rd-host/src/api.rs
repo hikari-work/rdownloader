@@ -16,7 +16,6 @@ pub(crate) struct HostBackend {
 }
 
 impl HostBackend {
-    /// Wraps the host services.
     #[must_use]
     pub(crate) fn new(inner: Arc<HostInner>) -> Self {
         Self { inner }

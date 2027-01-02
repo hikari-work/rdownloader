@@ -75,7 +75,6 @@ pub enum IssueCode {
     ImportAlreadyDone,
 }
 
-/// Report severity.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Severity {
@@ -85,10 +84,8 @@ pub enum Severity {
     Error,
 }
 
-/// One import report issue.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ImportIssue {
-    /// Issue code.
     pub code: IssueCode,
     /// Relative legacy path.
     pub path: String,
@@ -97,36 +94,22 @@ pub struct ImportIssue {
     pub entry: Option<String>,
     /// Human-readable detail (never contains credentials).
     pub detail: String,
-    /// Severity.
     pub severity: Severity,
 }
 
-/// Imported row counts.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ImportCounts {
-    /// Imported download packages.
     pub packages: u64,
-    /// Imported download links.
     pub links: u64,
-    /// Imported crawled packages.
     pub crawled_packages: u64,
-    /// Imported crawled links.
     pub crawled_links: u64,
-    /// Imported accounts.
     pub accounts: u64,
-    /// Imported packagizer rules.
     pub packagizer_rules: u64,
-    /// Imported link filter rules.
     pub link_filters: u64,
-    /// Imported domain rules.
     pub domain_rules: u64,
-    /// Imported crawler rules.
     pub crawler_rules: u64,
-    /// Imported schedule entries.
     pub schedule_entries: u64,
-    /// Imported scripts.
     pub scripts: u64,
-    /// Mapped config keys.
     pub config_keys_mapped: u64,
 }
 
@@ -141,7 +124,6 @@ pub struct ImportReport {
     pub finished: i64,
     /// Content fingerprint (`sha256:<hex>`).
     pub fingerprint: String,
-    /// Imported counts.
     pub counts: ImportCounts,
     /// Non-fatal issues.
     pub issues: Vec<ImportIssue>,
@@ -163,7 +145,7 @@ fn issue(
     }
 }
 
-// ---- crypto ----
+// crypto
 
 fn aes_cbc_decrypt(data: &[u8], key: &[u8; 16]) -> Option<Vec<u8>> {
     if data.is_empty() || data.len() % 16 != 0 {
@@ -204,7 +186,7 @@ fn decrypt_ejs(bytes: &[u8], key: &[u8; 16]) -> Option<String> {
     String::from_utf8(plain).ok()
 }
 
-// ---- JSON field helpers ----
+// JSON field helpers
 
 fn field<'a>(obj: &'a Map<String, Value>, names: &[&str]) -> Option<&'a Value> {
     for name in names {
@@ -261,7 +243,7 @@ fn string_array(obj: &Map<String, Value>, names: &[&str]) -> Vec<String> {
         .unwrap_or_default()
 }
 
-// ---- zip discovery and parsing ----
+// zip discovery and parsing
 
 struct ListCandidate {
     rel: String,
@@ -466,7 +448,7 @@ fn load_list(
     None
 }
 
-// ---- legacy field mapping ----
+// legacy field mapping
 
 fn parse_priority(value: &Value) -> Priority {
     match value {
@@ -1478,7 +1460,7 @@ fn plan_accounts(
     }
 }
 
-// ---- fingerprint and existing state ----
+// fingerprint and existing state
 
 fn collect_legacy_files(legacy_home: &Path) -> Vec<(String, PathBuf)> {
     let cfg = legacy_home.join("cfg");

@@ -182,7 +182,6 @@ pub const BUILTIN_EXTENSIONS: &[ExtensionDescriptor] = &[
     },
 ];
 
-/// Descriptor lookup by extension id.
 pub fn descriptor(id: &str) -> Option<&'static ExtensionDescriptor> {
     BUILTIN_EXTENSIONS.iter().find(|desc| desc.id == id)
 }
@@ -725,7 +724,6 @@ mod tests {
             &["init", "start"]
         );
 
-        // Disabled extension runtime is never initialized.
         let mut registry = ExtensionRegistry::new(false);
         let (shutdown, calls) = MockExtension::new("shutdown");
         registry

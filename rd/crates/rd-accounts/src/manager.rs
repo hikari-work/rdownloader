@@ -195,13 +195,11 @@ impl ManagerDeps {
         }
     }
 
-    /// Attaches the host account-check adapter.
     pub fn with_checker(mut self, checker: Arc<dyn AccountCheckerPlugin>) -> Self {
         self.checker = Some(checker);
         self
     }
 
-    /// Overrides the account id generator.
     pub fn with_ids(mut self, ids: Arc<dyn IdGen>) -> Self {
         self.ids = ids;
         self
@@ -211,8 +209,6 @@ impl ManagerDeps {
 #[derive(Debug, Clone)]
 struct CheckJob {
     account_id: AccountId,
-    #[allow(dead_code)]
-    force: bool,
 }
 
 struct RunningJob {
@@ -256,17 +252,14 @@ impl AccountHandle {
         self.snapshot.borrow().clone()
     }
 
-    /// Watch channel of snapshot updates.
     pub fn subscribe(&self) -> watch::Receiver<AccountsSnapshot> {
         self.snapshot.clone()
     }
 
-    /// Manager clock.
     pub fn now_ms(&self) -> i64 {
         self.clock.now_ms()
     }
 
-    /// Inserts or replaces an account.
     pub async fn upsert_account(&self, account: Account) -> Result<(), AccountsError> {
         self.execute(AccountCommand::Upsert(Box::new(account)))
             .await
@@ -285,7 +278,6 @@ impl AccountHandle {
         Ok(id)
     }
 
-    /// Removes one account.
     pub async fn remove_account(&self, id: AccountId) -> Result<(), AccountsError> {
         self.execute(AccountCommand::Remove(vec![id])).await
     }
@@ -358,7 +350,6 @@ impl AccountHandle {
         s.jobs_requested != s.jobs_done
     }
 
-    /// Stops the manager task.
     pub async fn shutdown(&self) -> Result<(), AccountsError> {
         self.execute(AccountCommand::Shutdown).await
     }
@@ -767,7 +758,7 @@ impl AccountManagerState {
             self.property_changed(*id, "Enabled", json!(enabled));
         }
         for id in force_ids {
-            self.enqueue_check(id, true);
+            self.enqueue_check(id);
         }
         if !ids.is_empty() {
             self.revalidate_rules();
@@ -794,7 +785,7 @@ impl AccountManagerState {
             self.multihost.update_account(&account);
             self.property_changed(id, "Credentials", json!(true));
             if account.enabled {
-                self.enqueue_check(id, true);
+                self.enqueue_check(id);
             }
         }
         self.revalidate_rules();
@@ -823,7 +814,7 @@ impl AccountManagerState {
                 self.property_changed(*id, "Error", Value::Null);
             }
             if enqueue {
-                self.enqueue_check(*id, force);
+                self.enqueue_check(*id);
             }
         }
         self.publish_snapshot();
@@ -841,7 +832,7 @@ impl AccountManagerState {
         for id in ids {
             if let Some(account) = self.accounts.get(&id) {
                 if should_enqueue(account, false, now) {
-                    self.enqueue_check(id, false);
+                    self.enqueue_check(id);
                 }
             }
         }
@@ -992,7 +983,7 @@ impl AccountManagerState {
         }
     }
 
-    fn enqueue_check(&mut self, id: AccountId, force: bool) {
+    fn enqueue_check(&mut self, id: AccountId) {
         let Some(account) = self.accounts.get(&id) else {
             return;
         };
@@ -1004,10 +995,7 @@ impl AccountManagerState {
         self.queued
             .entry(host.clone())
             .or_default()
-            .push_back(CheckJob {
-                account_id: id,
-                force,
-            });
+            .push_back(CheckJob { account_id: id });
         self.publish(
             events::ACCOUNTS_CHECK_STATE,
             json!({ "account": id, "hoster": host, "state": CheckState::Waiting.as_str() }),
@@ -1485,7 +1473,6 @@ mod tests {
         handle.refresh(vec![id], false).await.unwrap();
         handle.wait_idle().await.unwrap();
         assert_eq!(plugin.calls().len(), 1);
-        // Forced bypasses the refresh timeout.
         handle.refresh(vec![id], true).await.unwrap();
         handle.wait_idle().await.unwrap();
         assert_eq!(plugin.calls().len(), 2);
@@ -1773,7 +1760,6 @@ mod tests {
         let mut calls = plugin.calls();
         calls.sort();
         assert_eq!(calls, vec![a.0, b.0]);
-        // Immediately again: none due.
         handle.auto_refresh_sweep().await.unwrap();
         handle.wait_idle().await.unwrap();
         assert_eq!(plugin.calls().len(), 2);

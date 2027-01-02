@@ -149,7 +149,6 @@ fn unimplemented_family_overrides_are_declared_with_reasons() {
 
 #[tokio::test]
 async fn porn_embed_configurable_subclasses_keep_offline_and_selfhosted_behavior() {
-    // 404 status maps to FileNotFound.
     let harness = CrawlHarness::new(PluginId::decrypter("XxxBunkerCom"));
     harness.expect(
         Method::Get,
@@ -895,7 +894,6 @@ async fn adlinkfly_configurable_subclasses_preserve_referer_and_replacements() {
     assert_eq!(recorded[0].url.as_str(), "https://linkjust.com/AbC123");
     assert_eq!(recorded[0].header("referer"), Some("https://forexrw7.com"));
 
-    // Loan2hostCom basic flow.
     let harness = CrawlHarness::new(PluginId::decrypter("Loan2hostCom"));
     harness.expect(
         Method::Get,
@@ -953,7 +951,6 @@ async fn adlinkfly_configurable_subclasses_preserve_referer_and_replacements() {
     .expect("captcha skippable");
     assert_eq!(harness.links()[0].url, "https://final.test/file");
 
-    // ShortEs captcha gate maps to typed Captcha reason.
     let harness = CrawlHarness::new(PluginId::decrypter("ShortEs"));
     harness.expect(
         Method::Get,

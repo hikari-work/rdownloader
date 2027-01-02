@@ -10,7 +10,6 @@ use crate::error::ValidationError;
 /// Type tag exposed in advanced settings metadata.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum TypeTag {
-    /// Boolean.
     Bool,
     /// 32-bit integer.
     Int,
@@ -54,9 +53,7 @@ impl TypeTag {
 /// Inclusive numeric bounds for spinner clamping and diagnostics.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Bounds {
-    /// Minimum allowed value.
     pub min: Option<i64>,
-    /// Maximum allowed value.
     pub max: Option<i64>,
 }
 
@@ -180,7 +177,6 @@ impl<T> ConfigKey<T> {
 }
 
 impl<T: ConfigValueType> ConfigKey<T> {
-    /// Evaluates the default value.
     #[must_use]
     pub fn default_value(&self) -> T {
         (self.default)()
@@ -209,31 +205,18 @@ impl<T: ConfigValueType> ConfigKey<T> {
 
 /// Type-erased view of a registry entry used by the store and advanced API.
 pub trait ConfigKeyDef: Sync {
-    /// Namespace.
     fn namespace(&self) -> &'static str;
-    /// Key name.
     fn key(&self) -> &'static str;
-    /// Type tag.
     fn type_tag(&self) -> TypeTag;
-    /// Default value as JSON.
     fn default_json(&self) -> Value;
-    /// Validates a raw JSON value.
     fn validate_json(&self, value: &Value) -> Result<Value, ValidationError>;
-    /// Description.
     fn description(&self) -> &'static str;
-    /// Search keywords.
     fn search_keywords(&self) -> &'static [&'static str];
-    /// Requires restart.
     fn requires_restart(&self) -> bool;
-    /// Visible in advanced settings.
     fn advanced(&self) -> bool;
-    /// Secret flag.
     fn secret(&self) -> bool;
-    /// Legacy aliases.
     fn legacy(&self) -> &'static [&'static str];
-    /// Numeric bounds.
     fn bounds(&self) -> Option<Bounds>;
-    /// `Namespace.Key` id.
     fn id(&self) -> String {
         format!("{}.{}", self.namespace(), self.key())
     }

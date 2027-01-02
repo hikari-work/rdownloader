@@ -189,7 +189,6 @@ pub const EASYBOX_804_DESCRIPTOR: ReconnectPluginDescriptor = ReconnectPluginDes
     config_namespace: Some("reconnect.easybox"),
 };
 
-/// All built-in plugin descriptors.
 pub const BUILTIN_DESCRIPTORS: &[ReconnectPluginDescriptor] = &[
     DUMMY_DESCRIPTOR,
     EXTERNAL_SCRIPT_DESCRIPTOR,
@@ -200,7 +199,6 @@ pub const BUILTIN_DESCRIPTORS: &[ReconnectPluginDescriptor] = &[
     EASYBOX_804_DESCRIPTOR,
 ];
 
-/// Descriptor lookup by plugin id.
 pub fn descriptor(id: &str) -> Option<&'static ReconnectPluginDescriptor> {
     BUILTIN_DESCRIPTORS.iter().find(|desc| desc.id == id)
 }

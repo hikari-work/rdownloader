@@ -184,7 +184,6 @@ impl HttpEngine {
                 }
             }
 
-            // Manual redirect loop.
             if current.follow_redirects && matches!(status, 301 | 302 | 303 | 307 | 308) {
                 if let Some(location) = resp.header("location").map(str::to_string) {
                     hops += 1;

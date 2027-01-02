@@ -67,7 +67,6 @@ impl Default for RedditComCrawler {
 }
 
 impl RedditComCrawler {
-    /// Create the plugin prototype.
     pub fn new() -> Self {
         Self {
             id: PluginId::decrypter("RedditComCrawler"),
@@ -75,7 +74,6 @@ impl RedditComCrawler {
     }
 }
 
-/// Manifest for `RedditComCrawler`.
 pub fn manifest() -> PluginManifest {
     super::common::manifest(
         "decrypter:RedditComCrawler",
@@ -237,7 +235,6 @@ fn crawl_listing(root: &Value, cx: &CrawlContext) -> Result<Vec<CrawledLink>, Pl
         let mut preview_video_links: Vec<CrawledLink> = Vec::new();
         let mut added_selfhosted_video = false;
 
-        /* Selfhosted video previews from media/secure_media. */
         for media_type in ["media", "secure_media"] {
             let media_info = data.get(media_type).and_then(Value::as_object);
             let Some(media_info) = media_info.filter(|map| !map.is_empty()) else {
@@ -276,7 +273,6 @@ fn crawl_listing(root: &Value, cx: &CrawlContext) -> Result<Vec<CrawledLink>, Pl
             break;
         }
 
-        /* External `url` field. */
         let maybe_external_url = json_string(&data, "url")
             .filter(|url| !url.is_empty())
             .map(|url| html_unescape(&url));
@@ -321,7 +317,6 @@ fn crawl_listing(root: &Value, cx: &CrawlContext) -> Result<Vec<CrawledLink>, Pl
             }
         }
 
-        /* Preview images and gif/mp4 variants. */
         if let Some(images) = preview.get("images").and_then(Value::as_array) {
             for image in images {
                 let variants = image.get("variants");
@@ -401,7 +396,6 @@ fn crawl_listing(root: &Value, cx: &CrawlContext) -> Result<Vec<CrawledLink>, Pl
             }
         }
 
-        /* Gallery / embedded-content branch. */
         let is_gallery = data
             .get("is_gallery")
             .and_then(Value::as_bool)
@@ -552,7 +546,6 @@ fn crawl_listing(root: &Value, cx: &CrawlContext) -> Result<Vec<CrawledLink>, Pl
             }
         }
 
-        /* Apply Reddit properties and the default filename scheme to selfhosted links. */
         for link in &mut selfhosted_links {
             set_property(link, "title", Some(title.clone()));
             set_property(link, "username", Some(author.clone()));
@@ -588,12 +581,6 @@ fn crawl_listing(root: &Value, cx: &CrawlContext) -> Result<Vec<CrawledLink>, Pl
                 } else {
                     extension_from_url(&link.url)
                 };
-                let original_without_ext = link
-                    .properties
-                    .get("server_filename_without_ext")
-                    .and_then(Value::as_str)
-                    .unwrap_or_default()
-                    .to_string();
                 let index_max = link
                     .properties
                     .get("index_max")
@@ -607,9 +594,6 @@ fn crawl_listing(root: &Value, cx: &CrawlContext) -> Result<Vec<CrawledLink>, Pl
                 /* Default FilenameScheme.DATE_SUBREDDIT_POSTID_SLUG. */
                 let mut filename =
                     format!("{date_formatted}_{subreddit}_{post_id}_{url_slug}{extension}");
-                if !original_without_ext.is_empty() && !link_type.eq_ignore_ascii_case("text") {
-                    /* Original filename is not part of the default slug scheme. */
-                }
                 if index_max > 1 && index > 0 {
                     let width = index_max.to_string().len();
                     let ext_with_index = format!("_{index:0width$}{extension}");

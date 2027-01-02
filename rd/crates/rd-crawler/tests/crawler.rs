@@ -124,8 +124,6 @@ async fn wait_event(
     .expect("event timeout")
 }
 
-// ---- fake plugins ----
-
 struct CancelDecrypter {
     started: Arc<Notify>,
     release: Arc<Notify>,
@@ -1561,8 +1559,6 @@ async fn deep_decrypt_rule_enforces_max_depth_as_filtered() {
         2
     );
 }
-
-// ---- retry, delay, deep, dupe, concurrency regressions ----
 
 struct RecordingDelay {
     between: Arc<AtomicUsize>,

@@ -10,7 +10,6 @@ use rd_i18n::{I18n, LanguagePack};
 
 /// Additional English entries registered into the `en` pack.
 pub const EXTRA_EN: &[(&str, &str)] = &[
-    // Table columns.
     ("column.file", "File"),
     ("column.variant", "Variant"),
     ("column.part", "Part"),
@@ -49,7 +48,6 @@ pub const EXTRA_EN: &[(&str, &str)] = &[
     ("column.enabled_file_count", "Enabled File Count"),
     ("column.stop_sign", "Stop Sign"),
     ("column.index", "Index"),
-    // Priority labels.
     ("priority.lowest", "Lowest"),
     ("priority.low", "Low"),
     ("priority.lower", "Lower"),
@@ -57,12 +55,10 @@ pub const EXTRA_EN: &[(&str, &str)] = &[
     ("priority.higher", "Higher"),
     ("priority.high", "High"),
     ("priority.highest", "Highest"),
-    // Availability labels.
     ("availability.online", "Online"),
     ("availability.offline", "Offline"),
     ("availability.unchecked", "Unchecked"),
     ("availability.uncheckable", "Uncheckable"),
-    // Additional actions.
     ("action.quick_settings", "Quick Settings"),
     ("action.search", "Search"),
     ("action.overview", "Overview"),
@@ -115,7 +111,6 @@ pub const EXTRA_EN: &[(&str, &str)] = &[
     ("quick_filter.failed", "Failed"),
     ("quick_filter.skipped", "Skipped"),
     ("quick_filter.captcha", "Captcha"),
-    // Disabled reasons.
     ("disabled.no_running_downloads", "No running downloads"),
     ("disabled.no_downloads_to_start", "No downloads to start"),
     ("disabled.no_active_downloads", "No active downloads"),
@@ -128,7 +123,6 @@ pub const EXTRA_EN: &[(&str, &str)] = &[
     ),
     ("disabled.captcha_expired", "Captcha timed out"),
     ("disabled.delete_selection_empty", "Select links to delete"),
-    // Empty and loading states.
     ("empty.downloads.title", "No downloads yet"),
     (
         "empty.downloads.hint",
@@ -142,7 +136,6 @@ pub const EXTRA_EN: &[(&str, &str)] = &[
     ("empty.search", "No rows match the current filter."),
     ("state.loading", "Loading download list..."),
     ("state.error", "Could not load data from the host."),
-    // Search field.
     ("search.placeholder", "Search"),
     ("search.category.filename", "Filename"),
     ("search.category.filepath", "File Path"),
@@ -156,7 +149,6 @@ pub const EXTRA_EN: &[(&str, &str)] = &[
     ("search.mode.wildcard", "Wildcard"),
     ("search.history.empty", "No recent searches"),
     ("search.invalid_pattern", "Invalid regular expression"),
-    // Status bar indicators.
     ("statusbar.crawler", "Crawler: %s1"),
     ("statusbar.linkcheck", "Link check: %s1"),
     ("statusbar.captcha", "Captcha: %s1"),
@@ -165,7 +157,6 @@ pub const EXTRA_EN: &[(&str, &str)] = &[
     ("statusbar.reconnect", "Reconnecting"),
     ("statusbar.premium", "Premium: %s1"),
     ("statusbar.idle_linkgrabber", "Idle"),
-    // Linkgrabber.
     ("linkgrabber.sidebar.extensions", "File Types"),
     ("linkgrabber.sidebar.hosters", "Hosters"),
     ("linkgrabber.sidebar.exceptions", "Exceptions"),
@@ -174,7 +165,6 @@ pub const EXTRA_EN: &[(&str, &str)] = &[
         "linkgrabber.crawling",
         "Collecting links: %s1 job(s) running",
     ),
-    // Add Links dialog fields.
     ("dialog.add_links.archive_password", "Archive Password"),
     ("dialog.add_links.download_password", "Download Password"),
     ("dialog.add_links.priority", "Priority"),
@@ -188,7 +178,6 @@ pub const EXTRA_EN: &[(&str, &str)] = &[
         "dialog.add_links.overwrite_packagizer",
         "Overwrite Packagizer results",
     ),
-    // Captcha dialog.
     ("dialog.captcha.title", "Captcha Required"),
     ("dialog.captcha.hoster", "Hoster: %s1"),
     ("dialog.captcha.answer", "Answer"),
@@ -198,7 +187,6 @@ pub const EXTRA_EN: &[(&str, &str)] = &[
         "dialog.captcha.no_image",
         "Captcha image is not available yet.",
     ),
-    // File-exists dialog.
     ("dialog.file_exists.title", "File Already Exists"),
     ("dialog.file_exists.message", "%s1 already exists in %s2."),
     ("dialog.file_exists.overwrite", "Overwrite"),
@@ -208,7 +196,6 @@ pub const EXTRA_EN: &[(&str, &str)] = &[
         "dialog.file_exists.apply_to_all",
         "Apply to all files in this job",
     ),
-    // Confirm delete dialog.
     ("dialog.confirm_delete.title", "Delete Links"),
     (
         "dialog.confirm_delete.message",
@@ -223,7 +210,6 @@ pub const EXTRA_EN: &[(&str, &str)] = &[
         "dialog.confirm_delete.final_selection",
         "Final selection delete (removes files)",
     ),
-    // General settings fields.
     (
         "settings.general.max_simultaneous",
         "Max simultaneous downloads",
@@ -255,7 +241,6 @@ pub const EXTRA_EN: &[(&str, &str)] = &[
     ("if_file_exists.skip", "Skip"),
     ("if_file_exists.auto_rename", "Auto rename"),
     ("if_file_exists.ask", "Ask for each file"),
-    // Source JDownloader settings section labels and tray/bubble panels.
     ("settings.section.basicauth", "Basic Authentication"),
     (
         "settings.basicauth.empty.title",
@@ -291,7 +276,6 @@ pub const EXTRA_EN: &[(&str, &str)] = &[
         "settings.gui.tray_clipboard_indicator",
         "Clipboard monitor indicator",
     ),
-    // MyJD.
     ("myjd.email", "Email"),
     ("myjd.password", "Password"),
     ("myjd.device_name", "Device Name"),
@@ -312,7 +296,6 @@ pub const EXTRA_EN: &[(&str, &str)] = &[
     ("myjd.validation.password", "Enter your password."),
     ("myjd.validation.device", "Enter a device name."),
     ("myjd.validation.port", "Port must be between 1 and 65535."),
-    // Overview panel.
     ("overview.links", "Links: %s1"),
     ("overview.loaded", "Loaded: %s1"),
     ("overview.speed", "Speed: %s1"),
@@ -321,11 +304,9 @@ pub const EXTRA_EN: &[(&str, &str)] = &[
     ("about.version", "Version %s1"),
     ("statusbar.traffic", "%s1: %s2 / %s3"),
     ("settings.section.extraction", "Archive Extractor"),
-    // Window title.
     ("window.title", "RDownloader"),
     ("window.title.speed", "%s1/s"),
     ("window.reset_geometry", "Reset Window Geometry"),
-    // Shortcut descriptions.
     ("action.next_tab", "Next Tab"),
     ("action.prev_tab", "Previous Tab"),
     ("action.close_tab", "Close Tab"),
@@ -337,7 +318,6 @@ pub const EXTRA_EN: &[(&str, &str)] = &[
     ("action.delete_history_entry", "Remove History Entry"),
     ("action.select_tab", "Switch Tab"),
     ("action.accept", "Accept"),
-    // Source parity menu, dialogs, settings, rules and OS integration labels.
     ("menu.file", "File"),
     ("menu.settings", "Settings"),
     ("menu.tools", "Tools"),
@@ -993,7 +973,6 @@ pub const EXTRA_EN: &[(&str, &str)] = &[
     ),
 ];
 
-/// Registers the extra English keys into `i18n`.
 pub fn register(i18n: &mut I18n) {
     let entries: HashMap<String, String> = EXTRA_EN
         .iter()
@@ -1002,7 +981,6 @@ pub fn register(i18n: &mut I18n) {
     i18n.register_pack(LanguagePack::from_entries("en", entries));
 }
 
-/// Builds an `I18n` service with the built-in pack plus the extra UI keys.
 pub fn i18n() -> I18n {
     let mut i18n = I18n::new();
     register(&mut i18n);

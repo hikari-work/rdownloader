@@ -108,22 +108,18 @@ impl PluginLogger {
         }
     }
 
-    /// Log a debug message.
     pub fn debug(&self, message: impl AsRef<str>) {
         self.log(PluginLogLevel::Debug, message);
     }
 
-    /// Log an info message.
     pub fn info(&self, message: impl AsRef<str>) {
         self.log(PluginLogLevel::Info, message);
     }
 
-    /// Log a warning.
     pub fn warn(&self, message: impl AsRef<str>) {
         self.log(PluginLogLevel::Warn, message);
     }
 
-    /// Log an error.
     pub fn error(&self, message: impl AsRef<str>) {
         self.log(PluginLogLevel::Error, message);
     }
@@ -148,14 +144,12 @@ impl PluginLogger {
             .join("\n")
     }
 
-    /// Drop all entries.
     pub fn clear(&self) {
         let mut inner = self.inner.lock().expect("plugin logger lock poisoned");
         inner.entries.clear();
         inner.bytes = 0;
     }
 
-    /// Number of buffered entries.
     pub fn len(&self) -> usize {
         self.inner
             .lock()
@@ -164,12 +158,10 @@ impl PluginLogger {
             .len()
     }
 
-    /// True when no entries are buffered.
     pub fn is_empty(&self) -> bool {
         self.len() == 0
     }
 
-    /// Bytes currently held in the buffer.
     pub fn bytes(&self) -> usize {
         self.inner
             .lock()
@@ -177,7 +169,6 @@ impl PluginLogger {
             .bytes
     }
 
-    /// Configured cap in bytes.
     pub fn cap_bytes(&self) -> usize {
         self.inner
             .lock()

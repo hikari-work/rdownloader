@@ -9,15 +9,10 @@ use crate::state::AppState;
 
 /// Default window title pattern (doc 16 §2.4).
 pub const DEFAULT_TITLE_PATTERN: &str = "RDownloader |#SPEED| - |#RUNNING_DOWNLOADS|";
-/// Product title token.
 pub const TITLE_TOKEN_TITLE: &str = "|#TITLE|";
-/// Update notification token.
 pub const TITLE_TOKEN_UPDATE_NOTIFY: &str = "|#UPDATENOTIFY|";
-/// Current total speed token.
 pub const TITLE_TOKEN_SPEED: &str = "|#SPEED|";
-/// Average speed token.
 pub const TITLE_TOKEN_AVG_SPEED: &str = "|#AVGSPEED|";
-/// Running downloads count token.
 pub const TITLE_TOKEN_RUNNING_DOWNLOADS: &str = "|#RUNNING_DOWNLOADS|";
 
 /// Values substituted into a window title pattern.
@@ -70,7 +65,6 @@ pub fn title_pattern(state: &AppState) -> &str {
         .unwrap_or(DEFAULT_TITLE_PATTERN)
 }
 
-/// Builds the main window title from state and config.
 #[must_use]
 pub fn window_title_from_state(
     state: &AppState,
@@ -101,13 +95,9 @@ pub const DEFAULT_WINDOW_HEIGHT: i32 = 600;
 /// Display work area in logical pixels.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Rect {
-    /// Left edge.
     pub x: i32,
-    /// Top edge.
     pub y: i32,
-    /// Width.
     pub width: i32,
-    /// Height.
     pub height: i32,
 }
 
@@ -115,15 +105,10 @@ pub struct Rect {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct WindowGeometry {
-    /// Left edge.
     pub x: i32,
-    /// Top edge.
     pub y: i32,
-    /// Width.
     pub width: i32,
-    /// Height.
     pub height: i32,
-    /// Window is maximized.
     pub maximized: bool,
 }
 
@@ -185,15 +170,10 @@ impl WindowGeometry {
 /// Kind of main-menu entry.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MenuItemKind {
-    /// Regular command.
     Action,
-    /// Toggle command.
     Toggle,
-    /// Inline editor item.
     InlineEditor,
-    /// Submenu with children.
     Submenu,
-    /// Visual separator.
     Separator,
 }
 
@@ -212,20 +192,17 @@ pub struct MenuItem {
     pub accelerator: Option<&'static str>,
     /// Disabled reason key; `None` means enabled.
     pub enabled_reason: Option<&'static str>,
-    /// Entry kind.
     pub kind: MenuItemKind,
     /// Submenu entries in display order.
     pub children: Vec<MenuItem>,
 }
 
 impl MenuItem {
-    /// True when the item is enabled.
     #[must_use]
     pub fn is_enabled(&self) -> bool {
         self.enabled_reason.is_none()
     }
 
-    /// True when the item is a separator.
     #[must_use]
     pub fn is_separator(&self) -> bool {
         self.kind == MenuItemKind::Separator
@@ -428,7 +405,6 @@ impl MenuBarModel {
         }
     }
 
-    /// Looks up a top-level menu by action id.
     #[must_use]
     pub fn menu(&self, action_id: &str) -> Option<&MenuItem> {
         self.menus.iter().find(|menu| menu.action_id == action_id)

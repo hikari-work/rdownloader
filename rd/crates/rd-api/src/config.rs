@@ -20,9 +20,7 @@ impl AuthScopes {
     pub const CONFIG: Self = Self(0b0100);
     /// System restart/shutdown access.
     pub const SYSTEM: Self = Self(0b1000);
-    /// No scopes.
     pub const NONE: Self = Self(0);
-    /// Every scope.
     pub const ALL: Self = Self(0b1111);
 
     /// Builds a scope set from raw bits; unknown bits are dropped.
@@ -31,7 +29,6 @@ impl AuthScopes {
         Self(bits & Self::ALL.0)
     }
 
-    /// Raw bit value.
     #[must_use]
     pub const fn bits(self) -> u8 {
         self.0
@@ -43,7 +40,6 @@ impl AuthScopes {
         self.0 & required.0 == required.0
     }
 
-    /// Union of two scope sets.
     #[must_use]
     pub const fn union(self, other: Self) -> Self {
         Self(self.0 | other.0)
@@ -174,7 +170,6 @@ pub struct ApiConfig {
     pub rate_limit: RateLimitConfig,
     /// Device id reported by `myjd/deviceId` and CNL2; empty derives from token.
     pub device_id: String,
-    /// CNL2 listener settings.
     pub cnl2: Cnl2Config,
 }
 
@@ -212,14 +207,12 @@ impl ApiConfig {
         }
     }
 
-    /// Sets the per-install token.
     #[must_use]
     pub fn with_token(mut self, token: impl Into<SecretString>) -> Self {
         self.token = token.into();
         self
     }
 
-    /// Sets token/session scopes.
     #[must_use]
     pub fn with_scopes(mut self, scopes: AuthScopes) -> Self {
         self.token_scopes = scopes;
@@ -229,7 +222,7 @@ impl ApiConfig {
 
 impl Clone for ApiConfig {
     fn clone(&self) -> Self {
-        let mut cloned = Self {
+        Self {
             enabled: self.enabled,
             host: self.host.clone(),
             port: self.port,
@@ -246,9 +239,7 @@ impl Clone for ApiConfig {
             rate_limit: self.rate_limit,
             device_id: self.device_id.clone(),
             cnl2: self.cnl2.clone(),
-        };
-        cloned.token = SecretString::new(self.token.expose_secret().to_owned());
-        cloned
+        }
     }
 }
 
@@ -282,7 +273,6 @@ impl fmt::Debug for ApiConfig {
 pub struct MyJdConfig {
     /// Account email used to derive the login/device secret.
     pub email: SecretString,
-    /// Account password.
     pub password: SecretString,
     /// Application key sent on `/my/connect`, `RD_<version>` by default.
     pub appkey: String,

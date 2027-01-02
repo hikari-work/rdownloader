@@ -16,7 +16,6 @@ use crate::myjd::crypto::constant_time_eq;
 /// Validated caller identity.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct AuthIdentity {
-    /// Granted scopes.
     pub scopes: crate::config::AuthScopes,
     /// True when authenticated with the static token rather than a session.
     pub via_token: bool,
@@ -25,7 +24,6 @@ pub struct AuthIdentity {
 /// CORS decision for one response.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum CorsDecision {
-    /// No CORS headers.
     None,
     /// Echo this exact origin in `Access-Control-Allow-Origin`.
     Echo(String),
@@ -34,7 +32,6 @@ pub enum CorsDecision {
 }
 
 impl CorsDecision {
-    /// Header value to emit, if any.
     #[must_use]
     pub fn header_value(&self) -> Option<&str> {
         match self {
@@ -67,7 +64,6 @@ impl SessionStore {
         }
     }
 
-    /// Session lifetime.
     #[must_use]
     pub fn ttl(&self) -> Duration {
         self.ttl
@@ -103,7 +99,6 @@ impl SessionStore {
         guard.get(sid).map(|record| record.scopes)
     }
 
-    /// Drops one session.
     pub fn revoke(&self, sid: &str) {
         self.sessions
             .lock()
@@ -145,7 +140,6 @@ pub enum PresentedCredential {
     BasicPassword(String),
 }
 
-/// Parses an Authorization header value.
 #[must_use]
 pub fn parse_authorization(value: &str) -> Option<PresentedCredential> {
     let (scheme, rest) = value.trim().split_once(' ')?;
@@ -167,7 +161,6 @@ pub fn parse_authorization(value: &str) -> Option<PresentedCredential> {
     None
 }
 
-/// Extracts a named cookie value from a Cookie header.
 #[must_use]
 pub fn cookie_value(cookie_header: &str, name: &str) -> Option<String> {
     for part in cookie_header.split(';') {

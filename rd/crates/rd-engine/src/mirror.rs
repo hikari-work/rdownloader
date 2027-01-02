@@ -66,7 +66,6 @@ pub fn is_mirror(a: &DownloadLink, b: &DownloadLink, cfg: &MirrorConfig) -> bool
     }
 }
 
-/// Find a mirror of `candidate` among `links`.
 #[must_use]
 pub fn find_mirror<'a>(
     links: &'a [DownloadLink],
@@ -105,7 +104,7 @@ pub fn apply_mirror_finalization(primary: &DownloadLink, mirror: &mut DownloadLi
 #[cfg(test)]
 mod tests {
     use super::*;
-    use rd_core::{LinkId, PackageId, PluginId, Priority};
+    use rd_core::{LinkId, PackageId, PluginId};
 
     fn link(id: u64, name: &str, size: i64) -> DownloadLink {
         let mut l = DownloadLink::new(
@@ -213,7 +212,6 @@ mod tests {
         let mut a = link(1, "f.bin", 10);
         let b = link(2, "f.bin", 10);
         a.size = None;
-        let _ = Priority::Normal;
         assert!(!is_mirror(&a, &b, &MirrorConfig::default()));
     }
 }

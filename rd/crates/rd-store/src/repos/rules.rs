@@ -19,7 +19,7 @@ pub(crate) fn rule_row_id(id: &RuleId) -> i64 {
     i64::try_from(hash).unwrap_or(1).max(1)
 }
 
-// ---- packagizer_rules ----
+// packagizer_rules
 
 struct RawJsonRule {
     id: i64,
@@ -27,8 +27,6 @@ struct RawJsonRule {
     enabled: i64,
     position: i64,
     rule: String,
-    #[allow(dead_code)]
-    modified: i64,
 }
 
 fn read_raw_json_rule(row: &Row<'_>) -> rusqlite::Result<RawJsonRule> {
@@ -38,7 +36,6 @@ fn read_raw_json_rule(row: &Row<'_>) -> rusqlite::Result<RawJsonRule> {
         enabled: row.get(2)?,
         position: row.get(3)?,
         rule: row.get(4)?,
-        modified: row.get(5)?,
     })
 }
 
@@ -67,7 +64,7 @@ pub(crate) fn upsert_packagizer(
 /// Lists packagizer rules ordered by position.
 pub(crate) fn list_packagizer(conn: &Connection) -> Result<Vec<PackagizerRule>, StoreError> {
     let mut stmt = conn.prepare(
-        "SELECT id, name, enabled, position, rule, modified FROM packagizer_rules ORDER BY position ASC, id ASC",
+        "SELECT id, name, enabled, position, rule FROM packagizer_rules ORDER BY position ASC, id ASC",
     )?;
     let rows = stmt.query_map([], read_raw_json_rule)?;
     let mut out = Vec::new();
@@ -104,7 +101,7 @@ pub(crate) fn delete_packagizer(conn: &Connection, id: &RuleId) -> Result<(), St
     Ok(())
 }
 
-// ---- link_filters ----
+// link_filters
 
 /// Upserts a link filter rule.
 pub(crate) fn upsert_link_filter(
@@ -131,7 +128,7 @@ pub(crate) fn upsert_link_filter(
 /// Lists link filter rules ordered by position.
 pub(crate) fn list_link_filters(conn: &Connection) -> Result<Vec<LinkFilterRule>, StoreError> {
     let mut stmt = conn.prepare(
-        "SELECT id, name, enabled, position, rule, modified FROM link_filters ORDER BY position ASC, id ASC",
+        "SELECT id, name, enabled, position, rule FROM link_filters ORDER BY position ASC, id ASC",
     )?;
     let rows = stmt.query_map([], read_raw_json_rule)?;
     let mut out = Vec::new();
@@ -168,7 +165,7 @@ pub(crate) fn delete_link_filter(conn: &Connection, id: &RuleId) -> Result<(), S
     Ok(())
 }
 
-// ---- crawler_rules ----
+// crawler_rules
 
 /// Upserts a crawler rule at an explicit position.
 pub(crate) fn upsert_crawler_rule(
@@ -196,7 +193,7 @@ pub(crate) fn upsert_crawler_rule(
 /// Lists crawler rules ordered by position.
 pub(crate) fn list_crawler_rules(conn: &Connection) -> Result<Vec<LinkCrawlerRule>, StoreError> {
     let mut stmt = conn.prepare(
-        "SELECT id, name, enabled, position, rule, modified FROM crawler_rules ORDER BY position ASC, id ASC",
+        "SELECT id, name, enabled, position, rule FROM crawler_rules ORDER BY position ASC, id ASC",
     )?;
     let rows = stmt.query_map([], read_raw_json_rule)?;
     let mut out = Vec::new();
@@ -232,7 +229,7 @@ pub(crate) fn delete_crawler_rule(conn: &Connection, id: &RuleId) -> Result<(), 
     Ok(())
 }
 
-// ---- domain_rules ----
+// domain_rules
 
 struct RawDomainRule {
     id: i64,
@@ -338,7 +335,7 @@ pub(crate) fn delete_domain_rule(conn: &Connection, id: &RuleId) -> Result<(), S
     Ok(())
 }
 
-// ---- hoster_rules ----
+// hoster_rules
 
 struct RawHosterRule {
     id: i64,

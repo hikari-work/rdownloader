@@ -17,7 +17,6 @@ pub const COOKIE_STORAGE_PREFIX: &str = "COOKIE_STORAGE:";
 /// Property prefix for cookie storage timestamps.
 pub const COOKIE_STORAGE_TS_PREFIX: &str = "COOKIE_STORAGE:TS:";
 
-/// Cookie helper failure.
 #[derive(Debug, thiserror::Error)]
 pub enum CookiesError {
     #[error("crypto error: {0}")]
@@ -220,7 +219,6 @@ pub fn open_cookie_jar(
     CookieJar::from_json(text).map_err(|e| CookiesError::Invalid(e.to_string()))
 }
 
-/// Export cookies as a sealed string.
 pub fn export_cookies(
     master: &MasterKey,
     aad: &[u8],
@@ -229,7 +227,6 @@ pub fn export_cookies(
     seal_cookie_jar(master, aad, jar)
 }
 
-/// Import cookies from a sealed string.
 pub fn import_cookies(
     master: &MasterKey,
     aad: &[u8],
@@ -444,9 +441,7 @@ mod tests {
             {"value":"missing-name"}
         ]"#;
         let jar = parse_user_cookies(json, "host.test", now).unwrap();
-        // "live" is expired (9000s -> 9_000_000 ms? no: 9000 seconds -> 9_000_000 ms > now)
-        // Recompute: expirationDate 9000 is seconds => 9_000_000 ms which is > now=1_000_000 -> live.
-        // "dead" => 1000 ms < now -> skipped. "session" has no expiry -> kept.
+        // expirationDate is seconds: live (9000 s) future, dead (1000 ms) past, session kept.
         assert_eq!(jar.len(), 2);
         let live = jar.cookies().iter().find(|c| c.key == "live").unwrap();
         assert_eq!(live.domain, "example.com");
@@ -539,7 +534,6 @@ mod tests {
         assert_eq!(opened.len(), 1);
         assert!(import_cookies(&master, b"other", &envelope).is_err());
 
-        // Account-level export/import.
         let mut a = Account::new(AccountId(1), "host.test", "user", "pass", 0);
         save_account_cookies(&mut a, &master, "s", &jar, 1_000).unwrap();
         let exported = export_account_cookies(&a, "s").unwrap();

@@ -242,11 +242,8 @@ pub fn toggle_quick_filter_value(
 /// Sidebar quick filter group.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum QuickFilterGroup {
-    /// Extensions / file types.
     Extensions,
-    /// Hosters.
     Hosters,
-    /// Exception rules.
     Exceptions,
 }
 
@@ -292,7 +289,6 @@ impl QuickFilterCache {
         }
     }
 
-    /// Current cached counts.
     pub fn counts(&self) -> &QuickFilterCounts {
         &self.counts
     }
@@ -415,15 +411,10 @@ pub fn apply_quick_view_selection(proj: &mut TableProjection, state: &AppState) 
 /// Linkgrabber bottom action bar entries (doc 16 §4).
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum LinkGrabberBottomAction {
-    /// Add Links.
     AddLinks,
-    /// Add Container.
     AddContainer,
-    /// Paste Links.
     PasteLinks,
-    /// Confirm selected links.
     ConfirmSelection,
-    /// Continue with all.
     ConfirmAll,
     /// Auto-confirm toggle.
     AutoConfirm,
@@ -433,13 +424,10 @@ pub enum LinkGrabberBottomAction {
     StopAutoConfirm,
     /// Link filter toggle.
     LinkFilter,
-    /// Clear list.
     ClearList,
     /// Add-at-top toggle.
     AddAtTop,
-    /// Quick Settings.
     QuickSettings,
-    /// Search.
     Search,
     /// Overview toggle.
     Overview,
@@ -498,18 +486,14 @@ impl LinkGrabberBottomAction {
 /// Left/right split of the Linkgrabber bottom bar.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum BottomBarGroup {
-    /// Left group.
     Left,
-    /// Right group.
     Right,
 }
 
 /// Rendered bottom bar item.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct LinkGrabberBottomItem {
-    /// Action id.
     pub action: LinkGrabberBottomAction,
-    /// Label key.
     pub label_key: &'static str,
     /// Enabled state and disabled reason.
     pub state: ActionState,
@@ -519,29 +503,19 @@ pub struct LinkGrabberBottomItem {
 
 /// Config keys for Linkgrabber toggles (doc 16 §4).
 pub const CONFIG_AUTO_CONFIRM_ENABLED: &str = "linkgrabber.auto_confirm_enabled";
-/// Auto-start toggle key.
 pub const CONFIG_AUTO_START_ENABLED: &str = "linkgrabber.auto_start_enabled";
-/// Link filter toggle key.
 pub const CONFIG_LINK_FILTER_ENABLED: &str = "linkfilter.LinkFilterEnabled";
-/// Add-at-top toggle key.
 pub const CONFIG_ADD_AT_TOP: &str = "linkgrabber.add_at_top";
 
 /// Derived Linkgrabber bottom bar state.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LinkGrabberActions {
-    /// Auto-confirm toggle.
     pub auto_confirm: ToggleState,
-    /// Auto-start toggle.
     pub auto_start: ToggleState,
-    /// Link filter toggle.
     pub link_filter: ToggleState,
-    /// Add-at-top toggle.
     pub add_at_top: ToggleState,
-    /// Confirm selected links.
     pub confirm_selection: ActionState,
-    /// Confirm all links.
     pub confirm_all: ActionState,
-    /// Clear list.
     pub clear_list: ActionState,
     /// Auto-confirm toggle is on or a countdown is running.
     pub auto_confirm_active: bool,
@@ -751,11 +725,9 @@ pub enum LinkGrabberEmptyState {
     Empty,
     /// No crawled links yet but crawler jobs run inline progress rows.
     Crawling,
-    /// Rows are present.
     Populated,
 }
 
-/// Selects the Linkgrabber empty state.
 pub fn linkgrabber_empty_state(state: &AppState, visible_len: usize) -> LinkGrabberEmptyState {
     if visible_len > 0 {
         LinkGrabberEmptyState::Populated
@@ -771,7 +743,6 @@ pub fn crawling_text(i18n: &I18n, active_jobs: usize) -> String {
     i18n.format("linkgrabber.crawling", &[&active_jobs.to_string()])
 }
 
-/// Builds a Linkgrabber projection for `state`.
 pub fn linkgrabber_projection(state: &AppState) -> TableProjection {
     TableProjection::build(Arc::new(TableSnapshot::from_linkgrabber(state)))
 }
@@ -910,25 +881,18 @@ pub enum LinkGrabberMenuAction {
     Paste,
     /// Open the Add Container dialog.
     AddContainer,
-    /// Confirm selected links.
     ConfirmSelection,
-    /// Continue with all links.
     ConfirmAll,
     /// Plugin-provided links submenu.
     PluginLinksMenu,
-    /// Settings submenu.
     SettingsMenu,
     /// Rename selected package or link.
     Rename,
     /// Open the URL editor.
     UrlEditor,
-    /// Set download folder.
     SetDownloadFolder,
-    /// Set download password.
     SetDownloadPassword,
-    /// Set comment.
     SetComment,
-    /// Priority submenu.
     PriorityMenu,
     /// Set priority on selected nodes.
     SetPriority(Priority),
@@ -938,23 +902,17 @@ pub enum LinkGrabberMenuAction {
     Sort,
     /// Enable or disable selected nodes to the given state.
     Enabled(bool),
-    /// Check link status.
     CheckStatus,
     /// Open selected links in the browser.
     OpenInBrowser,
-    /// More submenu.
     MoreMenu,
-    /// Create a DLC container.
     CreateDlc,
     /// Merge links into packages.
     MergeToPackage,
-    /// Split packages by host.
     SplitPackagesByHost,
-    /// Merge same-named packages.
     MergeSameNamedPackages,
     /// Delete selected links.
     Delete,
-    /// Cleanup submenu.
     CleanupMenu,
     /// Run one cleanup mode.
     Cleanup(CleanupMode),
@@ -1025,7 +983,6 @@ impl LinkGrabberMenuAction {
         }
     }
 
-    /// True for items that open a submenu.
     pub fn is_submenu(&self) -> bool {
         matches!(
             self,
@@ -1052,15 +1009,12 @@ pub fn cleanup_label_key(mode: CleanupMode) -> &'static str {
 /// One rendered context menu entry (disabled-not-hidden).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LinkGrabberMenuItem {
-    /// Typed action.
     pub action: LinkGrabberMenuAction,
-    /// Label key.
     pub label_key: &'static str,
     /// Enabled state and disabled reason.
     pub state: ActionState,
     /// Checked state for checkbox/radio items.
     pub checked: Option<bool>,
-    /// Submenu entries.
     pub children: Vec<LinkGrabberMenuItem>,
 }
 
@@ -1186,7 +1140,6 @@ impl LinkGrabberMenuContext {
     }
 }
 
-/// Builds the Linkgrabber context menu from `state` and `selection`.
 pub fn linkgrabber_context_menu(
     state: &AppState,
     selection: &Selection,
@@ -1194,7 +1147,6 @@ pub fn linkgrabber_context_menu(
     linkgrabber_context_menu_for(&LinkGrabberMenuContext::derive(state, selection))
 }
 
-/// Builds the Linkgrabber context menu from pre-derived context flags.
 pub fn linkgrabber_context_menu_for(ctx: &LinkGrabberMenuContext) -> Vec<LinkGrabberMenuItem> {
     let need_sel = if ctx.has_selection {
         ActionState::enabled()

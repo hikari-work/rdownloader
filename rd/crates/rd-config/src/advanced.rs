@@ -23,13 +23,9 @@ pub struct AdvancedEntry {
     pub id: String,
     /// Legacy-style display key `SimpleInterfaceName.Key`.
     pub display_key: String,
-    /// Namespace.
     pub namespace: String,
-    /// Key name.
     pub key: String,
-    /// Type tag.
     pub type_tag: TypeTag,
-    /// Default value.
     pub default: Value,
     /// Current effective value.
     pub current: Value,
@@ -45,7 +41,6 @@ pub struct AdvancedEntry {
     pub requires_restart: bool,
     /// True when the value is a secret and must be masked.
     pub secret: bool,
-    /// Entry owner.
     pub owner: EntryOwner,
 }
 

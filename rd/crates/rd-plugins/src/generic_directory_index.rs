@@ -19,7 +19,6 @@ use super::generic_common::{check_cancel, crawled_link};
 use crate::html;
 use crate::http_util::map_http_error;
 
-/// Stable GenericHTTPDirectoryIndexCrawler plugin id.
 pub const DIRECTORY_INDEX_ID: &str = "decrypter:GenericHTTPDirectoryIndexCrawler";
 
 /// Virtual URL prefix produced by the deep inspector and recursive folder links.
@@ -97,7 +96,6 @@ static SIZE_TOKEN_RE: LazyLock<Regex> = LazyLock::new(|| {
 static PERCENT_ESCAPE_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"%[0-9A-Fa-f]{2}").expect("percent regex compiles"));
 
-/// Manifest for `GenericHTTPDirectoryIndexCrawler`.
 pub fn manifest() -> PluginManifest {
     PluginManifest {
         id: DIRECTORY_INDEX_ID.to_string(),
@@ -558,7 +556,6 @@ impl Default for GenericHTTPDirectoryIndexCrawler {
 }
 
 impl GenericHTTPDirectoryIndexCrawler {
-    /// Create the plugin prototype.
     pub fn new() -> Self {
         Self {
             id: PluginId::decrypter("GenericHTTPDirectoryIndexCrawler"),

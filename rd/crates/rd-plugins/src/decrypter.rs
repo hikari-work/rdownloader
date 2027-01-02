@@ -2,8 +2,6 @@
 //! `09-plugin-migration.md` tier 0): redirectors, base64, auto container, HTTP directory
 //! index, NZB and M3U8.
 
-// These modules are wired into `lib.rs` by the integration owner; keep them compiled and
-// tested here without forcing an edit to `lib.rs`.
 #[path = "generic_auto_container.rs"]
 mod generic_auto_container;
 #[path = "generic_base64.rs"]
@@ -34,7 +32,6 @@ use self::generic_common::{check_cancel, distribute_urls};
 use crate::html;
 use crate::http_util::{map_http_error, plugin_profile};
 
-/// Stable GenericRedirectors plugin id.
 pub const REDIRECTORS_ID: &str = "decrypter:GenericRedirectors";
 
 /// Maximum same-plugin redirect hops followed before a loop is reported.
@@ -177,7 +174,6 @@ static BITLY_WARNING_RE: LazyLock<Regex> = LazyLock::new(|| {
         .expect("bitly warning regex compiles")
 });
 
-/// Manifest for `GenericRedirectors`.
 pub fn redirectors_manifest() -> PluginManifest {
     PluginManifest {
         id: REDIRECTORS_ID.to_string(),
@@ -305,7 +301,6 @@ impl Default for GenericRedirectors {
 }
 
 impl GenericRedirectors {
-    /// Create the plugin prototype.
     pub fn new() -> Self {
         Self {
             id: PluginId::decrypter("GenericRedirectors"),

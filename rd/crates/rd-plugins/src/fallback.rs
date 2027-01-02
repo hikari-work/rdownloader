@@ -11,9 +11,7 @@ use rd_plugin_api::{
     PluginError, PluginFeatures, PluginKind, PluginManifest,
 };
 
-/// Stable Offline plugin id.
 pub const OFFLINE_ID: &str = "hoster:offline";
-/// Stable UpdateRequired plugin id.
 pub const UPDATE_REQUIRED_ID: &str = "hoster:updaterequired";
 /// Reserved host for the Offline fallback until the generated dead-host table lands.
 pub const OFFLINE_RESERVED_HOST: &str = "offline.invalid";
@@ -45,12 +43,10 @@ fn fallback_manifest(id: &str, name: &str, host: &str) -> PluginManifest {
     }
 }
 
-/// Manifest for the `Offline` fallback.
 pub fn offline_manifest() -> PluginManifest {
     fallback_manifest(OFFLINE_ID, "Offline", OFFLINE_RESERVED_HOST)
 }
 
-/// Manifest for the `UpdateRequired` fallback.
 pub fn update_required_manifest() -> PluginManifest {
     fallback_manifest(
         UPDATE_REQUIRED_ID,
@@ -71,7 +67,6 @@ impl Default for Offline {
 }
 
 impl Offline {
-    /// Create the plugin prototype.
     pub fn new() -> Self {
         Self {
             id: PluginId::hoster("offline"),
@@ -129,7 +124,6 @@ impl Default for UpdateRequired {
 }
 
 impl UpdateRequired {
-    /// Create the plugin prototype.
     pub fn new() -> Self {
         Self {
             id: PluginId::hoster("updaterequired"),

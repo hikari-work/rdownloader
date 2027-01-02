@@ -27,16 +27,12 @@ pub const EXPECTED_DECRYPTER_CLASSES: usize = 662;
 pub enum ReportError {
     /// A required tracked artifact is missing or unreadable.
     Read {
-        /// Artifact path.
         path: PathBuf,
-        /// Underlying I/O error.
         source: std::io::Error,
     },
     /// A tracked artifact failed JSON parsing.
     Json {
-        /// Artifact path.
         path: PathBuf,
-        /// Underlying parse error.
         source: serde_json::Error,
     },
 }
@@ -59,13 +55,9 @@ pub struct CrawlerReport {
     pub failures: Vec<String>,
     /// Inventory decrypter classes.
     pub scanned: usize,
-    /// Ledger state counts.
     pub native: usize,
-    /// Ledger state counts.
     pub declarative: usize,
-    /// Ledger state counts.
     pub wasm: usize,
-    /// Ledger state counts.
     pub unsupported: usize,
     /// Pending (`pending:` reason) entries.
     pub pending: usize,
@@ -84,7 +76,6 @@ pub struct CrawlerReport {
 }
 
 impl CrawlerReport {
-    /// True when no gate failed.
     pub fn is_valid(&self) -> bool {
         self.failures.is_empty()
     }

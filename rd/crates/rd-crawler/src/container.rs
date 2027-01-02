@@ -20,10 +20,8 @@ pub enum DlcKeyError {
     /// Key service unreachable or disabled.
     #[error("dlc service unavailable")]
     Unavailable,
-    /// Key block is malformed.
     #[error("invalid dlc key block")]
     InvalidKeyBlock,
-    /// Provider-specific failure.
     #[error("dlc key provider error: {0}")]
     Provider(String),
 }
@@ -46,10 +44,6 @@ impl DlcKeyProvider for NoDlcKeyProvider {
     }
 }
 
-fn cx_plugin_context(cx: &CrawlContext) -> rd_plugin_api::PluginContext {
-    cx.plugin_context()
-}
-
 fn ensure_bounded(input: &ContainerInput) -> Result<(), PluginError> {
     if input.bytes.len() > MAX_CONTAINER_BYTES {
         return Err(PluginError::fatal("container exceeds size limit"));
@@ -57,7 +51,6 @@ fn ensure_bounded(input: &ContainerInput) -> Result<(), PluginError> {
     Ok(())
 }
 
-/// In-memory slice helper for tests and callers that only parsed text.
 fn text_lossy(input: &ContainerInput) -> String {
     String::from_utf8_lossy(&input.bytes).into_owned()
 }
@@ -258,7 +251,6 @@ impl Default for DlcContainer {
 }
 
 impl DlcContainer {
-    /// Create a DLC container plugin with an optional key provider.
     pub fn new(provider: Option<std::sync::Arc<dyn DlcKeyProvider>>) -> Self {
         Self {
             provider: provider.unwrap_or_else(|| std::sync::Arc::new(NoDlcKeyProvider)),
@@ -302,7 +294,7 @@ impl ContainerPlugin for DlcContainer {
     async fn decrypt(
         &self,
         input: ContainerInput,
-        cx: &CrawlContext,
+        _cx: &CrawlContext,
     ) -> Result<Vec<RawLink>, PluginError> {
         ensure_bounded(&input)?;
         if input.bytes.len() < MIN_DLC_BYTES {
@@ -311,8 +303,6 @@ impl ContainerPlugin for DlcContainer {
         let Some(key_block) = Self::key_block(&input.bytes) else {
             return Err(PluginError::fatal("invalid dlc container"));
         };
-        // Respect cancellation before any network key fetch.
-        let _ = cx_plugin_context(cx);
         match self.provider.fetch_key(&key_block).await {
             Err(DlcKeyError::Unavailable) | Err(DlcKeyError::Provider(_)) => {
                 Err(PluginError::retry(

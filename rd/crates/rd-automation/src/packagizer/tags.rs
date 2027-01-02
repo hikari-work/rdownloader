@@ -291,7 +291,7 @@ pub(crate) fn strip_extension(name: &str) -> String {
     }
 }
 
-// ---- sanitization ----
+// Sanitization.
 
 /// Makes one path segment safe: removes traversal dots and forbidden characters.
 #[must_use]
@@ -396,7 +396,7 @@ fn normalize_directory(input: &str) -> String {
     }
 }
 
-// ---- Java SimpleDateFormat subset ----
+// Java SimpleDateFormat subset.
 
 fn format_java_date(now_ms: i64, pattern: &str) -> String {
     let Some(dt) = Utc.timestamp_millis_opt(now_ms).single() else {

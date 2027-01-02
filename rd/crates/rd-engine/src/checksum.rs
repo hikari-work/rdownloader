@@ -14,15 +14,11 @@ use tokio::sync::Semaphore;
 /// Result of comparing a file digest against expected hash info.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ChecksumOutcome {
-    /// Digest matched.
     Match(HashKind),
-    /// Digest did not match.
     Mismatch {
-        /// Hash kind that was checked.
         kind: HashKind,
         /// Expected digest from metadata.
         expected: String,
-        /// Computed digest.
         actual: String,
     },
 }

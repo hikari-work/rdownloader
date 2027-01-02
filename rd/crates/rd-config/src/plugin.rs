@@ -63,19 +63,16 @@ impl PluginConfigStore {
         })
     }
 
-    /// Plugin id this store belongs to.
     #[must_use]
     pub fn plugin_id(&self) -> &str {
         &self.plugin_id
     }
 
-    /// Backing file path.
     #[must_use]
     pub fn path(&self) -> &Path {
         &self.path
     }
 
-    /// Reads a plugin value.
     #[must_use]
     pub fn get(&self, key: &str) -> Option<&Value> {
         self.data.values.get(key)

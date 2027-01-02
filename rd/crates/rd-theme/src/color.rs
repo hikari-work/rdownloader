@@ -3,23 +3,17 @@
 /// Straight-alpha RGBA color.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Rgba {
-    /// Red channel.
     pub r: u8,
-    /// Green channel.
     pub g: u8,
-    /// Blue channel.
     pub b: u8,
-    /// Alpha channel.
     pub a: u8,
 }
 
 impl Rgba {
-    /// Creates a color from channels.
     pub const fn new(r: u8, g: u8, b: u8, a: u8) -> Self {
         Self { r, g, b, a }
     }
 
-    /// Creates an opaque color from RGB channels.
     pub const fn opaque(r: u8, g: u8, b: u8) -> Self {
         Self { r, g, b, a: 255 }
     }

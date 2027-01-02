@@ -19,13 +19,10 @@ use crate::table::{
 /// Column metadata shared by column chooser, sizing and header sort.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ColumnDef {
-    /// Column id.
     pub column: crate::table::Column,
-    /// Sortable header.
     pub sortable: bool,
     /// Value changes from live row deltas.
     pub live: bool,
-    /// Shown by default.
     pub default_visible: bool,
     /// Default width in logical pixels.
     pub width: f32,
@@ -163,11 +160,9 @@ pub const DOWNLOAD_COLUMNS: &[ColumnDef] = &[
 /// One row in the column chooser popover.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ColumnChooserRow {
-    /// Column id.
     pub column: Column,
     /// `rd-i18n` header label key.
     pub label_key: &'static str,
-    /// Current visibility.
     pub visible: bool,
     /// False for pinned columns (File) that cannot be hidden.
     pub can_hide: bool,
@@ -186,7 +181,6 @@ pub struct ColumnState {
     /// All columns in display order.
     #[serde(deserialize_with = "deserialize_columns")]
     pub order: Vec<Column>,
-    /// Hidden columns.
     #[serde(deserialize_with = "deserialize_columns")]
     pub hidden: Vec<Column>,
     /// Per-column widths in logical pixels.
@@ -246,7 +240,6 @@ impl ColumnState {
             .collect()
     }
 
-    /// True when the column is visible.
     pub fn is_visible(&self, column: Column) -> bool {
         !self.hidden.contains(&column) && self.order.contains(&column)
     }
@@ -379,20 +372,15 @@ pub const DOWNLOADS_TABLE_STATE_KEY: &str = "downloads_table_state";
 /// Per-table persisted state (column layout, sort, scroll anchor, selection).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct PersistedTableState {
-    /// Column layout.
     pub columns: ColumnState,
-    /// Sort state.
     pub sort: SortState,
-    /// Scroll anchor node.
     pub scroll_anchor: Option<NodeId>,
     /// Pixel offset into the anchor row.
     pub scroll_offset_px: f32,
-    /// Selection snapshot.
     pub selection: SelectionSnapshot,
 }
 
 impl PersistedTableState {
-    /// Default table state for `defs`.
     pub fn default_for(defs: &[ColumnDef]) -> Self {
         Self {
             columns: ColumnState::default_for(defs),
@@ -447,7 +435,6 @@ pub fn load_downloads_table_state(state: &AppState) -> PersistedTableState {
 /// Enabled state with a reason key when disabled.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ActionState {
-    /// Whether the action can run.
     pub enabled: bool,
     /// `rd-i18n` key explaining why it is disabled.
     pub reason_key: Option<&'static str>,
@@ -474,7 +461,6 @@ impl ActionState {
 /// Toggle state for toolbar switches.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ToggleState {
-    /// Active/pressed state.
     pub active: bool,
     /// Whether the toggle can be clicked.
     pub enabled: bool,
@@ -483,11 +469,8 @@ pub struct ToggleState {
 /// Main toolbar actions in legacy order (doc 16 §2.2).
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum ToolbarAction {
-    /// Start downloads.
     Start,
-    /// Pause downloads.
     Pause,
-    /// Stop downloads.
     Stop,
     /// Stop after current download (stop mark).
     StopMark,
@@ -495,7 +478,6 @@ pub enum ToolbarAction {
     SpeedLimiter,
     /// Clipboard monitoring toggle.
     ClipboardMonitor,
-    /// Reconnect.
     Reconnect,
     /// Auto-reconnect toggle.
     AutoReconnect,
@@ -509,7 +491,6 @@ pub enum ToolbarAction {
     GlobalPremium,
     /// Always-on-top toggle.
     AlwaysOnTop,
-    /// Open settings.
     Settings,
 }
 
@@ -540,33 +521,20 @@ impl ToolbarAction {
 pub struct ToolbarModel {
     /// Running download count used for availability.
     pub running_count: usize,
-    /// Start action.
     pub start: ActionState,
-    /// Pause action.
     pub pause: ActionState,
-    /// Stop action.
     pub stop: ActionState,
-    /// Stop-mark action.
     pub stop_mark: ActionState,
-    /// Speed limiter toggle.
     pub speed_limiter: ToggleState,
-    /// Clipboard monitoring toggle.
     pub clipboard_monitor: ToggleState,
-    /// Reconnect action.
     pub reconnect: ActionState,
-    /// Auto-reconnect toggle.
     pub auto_reconnect: ToggleState,
     /// Update check action when available.
     pub update_check: Option<ActionState>,
-    /// Open download folder action.
     pub open_download_folder: ActionState,
-    /// Silent mode toggle.
     pub silent_mode: ToggleState,
-    /// Global premium toggle.
     pub global_premium: ToggleState,
-    /// Always-on-top toggle.
     pub always_on_top: ToggleState,
-    /// Settings action.
     pub settings: ActionState,
 }
 
@@ -658,7 +626,6 @@ impl ToolbarModel {
         }
     }
 
-    /// Action state for a toolbar action.
     pub fn action_state(&self, action: ToolbarAction) -> ActionState {
         match action {
             ToolbarAction::Start => self.start,
@@ -735,9 +702,7 @@ impl ToggleState {
 /// Rendered toolbar item.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ToolbarItem {
-    /// Action identifier.
     pub action: ToolbarAction,
-    /// Label i18n key.
     pub label_key: &'static str,
     /// Enabled state and disabled reason.
     pub state: ActionState,
@@ -778,7 +743,6 @@ fn config_bool(state: &AppState, namespace: &str, key: &str, default: bool) -> b
 /// Downloads bottom action bar entries (doc 16 §3.8).
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum BottomAction {
-    /// Add Links.
     AddLinks,
     /// Delete selected rows.
     Delete,
@@ -809,15 +773,12 @@ impl BottomAction {
 /// Bottom bar item with derived availability.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct BottomBarItem {
-    /// Action identifier.
     pub action: BottomAction,
-    /// Label key.
     pub label_key: &'static str,
     /// Enabled state and disabled reason.
     pub state: ActionState,
 }
 
-/// Derives Downloads bottom action bar items.
 pub fn downloads_bottom_bar(selection: &crate::table::Selection) -> Vec<BottomBarItem> {
     let has_selection = !selection.is_empty();
     let item = |action: BottomAction, state: ActionState| BottomBarItem {
@@ -865,9 +826,7 @@ pub fn status_preset_filter(preset: StatusPreset) -> QuickFilter {
 /// One status bar indicator entry.
 #[derive(Clone, Debug, PartialEq)]
 pub struct StatusIndicator {
-    /// Stable identifier.
     pub id: &'static str,
-    /// Formatted text.
     pub text: String,
     /// Approximate width required at the current font metrics.
     pub estimated_width_px: f32,
@@ -884,19 +843,14 @@ pub struct StatusBarModel {
     pub last_speed_sample_ms: Option<i64>,
     /// Current total download speed.
     pub speed_bps: i64,
-    /// Running downloads.
     pub running_count: usize,
-    /// Engine state.
     pub engine: EngineState,
-    /// Crawler jobs currently running.
     pub crawler_jobs: usize,
     /// Crawler indicator visible.
     pub crawler_active: bool,
-    /// Linkchecker checks currently running.
     pub linkcheck_checks: usize,
     /// Linkchecker indicator visible.
     pub linkcheck_active: bool,
-    /// Pending captcha challenges.
     pub captcha_pending: usize,
     /// Links skipped / waiting.
     pub skipped_links: usize,
@@ -997,7 +951,6 @@ impl StatusBarModel {
         }
     }
 
-    /// Formatted current total speed.
     pub fn speed_text(&self) -> String {
         format_speed(self.speed_bps)
     }
@@ -1344,7 +1297,6 @@ pub enum DownloadsEmptyState {
     NoMatches,
     /// No links exist yet.
     Empty,
-    /// Rows are present.
     Populated,
 }
 
@@ -1378,7 +1330,6 @@ pub fn persist_downloads_state(
     }
 }
 
-/// Builds a Downloads projection for `state`.
 pub fn downloads_projection(state: &AppState) -> TableProjection {
     TableProjection::build(Arc::new(crate::table::TableSnapshot::from_downloads(state)))
 }
@@ -1396,7 +1347,6 @@ pub struct ProgressCell {
     pub unknown: bool,
 }
 
-/// Builds the progress cell for a package or link row.
 pub fn progress_cell(proj: &TableProjection, node: NodeId) -> ProgressCell {
     match node {
         NodeId::Package(pkg_id) => {
@@ -1482,21 +1432,16 @@ pub enum StatusIconKind {
     FailedChecksum,
     /// Target file already exists.
     FailedExists,
-    /// Fatal failure.
     FailedFatal,
-    /// Availability offline.
     Offline,
     /// Waiting for captcha input.
     Captcha,
-    /// IP blocked.
     IpBlocked,
     /// Waiting before retry.
     Retry,
-    /// Plugin defect.
     PluginDefect,
     /// Skipped with a skip reason.
     Skipped,
-    /// Download running.
     Running,
     /// Enabled and waiting.
     Waiting,
@@ -1509,7 +1454,6 @@ pub enum StatusIconKind {
 }
 
 impl StatusIconKind {
-    /// Icon asset key for the status indicator.
     pub fn icon_key(self) -> &'static str {
         match self {
             Self::Finished | Self::FinishedChecksum => "status_finished",
@@ -1557,9 +1501,7 @@ impl StatusIconKind {
 /// Status icon key with tooltip and status text keys.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct StatusIconModel {
-    /// Semantic kind.
     pub kind: StatusIconKind,
-    /// Icon asset key.
     pub icon_key: &'static str,
     /// `rd-i18n` tooltip key (explains skip/wait reasons).
     pub tooltip_key: &'static str,
@@ -1674,7 +1616,6 @@ fn classify_link_status(
     }
 }
 
-/// Status icon model for a link row.
 pub fn link_status_icon(proj: &TableProjection, id: LinkId) -> StatusIconModel {
     let (kind, skip) = classify_link_status(proj, id);
     match (kind, skip) {
@@ -1686,7 +1627,6 @@ pub fn link_status_icon(proj: &TableProjection, id: LinkId) -> StatusIconModel {
     }
 }
 
-/// Status icon model for a package row, aggregated from its children.
 pub fn package_status_icon(proj: &TableProjection, pkg_id: PackageId) -> StatusIconModel {
     let Some(pkg) = proj.snapshot().package(pkg_id) else {
         return StatusIconModel::from_kind(StatusIconKind::Unknown);
@@ -1780,23 +1720,16 @@ pub struct RowVisual {
     pub expanded: Option<bool>,
     /// Link row indented under its package.
     pub indented: bool,
-    /// Row is in the current selection.
     pub selected: bool,
-    /// Stop sign marker shown.
     pub stop_sign: bool,
-    /// Valid drop target highlight shown.
     pub drop_target: bool,
     /// Theme background token name.
     pub background_token: &'static str,
 }
 
-/// Theme token name for a normal row background.
 pub const ROW_BG_SURFACE: &str = "surface";
-/// Theme token name for alternate zebra rows.
 pub const ROW_BG_ALTERNATE: &str = "row_alternate";
-/// Theme token name for package highlighter rows.
 pub const ROW_BG_HIGHLIGHT: &str = "row_highlight";
-/// Theme token name for valid drop target rows.
 pub const ROW_BG_DROP: &str = "drop_highlight";
 
 /// Derives row metadata from the projection and optional drop target.
@@ -1878,7 +1811,6 @@ pub enum DropMode {
 pub struct DropTarget {
     /// Row that receives the drop highlight.
     pub node: NodeId,
-    /// Highlight mode.
     pub mode: DropMode,
 }
 
@@ -2077,15 +2009,10 @@ impl SkipVariant {
 /// Filtered delete variants in the Delete submenu.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum DeleteFilter {
-    /// Disabled links.
     Disabled,
-    /// Failed links.
     Failed,
-    /// Finished links.
     Finished,
-    /// Offline links.
     Offline,
-    /// Links with missing files.
     Missing,
 }
 
@@ -2125,11 +2052,8 @@ impl DeleteFilter {
 /// Typed action for a Downloads context menu entry.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum DownloadsMenuAction {
-    /// Open Add Links.
     AddLinks,
-    /// Open Add Container.
     AddContainer,
-    /// Check link status.
     CheckStatus,
     /// Inline rename (F2).
     Rename,
@@ -2137,13 +2061,9 @@ pub enum DownloadsMenuAction {
     OpenInBrowser,
     /// Open URL editor popover.
     UrlEditor,
-    /// Edit package name.
     PackageName,
-    /// Set download folder.
     SetDownloadFolder,
-    /// Set download password.
     SetDownloadPassword,
-    /// Set comment.
     SetComment,
     /// Set link/package priority (-3..=3).
     SetPriority(Priority),
@@ -2153,15 +2073,10 @@ pub enum DownloadsMenuAction {
     PluginLink(usize),
     /// Open downloaded file.
     OpenFile,
-    /// Open download directory.
     OpenDirectory,
-    /// Move rows up.
     MoveUp,
-    /// Move rows down.
     MoveDown,
-    /// Move rows to top.
     MoveTop,
-    /// Move rows to bottom.
     MoveBottom,
     /// Toggle enabled checkbox.
     ToggleEnabled,
@@ -2169,11 +2084,8 @@ pub enum DownloadsMenuAction {
     Skip,
     /// Unskip links skipped for one reason.
     Unskip(SkipVariant),
-    /// Force download.
     ForceDownload,
-    /// Set stop mark.
     SetStopMark,
-    /// Clear stop mark.
     ClearStopMark,
     /// Resume selected links.
     Resume,
@@ -2181,15 +2093,10 @@ pub enum DownloadsMenuAction {
     Reset,
     /// Merge selection to one package.
     MergeToPackage,
-    /// Split packages by host.
     SplitPackagesByHost,
-    /// Merge same-named packages.
     MergeSameNamedPackages,
-    /// Run checksum.
     RunChecksum,
-    /// Confirm hash values.
     ConfirmHashValues,
-    /// Create DLC container.
     CreateDlc,
     /// Delete selected nodes.
     DeleteSelected,
@@ -2344,7 +2251,6 @@ pub struct MenuEntry {
     pub action: Option<DownloadsMenuAction>,
     /// `rd-i18n` label key.
     pub label_key: &'static str,
-    /// Icon asset key.
     pub icon_key: Option<&'static str>,
     /// Right-aligned accelerator text.
     pub accelerator: Option<&'static str>,
@@ -2352,12 +2258,10 @@ pub struct MenuEntry {
     pub state: ActionState,
     /// Checkbox/radio state when applicable.
     pub checked: Option<bool>,
-    /// Submenu entries.
     pub children: Vec<MenuEntry>,
 }
 
 impl MenuEntry {
-    /// True when the entry opens a submenu.
     pub fn is_submenu(&self) -> bool {
         !self.children.is_empty()
     }
@@ -2375,9 +2279,7 @@ pub struct ContextMenuSection {
 /// Plugin-supplied link entry in the Plugin links submenu.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct PluginLinkItem {
-    /// `rd-i18n` label key.
     pub label_key: &'static str,
-    /// Icon asset key.
     pub icon_key: Option<&'static str>,
 }
 

@@ -85,7 +85,6 @@ impl JSonRequest {
 pub struct MyJdResponse {
     /// Echoed request id.
     pub rid: i64,
-    /// Result payload.
     pub data: Value,
     /// Digest of `data` when diff caching is active.
     #[serde(rename = "diffID", skip_serializing_if = "Option::is_none")]
@@ -129,7 +128,6 @@ pub struct ErrorResponse {
 }
 
 impl ErrorResponse {
-    /// Builds an error envelope from a protocol error.
     #[must_use]
     pub fn from_error(error: &MyJdError) -> Self {
         match error {
@@ -162,10 +160,8 @@ pub struct RsaSecretPayload {
     /// Hoster id when the secret is an account credential.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub hoster: Option<String>,
-    /// Login name.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub username: Option<String>,
-    /// Password.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub password: Option<String>,
     /// Forward-compatible extra fields.
@@ -201,8 +197,6 @@ impl RsaSecretPayload {
 /// operations for `rsajson` (P1 work).
 #[async_trait::async_trait]
 pub trait SecretPusher: Send + Sync {
-    /// Stores or applies one secret payload.
-    ///
     /// # Errors
     /// Returns [`MyJdError`] when the payload is rejected or storage fails.
     async fn push_secret(&self, payload: &RsaSecretPayload) -> Result<(), MyJdError>;

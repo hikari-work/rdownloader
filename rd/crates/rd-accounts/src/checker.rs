@@ -93,11 +93,8 @@ impl CheckState {
     }
 }
 
-/// Decides whether a non-forced/forced refresh request enqueues a check.
-///
-/// Rules: disabled accounts never check; `force` bypasses every guard; `INVALID`/`EXPIRED`
-/// are skipped unless forced; an active `TempDisabled` is skipped but an elapsed one is
-/// re-checked (even within the refresh timeout); otherwise the refresh timeout gates.
+/// Decides whether a refresh request enqueues a check; disabled accounts never check and
+/// `force` bypasses every guard, including elapsed `TempDisabled` and refresh timeout.
 pub fn should_enqueue(account: &Account, force: bool, now_ms: i64) -> bool {
     if !account.enabled {
         return false;

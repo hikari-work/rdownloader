@@ -14,7 +14,6 @@ const COOKIES_AAD: &[u8] = b"accounts.cookies";
 /// Stored account with sealed secret fields opened for the caller.
 #[derive(Debug)]
 pub struct AccountRecord {
-    /// Domain account row.
     pub account: Account,
     /// Account password (plaintext in memory, sealed at rest).
     pub password: SecretString,

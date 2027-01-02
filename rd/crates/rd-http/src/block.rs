@@ -88,15 +88,8 @@ const CLOUDFLARE_MARKERS: &[&str] = &[
     "cf_chl_opt",
 ];
 
-/// Basic Cloudflare challenge detector.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct CloudflareDetector;
-
-impl CloudflareDetector {
-    pub fn new() -> Self {
-        Self
-    }
-}
 
 impl BlockDetector for CloudflareDetector {
     fn name(&self) -> &str {
@@ -159,7 +152,7 @@ mod tests {
             ..BrowserProfile::new()
         };
         let req = RequestSpec::get(Url::parse("https://example.com/").unwrap());
-        let det = CloudflareDetector::new();
+        let det = CloudflareDetector;
         let challenge = meta(
             403,
             &[

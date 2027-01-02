@@ -38,7 +38,6 @@ pub const MATCHING_FILTER: &str = "matchingFilter";
 /// Whether [`MATCHING_FILTER`] references an accept rule.
 pub const MATCHING_FILTER_ACCEPT: &str = "matchingFilterAccept";
 
-/// Reads a string property.
 pub fn string_prop(link: &CrawledLink, key: &str) -> Option<String> {
     match link.properties.get(key) {
         Some(Value::String(s)) => Some(s.clone()),
@@ -46,7 +45,6 @@ pub fn string_prop(link: &CrawledLink, key: &str) -> Option<String> {
     }
 }
 
-/// Reads a boolean property.
 pub fn bool_prop(link: &CrawledLink, key: &str) -> Option<bool> {
     link.properties.get(key).and_then(|v| match v {
         Value::Bool(b) => Some(*b),
@@ -59,7 +57,6 @@ pub fn bool_prop(link: &CrawledLink, key: &str) -> Option<bool> {
     })
 }
 
-/// Reads an integer property.
 pub fn i64_prop(link: &CrawledLink, key: &str) -> Option<i64> {
     link.properties.get(key).and_then(|v| match v {
         Value::Number(n) => n.as_i64(),
@@ -157,7 +154,6 @@ pub fn matched_rules(link: &CrawledLink) -> Vec<RuleId> {
         .unwrap_or_default()
 }
 
-/// Priority stored on the link.
 pub fn link_priority(link: &CrawledLink) -> Option<Priority> {
     let value = link.properties.get(PRIORITY)?;
     crate::packagizer::rule::parse_priority_value(value)
