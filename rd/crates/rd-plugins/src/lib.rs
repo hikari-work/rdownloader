@@ -6,6 +6,7 @@
 
 pub mod adlinkfly;
 pub mod bilibili;
+pub mod booru_org;
 mod declarative_builtins;
 mod decrypter;
 pub mod direct_http;
@@ -62,6 +63,10 @@ fn host_plugins() -> Vec<(PluginManifest, Arc<dyn HostPlugin>)> {
             Arc::new(mediafire::MediafireCom::new()),
         ),
         (vidara::manifest(), Arc::new(vidara::VidaraTo::new())),
+        (
+            booru_org::host_manifest(),
+            Arc::new(booru_org::BooruOrgHost::new()),
+        ),
     ];
     for config in xfs::xfs_hosts() {
         plugins.push((xfs::manifest(config), Arc::new(XfsPlugin::new(config))));
@@ -78,6 +83,7 @@ fn decrypter_plugins() -> Vec<(PluginManifest, Arc<dyn DecrypterPlugin>)> {
     plugins.extend(family_overlays::builtin_decrypters());
     plugins.extend(first_wave_cloud::builtin_decrypters());
     plugins.extend(declarative_builtins::builtin_decrypters());
+    plugins.extend(booru_org::builtin_decrypters());
     plugins
 }
 
@@ -124,7 +130,7 @@ mod tests {
         let manifests = builtin_manifests();
         assert_eq!(
             manifests.len(),
-            9 + xfs_hosts().len() + decrypter_plugins().len()
+            10 + xfs_hosts().len() + decrypter_plugins().len()
         );
         for manifest in &manifests {
             assert_manifest_valid(manifest);
@@ -151,6 +157,7 @@ mod tests {
             "bilibilidecrypted.com",
             "soundclouddecrypted.com",
             "vimeo.com",
+            "tbib.org",
         ] {
             assert!(registry.host_plugin_by_id(&PluginId::hoster(id)).is_some());
         }
@@ -177,6 +184,7 @@ mod tests {
             "BadJoJoComDecrypter",
             "MightyScriptAdLinkFlyDefault",
             "PastebinComCrawler",
+            "BooruOrgCrawler",
         ] {
             assert!(registry.decrypter_by_id(&PluginId::decrypter(id)).is_some());
         }
