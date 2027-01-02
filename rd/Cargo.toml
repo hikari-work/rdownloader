@@ -97,6 +97,7 @@ axum = { version = "0.8", default-features = false, features = ["http1", "tokio"
 resvg = { version = "0.45", default-features = false }
 gpui = "0.3.0"
 gpui_platform = "0.3.0"
+roxmltree = "0.21"
 
 [profile.dev]
 debug = 0

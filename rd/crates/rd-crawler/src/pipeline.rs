@@ -273,7 +273,7 @@ fn is_media_virtual(raw: &str) -> bool {
 }
 
 fn media_virtual_plugin_id(raw: &str) -> PluginId {
-    if raw.to_ascii_lowercase().starts_with("m3u8://") {
+    if is_media_virtual(raw) {
         PluginId::hoster("m3u8")
     } else {
         direct_http_id()
@@ -1838,14 +1838,14 @@ mod tests {
     use super::*;
 
     #[test]
-    fn virtual_media_links_route_m3u8_to_m3u8_hoster_and_dash_to_directhttp() {
+    fn virtual_media_links_route_m3u8_and_dash_to_m3u8_hoster() {
         assert_eq!(
             media_virtual_plugin_id("m3u8://https://cdn.test/master.m3u8"),
             PluginId::hoster("m3u8")
         );
         assert_eq!(
             media_virtual_plugin_id("dash://https://cdn.test/manifest.mpd"),
-            direct_http_id()
+            PluginId::hoster("m3u8")
         );
         assert!(is_media_virtual("m3u8://https://cdn.test/master.m3u8"));
         assert!(is_media_virtual("dash://https://cdn.test/manifest.mpd"));

@@ -466,6 +466,9 @@ async fn download(
     };
     let hls_url = crate::hls::hls_url(&spec.url);
     let is_hls = hls_url.is_some();
+    let dash_url = crate::dash::dash_url(&spec.url);
+    let is_dash = dash_url.is_some();
+    let is_media_manifest = is_hls || is_dash;
     if let Err(err) = std::fs::create_dir_all(folder) {
         return (io_outcome(link, &err), None);
     }
@@ -478,8 +481,8 @@ async fn download(
         .filter(|n| !n.is_empty())
         .unwrap_or_else(|| link.name.clone());
     let filename = sanitize_filename(&raw_name, &link.url);
-    let filename = if is_hls {
-        // Rename only: EXT-X-MAP fMP4 is valid MP4; pure MPEG-TS stays TS bytes under .mp4.
+    let filename = if is_media_manifest {
+        // Rename only: HLS/DASH fMP4 is valid MP4; HLS pure MPEG-TS stays TS bytes under .mp4.
         hls_output_filename(&filename)
     } else {
         filename
@@ -536,11 +539,11 @@ async fn download(
         &part_path,
         &sidecar_path,
         spec_total,
-        spec.resumeable && !is_hls,
+        spec.resumeable && !is_media_manifest,
         resume_hint,
     );
     let mut ranges = loaded.ranges;
-    let mut total = if is_hls {
+    let mut total = if is_media_manifest {
         None
     } else {
         spec_total.or(loaded.bytes_total)
@@ -579,7 +582,7 @@ async fn download(
         }
     } else {
         ranges.reset();
-        total = if is_hls { None } else { spec_total };
+        total = if is_media_manifest { None } else { spec_total };
         let sparse = if range_mode { total } else { None };
         match PartFile::open(&part_path, true, sparse) {
             Ok(part) => part,
@@ -613,6 +616,22 @@ async fn download(
         let _ = std::fs::remove_file(&sidecar_path);
         crate::hls::download(crate::hls::HlsJob {
             url: hls_url,
+            link_id: link.id,
+            package_id: link.package_id,
+            spec: &spec,
+            part: &part,
+            ranges: &mut ranges,
+            deps,
+            profile: &mut profile,
+            cancel,
+            last_emit_ms: &mut last_emit_ms,
+        })
+        .await
+    } else if let Some(dash_url) = dash_url {
+        link.resumeable = Some(false);
+        let _ = std::fs::remove_file(&sidecar_path);
+        crate::dash::download(crate::dash::DashJob {
+            url: dash_url,
             link_id: link.id,
             package_id: link.package_id,
             spec: &spec,
@@ -2580,6 +2599,275 @@ mod tests {
                 assert!(*bytes_loaded > 0 && *bytes_loaded < data.len() as u64);
             }
             other => panic!("expected stopped HLS download, got {other:?}"),
+        }
+        assert!(!folder.join("video.mp4").exists());
+        assert!(folder.join("video.mp4.part").exists());
+    }
+
+    #[tokio::test]
+    async fn dash_segment_template_selects_highest_bandwidth_and_concatenates_init_then_segments() {
+        let home = TempHome::new().unwrap();
+        let init_data = b"DASH-INIT".to_vec();
+        let seg_data = b"DASH-SEG".to_vec();
+        let init_server = FixtureServer::start(init_data.clone(), false);
+        let seg_server = FixtureServer::start(seg_data.clone(), false);
+        let low_server = FixtureServer::start(b"LOW".to_vec(), false);
+        let mpd_text = format!(
+            r#"<MPD type="static" mediaPresentationDuration="PT4S">
+  <Period>
+    <AdaptationSet>
+      <Representation id="low" bandwidth="500000">
+        <SegmentTemplate duration="2000" timescale="1000" startNumber="3" media="{}"/>
+      </Representation>
+      <Representation id="high" bandwidth="2000000">
+        <SegmentTemplate duration="2000" timescale="1000" startNumber="3" initialization="{}" media="{}"/>
+      </Representation>
+    </AdaptationSet>
+  </Period>
+</MPD>"#,
+            low_server.url("low-$Number$.m4s"),
+            init_server.url("init-$RepresentationID$-$Bandwidth$.mp4"),
+            seg_server.url("seg-$Number%03d$.m4s"),
+        );
+        let manifest = FixtureServer::start(mpd_text.into_bytes(), false);
+        let events = EventBus::new(256);
+        let mut rx = events.subscribe();
+        let clock = FixedClock::shared(85_000);
+        let deps = Arc::new(task_deps(&home, events, clock, base_config(1)).1);
+        let mut link = direct_link(&manifest.url("manifest.mpd"), 0);
+        link.name = "video.mp4".to_string();
+        let folder = home.path("dl");
+        let result = run_link_task(
+            direct_input(link, folder.clone()),
+            deps,
+            CancellationToken::new(),
+        )
+        .await;
+        let final_len = (init_data.len() + seg_data.len() * 2) as u64;
+        match &result.outcome {
+            TaskOutcome::Finished {
+                final_path,
+                bytes_loaded,
+                ..
+            } => {
+                assert_eq!(final_path, &folder.join("video.mp4"));
+                assert_eq!(*bytes_loaded, final_len);
+            }
+            other => panic!("expected finished DASH download, got {other:?}"),
+        }
+        let mut expected = init_data;
+        expected.extend_from_slice(&seg_data);
+        expected.extend_from_slice(&seg_data);
+        assert_eq!(std::fs::read(folder.join("video.mp4")).unwrap(), expected);
+        assert!(!folder.join("video.mp4.part").exists());
+        assert_eq!(result.link.resumeable, Some(false));
+        assert_eq!(init_server.requests().len(), 1);
+        assert_eq!(init_server.requests()[0].path, "/init-high-2000000.mp4");
+        let seg_requests = seg_server.requests();
+        assert_eq!(seg_requests.len(), 2);
+        assert!(
+            seg_requests[0].path.ends_with("seg-003.m4s"),
+            "first segment path: {:?}",
+            seg_requests[0].path
+        );
+        assert!(
+            seg_requests[1].path.ends_with("seg-004.m4s"),
+            "second segment path: {:?}",
+            seg_requests[1].path
+        );
+        assert!(
+            low_server.requests().is_empty(),
+            "lower bandwidth representation must not be fetched"
+        );
+        let mut final_progress = None;
+        while let Ok(ev) = rx.try_recv() {
+            if ev.topic == topics::DOWNLOADS_PROGRESS {
+                final_progress = Some(ev);
+            }
+        }
+        let ev = final_progress.expect("progress event");
+        assert_eq!(ev.payload["bytes_loaded"], final_len);
+        assert_eq!(ev.payload["bytes_total"], final_len);
+    }
+
+    #[tokio::test]
+    async fn dash_segment_list_concatenates_initialization_and_segments_from_dash_virtual_spec() {
+        let home = TempHome::new().unwrap();
+        let init_data = b"LIST-INIT".to_vec();
+        let seg1_data = b"LIST-SEG1".to_vec();
+        let seg2_data = b"LIST-SEG2".to_vec();
+        let init = FixtureServer::start(init_data.clone(), false);
+        let seg1 = FixtureServer::start(seg1_data.clone(), false);
+        let seg2 = FixtureServer::start(seg2_data.clone(), false);
+        let mpd_text = format!(
+            r#"<MPD type="static" mediaPresentationDuration="PT2S">
+  <Period>
+    <AdaptationSet>
+      <Representation id="v" bandwidth="1000">
+        <SegmentList>
+          <Initialization sourceURL="{}"/>
+          <SegmentURL media="{}"/>
+          <SegmentURL media="{}"/>
+        </SegmentList>
+      </Representation>
+    </AdaptationSet>
+  </Period>
+</MPD>"#,
+            init.url("init.mp4"),
+            seg1.url("seg1.m4s"),
+            seg2.url("seg2.m4s"),
+        );
+        let manifest = FixtureServer::start(mpd_text.into_bytes(), false);
+        let events = EventBus::new(128);
+        let clock = FixedClock::shared(86_000);
+        let deps = Arc::new(task_deps(&home, events, clock.clone(), base_config(1)).1);
+        let id = PluginId::hoster("testplugin");
+        let mut spec = DownloadableSpec::new(format!("dash://{}", manifest.url("manifest.mpd")));
+        spec.filename = Some("video".to_string());
+        spec.resumeable = false;
+        let plugin: Arc<dyn HostPlugin> = Arc::new(TestPlugin {
+            id: id.clone(),
+            spec,
+            error: None,
+        });
+        let cx = Arc::new(plugin_ctx(&id, clock, home.path("tmp")));
+        let mut link = DownloadLink::new(
+            LinkId(12),
+            PackageId(1),
+            "https://vidara.test/v/abc".to_string(),
+            id,
+            10,
+        );
+        link.name = "video".to_string();
+        let folder = home.path("dl");
+        let result = run_link_task(
+            TaskInput {
+                link,
+                folder: folder.clone(),
+                plugin: Some(plugin),
+                plugin_ctx: Some(cx),
+                account: None,
+                resume_hint: None,
+            },
+            deps,
+            CancellationToken::new(),
+        )
+        .await;
+        let final_len = (init_data.len() + seg1_data.len() + seg2_data.len()) as u64;
+        match &result.outcome {
+            TaskOutcome::Finished {
+                final_path,
+                bytes_loaded,
+                ..
+            } => {
+                assert_eq!(final_path, &folder.join("video.mp4"));
+                assert_eq!(*bytes_loaded, final_len);
+            }
+            other => panic!("expected finished DASH list download, got {other:?}"),
+        }
+        let mut expected = init_data;
+        expected.extend_from_slice(&seg1_data);
+        expected.extend_from_slice(&seg2_data);
+        assert_eq!(std::fs::read(folder.join("video.mp4")).unwrap(), expected);
+        assert_eq!(manifest.requests().len(), 1);
+        assert_eq!(init.requests().len(), 1);
+        assert_eq!(seg1.requests().len(), 1);
+        assert_eq!(seg2.requests().len(), 1);
+    }
+
+    #[tokio::test]
+    async fn dash_dynamic_manifest_fails_with_clear_message_and_no_final_file() {
+        let home = TempHome::new().unwrap();
+        let mpd_text = r#"<MPD type="dynamic" mediaPresentationDuration="PT4S"><Period><AdaptationSet><Representation id="v" bandwidth="1"><SegmentList><SegmentURL media="a.m4s"/></SegmentList></Representation></AdaptationSet></Period></MPD>"#;
+        let manifest = FixtureServer::start(mpd_text.as_bytes().to_vec(), false);
+        let events = EventBus::new(128);
+        let clock = FixedClock::shared(87_000);
+        let deps = Arc::new(task_deps(&home, events, clock, base_config(1)).1);
+        let mut link = direct_link(&manifest.url("manifest.mpd"), 0);
+        link.name = "video.mp4".to_string();
+        let folder = home.path("dl");
+        let result = run_link_task(
+            direct_input(link, folder.clone()),
+            deps,
+            CancellationToken::new(),
+        )
+        .await;
+        match &result.outcome {
+            TaskOutcome::Failed { message, .. } => {
+                assert!(
+                    message.contains("dynamic"),
+                    "clear failure message: {message}"
+                );
+            }
+            other => panic!("expected failed dynamic DASH, got {other:?}"),
+        }
+        assert!(!folder.join("video.mp4").exists());
+        assert_eq!(manifest.requests().len(), 1);
+    }
+
+    #[tokio::test]
+    async fn dash_segment_base_only_fails_with_clear_message_and_no_final_file() {
+        let home = TempHome::new().unwrap();
+        let mpd_text = r#"<MPD type="static" mediaPresentationDuration="PT4S"><Period><AdaptationSet><Representation id="v" bandwidth="1"><SegmentBase indexRange="0-100"/></Representation></AdaptationSet></Period></MPD>"#;
+        let manifest = FixtureServer::start(mpd_text.as_bytes().to_vec(), false);
+        let events = EventBus::new(128);
+        let clock = FixedClock::shared(87_500);
+        let deps = Arc::new(task_deps(&home, events, clock, base_config(1)).1);
+        let mut link = direct_link(&manifest.url("manifest.mpd"), 0);
+        link.name = "video.mp4".to_string();
+        let folder = home.path("dl");
+        let result = run_link_task(
+            direct_input(link, folder.clone()),
+            deps,
+            CancellationToken::new(),
+        )
+        .await;
+        match &result.outcome {
+            TaskOutcome::Failed { message, .. } => {
+                assert!(
+                    message.contains("SegmentBase"),
+                    "clear failure message: {message}"
+                );
+            }
+            other => panic!("expected failed SegmentBase DASH, got {other:?}"),
+        }
+        assert!(!folder.join("video.mp4").exists());
+        assert_eq!(manifest.requests().len(), 1);
+    }
+
+    #[tokio::test]
+    async fn dash_cancel_mid_segment_stops_and_keeps_part_without_final_file() {
+        let home = TempHome::new().unwrap();
+        let data = pattern_bytes(512 * 1024);
+        let segment =
+            FixtureServer::with_throttle(data.clone(), false, 16 * 1024, Duration::from_millis(1));
+        let mpd_text = format!(
+            r#"<MPD type="static" mediaPresentationDuration="PT2S"><Period><AdaptationSet><Representation id="v" bandwidth="1"><SegmentList><SegmentURL media="{}"/></SegmentList></Representation></AdaptationSet></Period></MPD>"#,
+            segment.url("seg.m4s")
+        );
+        let manifest = FixtureServer::start(mpd_text.into_bytes(), false);
+        let events = EventBus::new(512);
+        let clock = FixedClock::shared(88_000);
+        let cancel = CancellationToken::new();
+        let mut deps = task_deps(&home, events, clock, base_config(1)).1;
+        deps.progress_hook = Some({
+            let cancel = cancel.clone();
+            Arc::new(move |progress: LinkProgress| {
+                if progress.bytes_loaded > 0 {
+                    cancel.cancel();
+                }
+            })
+        });
+        let deps = Arc::new(deps);
+        let mut link = direct_link(&manifest.url("cancel.mpd"), 0);
+        link.name = "video.mp4".to_string();
+        let folder = home.path("dl");
+        let result = run_link_task(direct_input(link, folder.clone()), deps, cancel).await;
+        match &result.outcome {
+            TaskOutcome::Stopped { bytes_loaded } => {
+                assert!(*bytes_loaded > 0 && *bytes_loaded < data.len() as u64);
+            }
+            other => panic!("expected stopped DASH download, got {other:?}"),
         }
         assert!(!folder.join("video.mp4").exists());
         assert!(folder.join("video.mp4.part").exists());

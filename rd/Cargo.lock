@@ -5037,6 +5037,7 @@ version = "0.1.0"
 dependencies = [
  "clap",
  "libc",
+ "rd-config",
  "rd-core",
  "rd-host",
  "rusqlite",
@@ -5067,6 +5068,7 @@ dependencies = [
  "rd-plugin-api",
  "rd-store",
  "regex",
+ "roxmltree 0.21.3",
  "serde",
  "serde_json",
  "sha1",

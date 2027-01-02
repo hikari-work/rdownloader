@@ -1,7 +1,8 @@
-//! `hoster:m3u8` host plugin for `m3u8://` virtual child links emitted by `GenericM3u8Decrypter`.
+//! `hoster:m3u8` host plugin for `m3u8://` and `dash://` virtual child links emitted by crawler.
 //!
-//! The virtual link wraps the real playlist URL (`m3u8://https://host/master.m3u8`). The engine
-//! detects HLS from the resolved `DownloadableSpec.url`; this hoster only unwraps the prefix.
+//! The virtual link wraps the real manifest URL (`m3u8://https://host/master.m3u8` or
+//! `dash://https://host/manifest.mpd`). The engine detects HLS/DASH from the resolved
+//! `DownloadableSpec.url`; this hoster only unwraps the prefix.
 
 use async_trait::async_trait;
 use rd_core::{hls_output_filename, Availability, DownloadLink, PluginId};
@@ -28,7 +29,7 @@ pub fn manifest() -> PluginManifest {
             sha256: None,
         },
         hosts: Vec::new(),
-        url_patterns: vec![r"^m3u8://".to_string()],
+        url_patterns: vec![r"^m3u8://".to_string(), r"^dash://".to_string()],
         extensions: Vec::new(),
         features: PluginFeatures::GENERIC | PluginFeatures::INTERNAL,
         max_concurrent: None,
@@ -38,12 +39,17 @@ pub fn manifest() -> PluginManifest {
     }
 }
 
-/// Strip the `m3u8://` prefix and restore the nested scheme colon lost to URL normalization.
+/// Strip the `m3u8://` or `dash://` prefix and restore the nested scheme colon lost to URL normalization.
 fn inner_url(raw: &str) -> Option<String> {
     let trimmed = raw.trim();
     let stripped = if trimmed
         .get(..7)
         .is_some_and(|prefix| prefix.eq_ignore_ascii_case("m3u8://"))
+    {
+        &trimmed[7..]
+    } else if trimmed
+        .get(..7)
+        .is_some_and(|prefix| prefix.eq_ignore_ascii_case("dash://"))
     {
         &trimmed[7..]
     } else {
@@ -157,6 +163,7 @@ mod tests {
         let validated = assert_manifest_valid(&manifest());
         assert_eq!(validated.id, PluginId::hoster("m3u8"));
         assert!(validated.matches_url(&Url::parse("m3u8://https://cdn.test/master.m3u8").unwrap()));
+        assert!(validated.matches_url(&Url::parse("dash://https://cdn.test/manifest.mpd").unwrap()));
         assert!(!validated.matches_url(&Url::parse("https://cdn.test/master.m3u8").unwrap()));
     }
 
@@ -220,6 +227,22 @@ mod tests {
             .await
             .expect("handle");
         assert_eq!(spec.filename.as_deref(), Some("ep.1.mp4"));
+    }
+
+    #[tokio::test]
+    async fn handle_strips_dash_prefix_and_repairs_nested_scheme() {
+        let plugin = M3u8Host::new();
+        let harness = new_harness();
+        let mut link = harness.link("DASH://https//cdn.test/manifest.mpd?token=1");
+        link.name = "episode 1".to_string();
+        let spec = harness
+            .handle(&plugin, &mut link, None)
+            .await
+            .expect("handle");
+        assert_eq!(spec.url, "https://cdn.test/manifest.mpd?token=1");
+        assert_eq!(spec.filename.as_deref(), Some("episode 1.mp4"));
+        assert!(!spec.resumeable);
+        assert_eq!(link.name, "episode 1.mp4");
     }
 
     #[tokio::test]
