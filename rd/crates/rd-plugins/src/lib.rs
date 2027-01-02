@@ -5,6 +5,7 @@
 //! declarative decrypters. All manifests validate; [`registry`] builds the immutable snapshot.
 
 pub mod adlinkfly;
+pub mod bilibili;
 mod declarative_builtins;
 mod decrypter;
 pub mod direct_http;
@@ -21,7 +22,9 @@ pub mod mediafire;
 pub mod pastebin;
 pub mod porn_embed;
 pub mod safe_linking;
+pub mod soundcloud;
 pub mod vidara;
+pub mod vimeo;
 pub mod xfs;
 pub mod xfs_folder;
 pub mod yeti_folder;
@@ -47,6 +50,12 @@ fn host_plugins() -> Vec<(PluginManifest, Arc<dyn HostPlugin>)> {
             fallback::update_required_manifest(),
             Arc::new(UpdateRequired::new()),
         ),
+        (bilibili::manifest(), Arc::new(bilibili::BilibiliCom::new())),
+        (
+            soundcloud::manifest(),
+            Arc::new(soundcloud::SoundcloudCom::new()),
+        ),
+        (vimeo::manifest(), Arc::new(vimeo::VimeoCom::new())),
         (m3u8_host::manifest(), Arc::new(m3u8_host::M3u8Host::new())),
         (
             mediafire::manifest(),
@@ -115,7 +124,7 @@ mod tests {
         let manifests = builtin_manifests();
         assert_eq!(
             manifests.len(),
-            6 + xfs_hosts().len() + decrypter_plugins().len()
+            9 + xfs_hosts().len() + decrypter_plugins().len()
         );
         for manifest in &manifests {
             assert_manifest_valid(manifest);
@@ -132,7 +141,17 @@ mod tests {
         assert!(registry
             .host_plugin_by_id(&PluginId::hoster("updaterequired"))
             .is_some());
-        for id in ["m3u8", "mediafire.com", "vidara.to"] {
+        assert!(registry
+            .host_plugin_by_id(&PluginId::hoster("bilibilidecrypted.com"))
+            .is_some());
+        for id in [
+            "m3u8",
+            "mediafire.com",
+            "vidara.to",
+            "bilibilidecrypted.com",
+            "soundclouddecrypted.com",
+            "vimeo.com",
+        ] {
             assert!(registry.host_plugin_by_id(&PluginId::hoster(id)).is_some());
         }
         assert!(registry
@@ -199,6 +218,15 @@ mod tests {
                 ("https://www.anafast.org/file/xyz789", "hoster:anafast.org"),
                 ("https://anonfile.de/file/qwerty", "hoster:anonfile.de"),
                 ("https://example.test/some/file.iso", "hoster:directhttp"),
+                (
+                    "https://bilibilidecrypted.com/170000000000000",
+                    "hoster:bilibilidecrypted.com",
+                ),
+                (
+                    "https://soundclouddecrypted.com/user/song-123",
+                    "hoster:soundclouddecrypted.com",
+                ),
+                ("https://vimeo.com/123456789", "hoster:vimeo.com"),
                 ("http://example.test/file.iso", "hoster:directhttp"),
                 (
                     "https://up-4.net/folder/123/report",

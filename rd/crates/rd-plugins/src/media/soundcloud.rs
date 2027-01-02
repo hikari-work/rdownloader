@@ -383,6 +383,22 @@ fn parse_file_info(link: &mut CrawledLink, track: &Value, creds: &Credentials) {
         link.properties
             .insert("state".to_string(), Value::String(state));
     }
+    link.properties.insert(
+        "client_id".to_string(),
+        Value::String(creds.client_id.clone()),
+    );
+    link.properties.insert(
+        "app_version".to_string(),
+        Value::String(creds.app_version.clone()),
+    );
+    if let Some(authorization) =
+        json_string(track, "track_authorization").filter(|value| !value.is_empty())
+    {
+        link.properties.insert(
+            "track_authorization".to_string(),
+            Value::String(authorization),
+        );
+    }
     if !title.is_empty() {
         link.availability = Availability::Online;
     }
