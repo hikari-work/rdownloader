@@ -310,7 +310,7 @@ fn next_entry<R: Read>(
             b'0' | 0 | b'5' => {
                 let is_dir = typeflag == b'5';
                 let raw_name = field_string(&block[0..100], "entry name")?;
-                let prefix = if block[257..263].starts_with(b"ustar") {
+                let prefix = if block[257..263] == *b"ustar\0" {
                     field_string(&block[345..500], "entry prefix")?
                 } else {
                     String::new()
