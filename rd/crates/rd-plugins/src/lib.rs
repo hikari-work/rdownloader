@@ -6,6 +6,7 @@
 
 pub mod adlinkfly;
 pub mod bilibili;
+pub mod comic_walker;
 mod declarative_builtins;
 mod decrypter;
 pub mod direct_http;
@@ -71,6 +72,10 @@ fn host_plugins() -> Vec<(PluginManifest, Arc<dyn HostPlugin>)> {
 
 fn decrypter_plugins() -> Vec<(PluginManifest, Arc<dyn DecrypterPlugin>)> {
     let mut plugins = decrypter::builtin_decrypters();
+    plugins.push((
+        comic_walker::manifest(),
+        Arc::new(comic_walker::ComicWalkerCom::new()),
+    ));
     plugins.extend(xfs_folder::builtin_decrypters());
     plugins.extend(yeti_folder::builtin_decrypters());
     plugins.extend(safe_linking::builtin_decrypters());
