@@ -16,6 +16,7 @@ pub mod first_wave_cloud;
 mod html;
 mod http_util;
 pub mod inventory;
+pub mod kvs;
 pub mod m3u8_host;
 pub mod media;
 pub mod mediafire;
@@ -66,6 +67,7 @@ fn host_plugins() -> Vec<(PluginManifest, Arc<dyn HostPlugin>)> {
     for config in xfs::xfs_hosts() {
         plugins.push((xfs::manifest(config), Arc::new(XfsPlugin::new(config))));
     }
+    plugins.extend(kvs::builtin_host_plugins());
     plugins
 }
 
@@ -124,7 +126,7 @@ mod tests {
         let manifests = builtin_manifests();
         assert_eq!(
             manifests.len(),
-            9 + xfs_hosts().len() + decrypter_plugins().len()
+            9 + xfs_hosts().len() + kvs::kvs_hosts().len() + decrypter_plugins().len()
         );
         for manifest in &manifests {
             assert_manifest_valid(manifest);
@@ -206,6 +208,11 @@ mod tests {
                 .host_plugin_by_id(&PluginId::hoster(config.host))
                 .is_some());
         }
+        for config in kvs::kvs_hosts() {
+            assert!(registry
+                .host_plugin_by_id(&PluginId::hoster(config.host))
+                .is_some());
+        }
     }
 
     #[test]
@@ -217,6 +224,11 @@ mod tests {
                 ("https://apkadmin.com/file/abc123", "hoster:apkadmin.com"),
                 ("https://www.anafast.org/file/xyz789", "hoster:anafast.org"),
                 ("https://anonfile.de/file/qwerty", "hoster:anonfile.de"),
+                (
+                    "https://www.kvs-demo.com/video/2188/easy/",
+                    "hoster:kvs-demo.com",
+                ),
+                ("https://kvs-demo.com/embed/2188", "hoster:kvs-demo.com"),
                 ("https://example.test/some/file.iso", "hoster:directhttp"),
                 (
                     "https://bilibilidecrypted.com/170000000000000",
