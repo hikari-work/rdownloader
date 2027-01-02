@@ -88,6 +88,12 @@ pub fn xfs_hosts() -> &'static [XfsHostConfig] {
             folder_pattern: r"^https?://(?:www\.)?datavaults\.co/(?:folder|users)/([^/?#]+)/?$",
         },
         XfsHostConfig {
+            host: "ddownload.com",
+            name: "DdownloadCom",
+            file_pattern: r"^https?://(?:www\.)?ddownload\.com/(?:file/([a-z0-9]{6,})|(?:d|e)/([A-Za-z0-9]+)|embed-([a-z0-9]{12})\.html|([a-z0-9]{12}))(?:\.html|/[^/?#]+(?:\.html)?)?/?$",
+            folder_pattern: r"^https?://(?:www\.)?ddownload\.com/(?:(?:folder|users)/[^/?#]+(?:/[^/?#]+)?|f/[a-z0-9]{32})/?$",
+        },
+        XfsHostConfig {
             host: "desiupload.co",
             name: "DesiuploadCo",
             file_pattern: r"^https?://(?:www\.)?desiupload\.co/(?:file/)?([a-z0-9]{6,})/?$",
@@ -118,10 +124,40 @@ pub fn xfs_hosts() -> &'static [XfsHostConfig] {
             folder_pattern: r"^https?://(?:www\.)?easybytez\.org/(?:folder|users)/([^/?#]+)/?$",
         },
         XfsHostConfig {
+            host: "filejoker.net",
+            name: "FilejokerNet",
+            file_pattern: r"^https?://(?:www\.)?filejoker\.net/(?:file/([a-z0-9]{6,})|(?:d|e)/([A-Za-z0-9]+)|embed-([a-z0-9]{12})\.html|([a-z0-9]{12}))(?:\.html|/[^/?#]+(?:\.html)?)?/?$",
+            folder_pattern: r"^https?://(?:www\.)?filejoker\.net/(?:(?:folder|users)/[^/?#]+(?:/[^/?#]+)?|f/[a-z0-9]{32})/?$",
+        },
+        XfsHostConfig {
+            host: "katfile.com",
+            name: "KatfileCom",
+            file_pattern: r"^https?://(?:www\.)?katfile\.com/(?:file/([a-z0-9]{6,})|(?:d|e)/([A-Za-z0-9]+)|embed-([a-z0-9]{12})\.html|([a-z0-9]{12}))(?:\.html|/[^/?#]+(?:\.html)?)?/?$",
+            folder_pattern: r"^https?://(?:www\.)?katfile\.com/(?:(?:folder|users)/[^/?#]+(?:/[^/?#]+)?|f/[a-z0-9]{32})/?$",
+        },
+        XfsHostConfig {
+            host: "mega4upload.net",
+            name: "Mega4upCom",
+            file_pattern: r"^https?://(?:www\.)?mega4upload\.net/(?:file/([a-z0-9]{6,})|(?:d|e)/([A-Za-z0-9]+)|embed-([a-z0-9]{12})\.html|([a-z0-9]{12}))(?:\.html|/[^/?#]+(?:\.html)?)?/?$",
+            folder_pattern: r"^https?://(?:www\.)?mega4upload\.net/(?:(?:folder|users)/[^/?#]+(?:/[^/?#]+)?|f/[a-z0-9]{32})/?$",
+        },
+        XfsHostConfig {
             host: "megadb.net",
             name: "MegadbNet",
             file_pattern: r"^https?://(?:www\.)?megadb\.net/(?:file/)?([a-z0-9]{6,})/?$",
             folder_pattern: r"^https?://(?:www\.)?megadb\.net/(?:folder|users)/([^/?#]+)/?$",
+        },
+        XfsHostConfig {
+            host: "uptomega.net",
+            name: "UptomegaMe",
+            file_pattern: r"^https?://(?:www\.)?uptomega\.net/(?:file/([a-z0-9]{6,})|(?:d|e)/([A-Za-z0-9]+)|embed-([a-z0-9]{12})\.html|([a-z0-9]{12}))(?:\.html|/[^/?#]+(?:\.html)?)?/?$",
+            folder_pattern: r"^https?://(?:www\.)?uptomega\.net/(?:(?:folder|users)/[^/?#]+(?:/[^/?#]+)?|f/[a-z0-9]{32})/?$",
+        },
+        XfsHostConfig {
+            host: "usersdrive.com",
+            name: "UsersdriveCom",
+            file_pattern: r"^https?://(?:www\.)?usersdrive\.com/(?:file/([a-z0-9]{6,})|(?:d|e)/([A-Za-z0-9]+)|embed-([a-z0-9]{12})\.html|([a-z0-9]{12}))(?:\.html|/[^/?#]+(?:\.html)?)?/?$",
+            folder_pattern: r"^https?://(?:www\.)?usersdrive\.com/(?:(?:folder|users)/[^/?#]+(?:/[^/?#]+)?|f/[a-z0-9]{32})/?$",
         },
     ];
     HOSTS
@@ -775,5 +811,134 @@ mod tests {
                 "{host} file matcher matched folder url"
             );
         }
+    }
+
+    #[test]
+    fn popular_xfs_hosts_match_own_urls_and_reject_foreign_urls() {
+        use regex::Regex;
+
+        let added = [
+            ("ddownload.com", "DdownloadCom"),
+            ("filejoker.net", "FilejokerNet"),
+            ("katfile.com", "KatfileCom"),
+            ("mega4upload.net", "Mega4upCom"),
+            ("uptomega.net", "UptomegaMe"),
+            ("usersdrive.com", "UsersdriveCom"),
+        ];
+        const ID_12: &str = "abc123def456";
+        const HASH_32: &str = "0123456789abcdef0123456789abcdef";
+
+        for (host, name) in added {
+            let cfg = config(host);
+            assert_eq!(cfg.name, name);
+
+            for path in [
+                "/file/abc123".to_string(),
+                format!("/{ID_12}"),
+                format!("/{ID_12}.html"),
+                format!("/{ID_12}/report.rar.html"),
+                "/d/xyz789".to_string(),
+                format!("/embed-{ID_12}.html"),
+            ] {
+                let raw = format!("https://{host}{path}");
+                let url = Url::parse(&raw).expect("url");
+                assert_eq!(
+                    match_file_url(&url).map(|matched| matched.host),
+                    Some(host),
+                    "{raw}"
+                );
+            }
+
+            let file_re = Regex::new(cfg.file_pattern).expect("file regex");
+            let folder_re = Regex::new(cfg.folder_pattern).expect("folder regex");
+            for path in [
+                "/folder/abc123".to_string(),
+                "/users/alice".to_string(),
+                "/folder/abc123/report".to_string(),
+                format!("/f/{HASH_32}"),
+            ] {
+                let raw = format!("https://{host}{path}");
+                assert!(folder_re.is_match(&raw), "{host} folder {raw}");
+            }
+
+            for path in ["/folder/abc123", "/users/alice", "/other/abc123"] {
+                let raw = format!("https://{host}{path}");
+                assert!(!file_re.is_match(&raw), "{host} matched {raw}");
+                let url = Url::parse(&raw).expect("url");
+                assert!(
+                    match_file_url(&url).is_none(),
+                    "{host} file matcher matched {raw}"
+                );
+            }
+            for raw in [
+                "https://example.test/file/abc123".to_string(),
+                format!("https://{host}.evil.test/file/abc123"),
+            ] {
+                assert!(!file_re.is_match(&raw), "{host} matched foreign {raw}");
+            }
+            assert!(!folder_re.is_match(&format!("https://{host}/file/abc123")));
+            assert!(!folder_re.is_match("https://example.test/folder/abc123"));
+            assert!(!folder_re.is_match(&format!("https://{host}.evil.test/folder/abc123")));
+        }
+    }
+
+    #[tokio::test]
+    async fn usersdrive_handle_free_resolves_form_and_maps_offline() {
+        let plugin = XfsPlugin::new(config("usersdrive.com"));
+        let page = r#"<html><head><title>report.zip - Usersdrive</title></head><body>
+<h1>report.zip</h1>
+<div class="file_size">Size: 2 MB</div>
+<form method="post" action="/download/abc123def456">
+<input type="hidden" name="op" value="download1"/>
+<input type="hidden" name="id" value="abc123def456"/>
+<input type="submit" name="method_free" value="Free Download"/>
+</form></body></html>"#;
+        let harness = PluginTestHarness::new(plugin.id().clone(), PluginEnvironment::Download);
+        harness.expect(
+            Method::Get,
+            "https://usersdrive.com/abc123def456.html",
+            FixtureResponse::ok().text(page),
+        );
+        harness.expect(
+            Method::Post,
+            "https://usersdrive.com/download/abc123def456",
+            FixtureResponse::new(302).location("https://usersdrive.com/d/final/report.zip"),
+        );
+        harness.expect(
+            Method::Get,
+            "https://usersdrive.com/d/final/report.zip",
+            FixtureResponse::ok()
+                .header(
+                    "Content-Disposition",
+                    "attachment; filename=\"server-name.zip\"",
+                )
+                .header("Content-Length", "999"),
+        );
+        let mut link = harness.link("https://usersdrive.com/abc123def456.html");
+        let spec = harness
+            .handle(&plugin, &mut link, None)
+            .await
+            .expect("handle");
+        assert_eq!(spec.url, "https://usersdrive.com/d/final/report.zip");
+        assert_eq!(spec.filename.as_deref(), Some("report.zip"));
+        assert_eq!(spec.size, Some(2 * 1024 * 1024));
+        assert_eq!(link.name, "report.zip");
+        assert_eq!(link.size, Some(2 * 1024 * 1024));
+        assert_eq!(link.availability, Availability::Online);
+        harness.assert_all_consumed();
+
+        let offline = PluginTestHarness::new(plugin.id().clone(), PluginEnvironment::Download);
+        offline.expect(
+            Method::Get,
+            "https://usersdrive.com/abc123def456.html",
+            FixtureResponse::new(404),
+        );
+        let mut link = offline.link("https://usersdrive.com/abc123def456.html");
+        let err = offline
+            .handle(&plugin, &mut link, None)
+            .await
+            .expect_err("offline");
+        assert_eq!(err.kind, PluginErrorKind::Offline);
+        offline.assert_all_consumed();
     }
 }
