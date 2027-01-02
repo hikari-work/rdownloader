@@ -30,6 +30,7 @@ pub mod media;
 pub mod mediafire;
 pub mod mixcloud;
 pub mod moddb;
+pub mod odysee;
 pub mod pastebin;
 pub mod porn_embed;
 pub mod safe_linking;
@@ -77,6 +78,7 @@ fn host_plugins() -> Vec<(PluginManifest, Arc<dyn HostPlugin>)> {
             Arc::new(mediafire::MediafireCom::new()),
         ),
         (gdrive::manifest(), Arc::new(gdrive::GoogleDrive::new())),
+        (odysee::manifest(), Arc::new(odysee::OdyseeCom::new())),
         (vidara::manifest(), Arc::new(vidara::VidaraTo::new())),
         (mixcloud::manifest(), Arc::new(mixcloud::MixCloudCom::new())),
         (
@@ -170,7 +172,7 @@ mod tests {
         let manifests = builtin_manifests();
         assert_eq!(
             manifests.len(),
-            15 + xfs_hosts().len()
+            16 + xfs_hosts().len()
                 + hosters::builtin_hosters().len()
                 + kvs::kvs_hosts().len()
                 + yeti_hosts().len()
