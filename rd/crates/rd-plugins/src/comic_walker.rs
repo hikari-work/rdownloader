@@ -103,25 +103,26 @@ fn legacy_unescape(input: &str) -> String {
 
 /// Legacy `PluginJSonUtils.getJson(source, key, true)`.
 fn legacy_json_string(source: &str, key: &str) -> Option<String> {
-    const VALUE: &str =
-        r#"(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'|(-?\d+(?:\.\d+)?|true|false|null|![01]))"#;
+    const PRIMITIVE: &str = r"(![01]|-?\d+(?:\.\d+)?|true|false|null)";
+    const DOUBLE_STRING: &str = r#""((?:[^"\\]|\\.)*)""#;
+    const SINGLE_STRING: &str = r"'((?:[^'\\]|\\.)*)'";
     let key = regex::escape(key);
+    let double = format!("\"{key}\"[ \t]*:[ \t]*");
+    let unquoted = format!("[^A-Za-z0-9_\\-]+{key}[ \t]*:[ \t]*");
+    let single = format!("'{key}'[ \t]*:[ \t]*");
     let patterns = [
-        format!("\"{key}\"[ \t]*:[ \t]*{VALUE}"),
-        format!("'{key}'[ \t]*:[ \t]*{VALUE}"),
-        format!("[^A-Za-z0-9_\\-]+{key}[ \t]*:[ \t]*{VALUE}"),
+        format!("{double}{PRIMITIVE}"),
+        format!("{double}{DOUBLE_STRING}"),
+        format!("{unquoted}{PRIMITIVE}"),
+        format!("{unquoted}{DOUBLE_STRING}"),
+        format!("{single}{PRIMITIVE}"),
+        format!("{single}{SINGLE_STRING}"),
     ];
     for pattern in patterns {
         let regex = Regex::new(&pattern).expect("comic walker json key regex is valid");
-        let Some(caps) = regex.captures(source) else {
-            continue;
-        };
-        let raw = caps
-            .get(1)
-            .or_else(|| caps.get(2))
-            .or_else(|| caps.get(3))?
-            .as_str();
-        return Some(legacy_unescape(raw));
+        if let Some(raw) = regex.captures(source).and_then(|caps| caps.get(1)) {
+            return Some(legacy_unescape(raw.as_str()));
+        }
     }
     None
 }
@@ -320,9 +321,18 @@ mod tests {
             Some("123".to_string())
         );
         assert_eq!(
-            legacy_json_string("{episode_id:'abc'}", "episode_id"),
+            legacy_json_string("{'episode_id':'abc'}", "episode_id"),
             Some("abc".to_string())
         );
+        assert_eq!(
+            legacy_json_string(r#"{x:1,episode_id:"xyz"}"#, "episode_id"),
+            Some("xyz".to_string())
+        );
+        assert_eq!(
+            legacy_json_string("x episode_id:7", "episode_id"),
+            Some("7".to_string())
+        );
+        assert_eq!(legacy_json_string("{episode_id:'abc'}", "episode_id"), None);
         assert_eq!(legacy_json_string(r#"{"other":1}"#, "episode_id"), None);
         assert_eq!(
             legacy_json_string(r#"{"episode_id":null}"#, "episode_id"),
