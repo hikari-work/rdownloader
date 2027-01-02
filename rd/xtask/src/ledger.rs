@@ -238,6 +238,10 @@ const NATIVE_DECRYPTERS: &[(&str, &str)] = &[
     ("jd.plugins.decrypter.UnknownPornScript8Crawler", "native family overlay decrypter:UnknownPornScript8Crawler; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests"),
     ("jd.plugins.decrypter.WildPornstarsComCrawler", "native family overlay decrypter:WildPornstarsComCrawler; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests"),
     ("jd.plugins.decrypter.XxxBunkerCom", "native family overlay decrypter:XxxBunkerCom; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests"),
+    (
+        "jd.plugins.decrypter.ModDbComDecrypter",
+        "native built-in decrypter:ModDbComDecrypter; moddb.com game/mod/engine/group page and single-item flows with legacy mirror-page lookup and offline fixture tests",
+    ),
 ];
 
 /// Decrypters explicitly unsupported after source evidence review (not pending).

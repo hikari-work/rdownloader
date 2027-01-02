@@ -19,6 +19,7 @@ pub mod inventory;
 pub mod m3u8_host;
 pub mod media;
 pub mod mediafire;
+pub mod moddb;
 pub mod pastebin;
 pub mod porn_embed;
 pub mod safe_linking;
@@ -62,6 +63,7 @@ fn host_plugins() -> Vec<(PluginManifest, Arc<dyn HostPlugin>)> {
             Arc::new(mediafire::MediafireCom::new()),
         ),
         (vidara::manifest(), Arc::new(vidara::VidaraTo::new())),
+        (moddb::hoster_manifest(), Arc::new(moddb::ModDbCom::new())),
     ];
     for config in xfs::xfs_hosts() {
         plugins.push((xfs::manifest(config), Arc::new(XfsPlugin::new(config))));
@@ -77,6 +79,7 @@ fn decrypter_plugins() -> Vec<(PluginManifest, Arc<dyn DecrypterPlugin>)> {
     plugins.extend(media::builtin_decrypters());
     plugins.extend(family_overlays::builtin_decrypters());
     plugins.extend(first_wave_cloud::builtin_decrypters());
+    plugins.extend(moddb::builtin_decrypters());
     plugins.extend(declarative_builtins::builtin_decrypters());
     plugins
 }
@@ -124,7 +127,7 @@ mod tests {
         let manifests = builtin_manifests();
         assert_eq!(
             manifests.len(),
-            9 + xfs_hosts().len() + decrypter_plugins().len()
+            10 + xfs_hosts().len() + decrypter_plugins().len()
         );
         for manifest in &manifests {
             assert_manifest_valid(manifest);
