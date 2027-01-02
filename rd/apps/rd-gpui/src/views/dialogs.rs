@@ -1100,6 +1100,11 @@ pub struct FolderChooserDialog {
     /// User is creating a new folder inside `path`.
     pub creating_folder: bool,
     pub new_folder_name: String,
+    /// Subdirectories of `listed_path` reported by the host.
+    pub directories: Vec<String>,
+    pub listed_path: Option<String>,
+    pub listing: bool,
+    pub listing_error: Option<&'static str>,
 }
 
 impl FolderChooserDialog {
@@ -1112,12 +1117,21 @@ impl FolderChooserDialog {
         self.path = path.into();
         self.creating_folder = false;
         self.new_folder_name.clear();
+        self.reset_listing();
     }
 
     pub fn close(&mut self) {
         self.open = false;
         self.creating_folder = false;
         self.new_folder_name.clear();
+        self.reset_listing();
+    }
+
+    fn reset_listing(&mut self) {
+        self.directories.clear();
+        self.listed_path = None;
+        self.listing = false;
+        self.listing_error = None;
     }
 
     /// Records the current path in history.
@@ -1141,19 +1155,62 @@ impl FolderChooserDialog {
         }
     }
 
-    /// Syntactic validation without filesystem checks.
-    pub fn validate(&self) -> Result<String, Vec<&'static str>> {
-        self.validate_with(|_| true)
+    /// Marks a host listing request as in flight.
+    pub fn begin_listing(&mut self) {
+        self.listing = true;
+        self.listing_error = None;
     }
 
-    /// Validates against an existing-directory predicate.
-    pub fn validate_with(
-        &self,
-        exists: impl Fn(&str) -> bool,
-    ) -> Result<String, Vec<&'static str>> {
+    /// Applies a completed directory listing for `path`.
+    pub fn apply_listing(&mut self, path: String, directories: Vec<String>) {
+        self.path = path.clone();
+        self.listed_path = Some(path);
+        self.directories = directories;
+        self.listing = false;
+        self.listing_error = None;
+    }
+
+    /// Marks the in-flight listing as failed.
+    pub fn fail_listing(&mut self, error: &'static str) {
+        self.listing = false;
+        self.listing_error = Some(error);
+    }
+
+    /// Directories only when they belong to the current path.
+    pub fn listed_directories(&self) -> &[String] {
+        if self.listed_path.as_deref() == Some(self.path.trim()) {
+            &self.directories
+        } else {
+            &[]
+        }
+    }
+
+    /// Path of a subdirectory entry of the current path.
+    pub fn child_path(&self, name: &str) -> String {
+        Path::new(self.path.trim())
+            .join(name)
+            .to_string_lossy()
+            .into_owned()
+    }
+
+    /// Parent of the current path; `None` at the filesystem root.
+    pub fn parent_path(&self) -> Option<String> {
+        let parent = Path::new(self.path.trim())
+            .parent()?
+            .to_string_lossy()
+            .into_owned();
+        if parent.is_empty() {
+            None
+        } else {
+            Some(parent)
+        }
+    }
+
+    /// Syntactic validation without filesystem checks.
+    pub fn validate(&self) -> Result<String, Vec<&'static str>> {
         let mut errors = Vec::new();
         let path = self.path.trim();
-        if path.is_empty() || path.chars().any(|c| c == '\0' || c.is_control()) || !exists(path) {
+        if path.is_empty() || path.chars().any(|c| c == '\0' || c.is_control()) {
             errors.push("dialog.folder_chooser.validation_path");
         }
         if self.creating_folder {
@@ -3496,29 +3553,19 @@ mod parity_tests {
     fn folder_new_and_merge_package_validation() {
         let mut chooser = FolderChooserDialog::new();
         assert_eq!(
-            chooser.validate_with(|_| true),
+            chooser.validate(),
             Err(vec!["dialog.folder_chooser.validation_path"])
         );
         chooser.open("/downloads");
-        assert_eq!(
-            chooser.validate_with(|path| path == "/downloads"),
-            Ok("/downloads".into())
-        );
-        assert_eq!(
-            chooser.validate_with(|_| false),
-            Err(vec!["dialog.folder_chooser.validation_path"])
-        );
+        assert_eq!(chooser.validate(), Ok("/downloads".into()));
         chooser.creating_folder = true;
         chooser.new_folder_name = "../escape".into();
         assert_eq!(
-            chooser.validate_with(|_| true),
+            chooser.validate(),
             Err(vec!["dialog.folder_chooser.validation_folder_name"])
         );
         chooser.new_folder_name = "2027".into();
-        assert_eq!(
-            chooser.validate_with(|_| true),
-            Ok("/downloads/2027".into())
-        );
+        assert_eq!(chooser.validate(), Ok("/downloads/2027".into()));
         assert_eq!(chooser.resolved_path(), "/downloads/2027");
         assert!(chooser.remember_current());
         assert_eq!(chooser.suggestions("down"), vec!["/downloads"]);
@@ -3559,6 +3606,42 @@ mod parity_tests {
         assert!(MergeMode::Existing
             .label_key()
             .starts_with("dialog.merge_package.mode."));
+    }
+
+    #[test]
+    fn folder_chooser_navigation_and_listing_state() {
+        let mut chooser = FolderChooserDialog::new();
+        chooser.open("/downloads");
+        assert_eq!(chooser.child_path("Movies"), "/downloads/Movies");
+        assert_eq!(chooser.parent_path().as_deref(), Some("/"));
+
+        chooser.begin_listing();
+        assert!(chooser.listing);
+        assert_eq!(chooser.listing_error, None);
+
+        chooser.fail_listing("dialog.folder_chooser.list_error");
+        assert!(!chooser.listing);
+        assert_eq!(
+            chooser.listing_error,
+            Some("dialog.folder_chooser.list_error")
+        );
+
+        chooser.apply_listing("/downloads".into(), vec!["A".into(), "B".into()]);
+        assert_eq!(chooser.path, "/downloads");
+        assert_eq!(chooser.listed_path.as_deref(), Some("/downloads"));
+        assert_eq!(chooser.directories, vec!["A".to_string(), "B".to_string()]);
+        assert!(!chooser.listing);
+        assert_eq!(chooser.listing_error, None);
+        assert_eq!(
+            chooser.listed_directories(),
+            &["A".to_string(), "B".to_string()]
+        );
+
+        chooser.path = "/tmp".into();
+        assert!(chooser.listed_directories().is_empty());
+
+        chooser.open("/");
+        assert_eq!(chooser.parent_path(), None);
     }
 
     #[test]

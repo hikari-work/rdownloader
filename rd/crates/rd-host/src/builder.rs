@@ -144,6 +144,23 @@ fn validate_folder(folder: &str) -> Result<String, HostError> {
     Ok(trimmed.to_string())
 }
 
+fn read_subdirectories(path: &str) -> Result<Vec<String>, HostError> {
+    if path.chars().any(|c| c == '\0' || c.is_control()) || path.trim().is_empty() {
+        return Err(HostError::Engine(ServiceError::InvalidInput(
+            "folder path is empty or contains control characters".to_string(),
+        )));
+    }
+    let mut names = Vec::new();
+    for entry in std::fs::read_dir(path.trim())? {
+        let entry = entry?;
+        if entry.path().is_dir() {
+            names.push(entry.file_name().to_string_lossy().into_owned());
+        }
+    }
+    names.sort_unstable();
+    Ok(names)
+}
+
 fn normalize_comment(comment: Option<String>) -> Option<String> {
     comment
         .map(|text| text.trim().to_string())
@@ -1608,6 +1625,11 @@ impl HostHandle {
     pub fn request_reconnect(&self) -> Result<(), HostError> {
         self.inner.request_reconnect()
     }
+
+    /// Lists the immediate subdirectories of `path` (entry names, sorted).
+    pub fn list_subdirectories(&self, path: &str) -> Result<Vec<String>, HostError> {
+        read_subdirectories(path)
+    }
 }
 
 /// Extracts matched links from a `HostSnapshot` (convenience for UI/tests).
@@ -2344,5 +2366,24 @@ mod tests {
 
         let report = host.shutdown().await;
         assert!(report.clean, "{report:?}");
+    }
+
+    #[test]
+    fn list_subdirectories_lists_only_directories_sorted() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        std::fs::create_dir(dir.path().join("zeta")).expect("zeta");
+        std::fs::create_dir(dir.path().join("Alpha")).expect("Alpha");
+        std::fs::write(dir.path().join("file.txt"), b"x").expect("file");
+        let root = dir.path().to_string_lossy().into_owned();
+
+        assert_eq!(
+            read_subdirectories(&root).expect("list"),
+            vec!["Alpha".to_string(), "zeta".to_string()]
+        );
+        assert!(read_subdirectories(&format!("{root}/missing")).is_err());
+        assert!(read_subdirectories(&format!("{root}/file.txt")).is_err());
+        assert!(read_subdirectories("").is_err());
+        assert!(read_subdirectories("  ").is_err());
+        assert!(read_subdirectories(&format!("{root}\n")).is_err());
     }
 }

@@ -20,7 +20,7 @@ use gpui::{
     TitlebarOptions, UniformListScrollHandle, Window, WindowBounds, WindowOptions,
 };
 use rd_core::units::{format_bytes, format_speed};
-use rd_core::Priority;
+use rd_core::{Priority, ServiceError};
 use rd_crawler::extract_urls;
 use rd_host::cli::apply_config;
 use rd_i18n::I18n;
@@ -636,9 +636,18 @@ enum FolderPurpose {
     ContextDownloadFolder,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum FolderRequestKind {
+    Browse,
+    Submit,
+}
+
 struct FolderChooserState {
     dialog: FolderChooserDialog,
     purpose: FolderPurpose,
+    request_id: u64,
+    pending_path: String,
+    pending_submit: bool,
 }
 
 struct RuleEditorState {
@@ -703,6 +712,7 @@ pub struct MainWindow {
     container_password_error: Option<&'static str>,
     folder_chooser: Option<FolderChooserState>,
     folder_error: Option<&'static str>,
+    folder_request_seq: u64,
     new_package: Option<NewPackageDialog>,
     new_package_error: Option<&'static str>,
     merge_dialog: Option<MergePackageDialog>,
@@ -858,6 +868,7 @@ impl MainWindow {
             container_password_error: None,
             folder_chooser: None,
             folder_error: None,
+            folder_request_seq: 0,
             new_package: None,
             new_package_error: None,
             merge_dialog: None,
@@ -1288,65 +1299,169 @@ impl MainWindow {
         cx: &mut Context<Self>,
     ) {
         let mut dialog = FolderChooserDialog::new();
-        dialog.open(path);
-        self.folder_chooser = Some(FolderChooserState { dialog, purpose });
+        dialog.open(path.clone());
+        self.folder_chooser = Some(FolderChooserState {
+            dialog,
+            purpose,
+            request_id: 0,
+            pending_path: String::new(),
+            pending_submit: false,
+        });
         self.folder_error = None;
         self.input_target = InputTarget::FolderChooserPath;
-        cx.notify();
+        self.start_folder_listing(path, FolderRequestKind::Browse, cx);
     }
 
-    fn submit_folder_chooser(&mut self, cx: &mut Context<Self>) {
+    fn start_folder_listing(
+        &mut self,
+        path: String,
+        kind: FolderRequestKind,
+        cx: &mut Context<Self>,
+    ) {
+        let trimmed = path.trim().to_owned();
+        self.folder_request_seq = self.folder_request_seq.wrapping_add(1);
+        let request_id = self.folder_request_seq;
         let Some(state) = self.folder_chooser.as_mut() else {
             return;
         };
-        let result = state.dialog.validate_with(|path| {
-            let path = path.trim();
-            if path.is_empty() {
-                return false;
-            }
-            let resolved = if state.dialog.creating_folder {
-                Path::new(path).join(state.dialog.new_folder_name.trim())
-            } else {
-                PathBuf::from(path)
-            };
-            resolved.is_dir()
-        });
+        state.request_id = request_id;
+        state.pending_path = trimmed.clone();
+        state.pending_submit = kind == FolderRequestKind::Submit;
+        state.dialog.begin_listing();
+        if kind == FolderRequestKind::Browse {
+            state.dialog.path = trimmed.clone();
+        }
+        self.folder_error = None;
+        let rx = self.bridge.list_subdirectories(trimmed);
+        cx.spawn(async move |weak, cx| {
+            let result = rx.await.unwrap_or_else(|_| {
+                Err(ServiceError::Internal(
+                    "directory listing task cancelled".to_string(),
+                ))
+            });
+            let _ = weak.update(cx, |this, cx| {
+                this.finish_folder_listing(request_id, result, cx);
+            });
+        })
+        .detach();
+        cx.notify();
+    }
+
+    fn finish_folder_listing(
+        &mut self,
+        request_id: u64,
+        result: Result<Vec<String>, ServiceError>,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(state) = self.folder_chooser.as_mut() else {
+            return;
+        };
+        if state.request_id != request_id {
+            return;
+        }
+        let pending_path = state.pending_path.clone();
+        let pending_submit = state.pending_submit;
+        if state.dialog.path.trim() != pending_path {
+            state.dialog.listing = false;
+            state.pending_submit = false;
+            cx.notify();
+            return;
+        }
         match result {
-            Ok(path) => {
+            Ok(directories) => {
+                state.dialog.apply_listing(pending_path, directories);
+                if !pending_submit {
+                    cx.notify();
+                    return;
+                }
+                let resolved = state.dialog.resolved_path();
                 let purpose = state.purpose;
                 state.dialog.remember_current();
                 self.folder_chooser = None;
                 self.folder_error = None;
                 self.input_target = InputTarget::None;
-                match purpose {
-                    FolderPurpose::AddLinksDestination => {
-                        self.add_links.destination = path;
-                        self.input_target = InputTarget::AddLinksDestination;
-                    }
-                    FolderPurpose::Settings(namespace, key) => {
-                        self.send(
-                            UiCommand::SetConfig {
-                                namespace: namespace.to_owned(),
-                                key: key.to_owned(),
-                                value: Value::String(path),
-                            },
-                            cx,
-                        );
-                    }
-                    FolderPurpose::ContextDownloadFolder => {
-                        let nodes = self.selection_nodes(self.tab == Tab::Linkgrabber);
-                        if !nodes.is_empty() {
-                            self.send(
-                                UiCommand::SetDownloadFolder {
-                                    nodes,
-                                    folder: path,
-                                },
-                                cx,
-                            );
-                        }
-                    }
+                self.apply_folder_choice(purpose, resolved, cx);
+            }
+            Err(_) => {
+                state
+                    .dialog
+                    .fail_listing("dialog.folder_chooser.list_error");
+                if pending_submit {
+                    self.folder_error = Some("dialog.folder_chooser.list_error");
                 }
                 cx.notify();
+            }
+        }
+    }
+
+    fn apply_folder_choice(
+        &mut self,
+        purpose: FolderPurpose,
+        path: String,
+        cx: &mut Context<Self>,
+    ) {
+        match purpose {
+            FolderPurpose::AddLinksDestination => {
+                self.add_links.destination = path;
+                self.input_target = InputTarget::AddLinksDestination;
+            }
+            FolderPurpose::Settings(namespace, key) => {
+                self.send(
+                    UiCommand::SetConfig {
+                        namespace: namespace.to_owned(),
+                        key: key.to_owned(),
+                        value: Value::String(path),
+                    },
+                    cx,
+                );
+            }
+            FolderPurpose::ContextDownloadFolder => {
+                let nodes = self.selection_nodes(self.tab == Tab::Linkgrabber);
+                if !nodes.is_empty() {
+                    self.send(
+                        UiCommand::SetDownloadFolder {
+                            nodes,
+                            folder: path,
+                        },
+                        cx,
+                    );
+                }
+            }
+        }
+        cx.notify();
+    }
+
+    fn browse_folder_child(&mut self, name: &str, cx: &mut Context<Self>) {
+        let Some(target) = self
+            .folder_chooser
+            .as_ref()
+            .map(|state| state.dialog.child_path(name))
+        else {
+            return;
+        };
+        self.start_folder_listing(target, FolderRequestKind::Browse, cx);
+    }
+
+    fn browse_folder_parent(&mut self, cx: &mut Context<Self>) {
+        let Some(target) = self
+            .folder_chooser
+            .as_ref()
+            .and_then(|state| state.dialog.parent_path())
+        else {
+            return;
+        };
+        self.start_folder_listing(target, FolderRequestKind::Browse, cx);
+    }
+
+    fn submit_folder_chooser(&mut self, cx: &mut Context<Self>) {
+        let Some(state) = self.folder_chooser.as_ref() else {
+            return;
+        };
+        match state.dialog.validate() {
+            Ok(_) => {
+                let path = state.dialog.path.trim().to_owned();
+                self.folder_error = None;
+                self.start_folder_listing(path, FolderRequestKind::Submit, cx);
             }
             Err(errors) => {
                 self.folder_error = errors.first().copied();
@@ -7767,7 +7882,66 @@ impl MainWindow {
                 self.input_target == InputTarget::FolderChooserPath,
                 "",
                 cx,
-            ));
+            ))
+            .child(
+                self.text_button(
+                    "folder-up",
+                    SharedString::from(self.i18n.t("dialog.folder_chooser.up").to_owned()),
+                    dialog.parent_path().is_some(),
+                    None,
+                )
+                .on_click(cx.listener(|this, _, _, cx| this.browse_folder_parent(cx))),
+            )
+            .child({
+                let mut list = div()
+                    .id("folder-list")
+                    .flex()
+                    .flex_col()
+                    .max_h(px(160.0))
+                    .overflow_y_scroll()
+                    .border_1()
+                    .border_color(to_gpui_color(tokens.separator));
+                let listed = dialog.listed_directories();
+                if dialog.listing {
+                    list = list.child(div().text_color(to_gpui_color(tokens.muted)).child(
+                        SharedString::from(self.i18n.t("dialog.folder_chooser.loading").to_owned()),
+                    ));
+                } else if let Some(error) = dialog.listing_error {
+                    list = list.child(
+                        div()
+                            .text_color(to_gpui_color(tokens.error))
+                            .child(SharedString::from(self.i18n.t(error).to_owned())),
+                    );
+                } else if dialog.listed_path.as_deref() == Some(dialog.path.trim())
+                    && listed.is_empty()
+                {
+                    list = list.child(div().text_color(to_gpui_color(tokens.muted)).child(
+                        SharedString::from(self.i18n.t("dialog.folder_chooser.empty").to_owned()),
+                    ));
+                } else {
+                    for (index, name) in listed.iter().enumerate() {
+                        let name = name.clone();
+                        let click_name = name.clone();
+                        list = list.child(
+                            div()
+                                .id(format!("folder-dir-{index}-{name}"))
+                                .px_2()
+                                .h(px(18.0))
+                                .border_1()
+                                .border_color(to_gpui_color(tokens.separator))
+                                .bg(to_gpui_color(tokens.panel))
+                                .truncate()
+                                .hover(|this| this.bg(to_gpui_color(tokens.hover_row)))
+                                .cursor(gpui::CursorStyle::PointingHand)
+                                .on_click(cx.listener(move |this, _, _, cx| {
+                                    this.browse_folder_child(&click_name, cx);
+                                }))
+                                .child(SharedString::from(name)),
+                        );
+                    }
+                }
+                list
+            });
         for suggestion in dialog.suggestions(&dialog.path).into_iter().take(5) {
             let path = suggestion.to_owned();
             card = card.child(
@@ -7781,11 +7955,8 @@ impl MainWindow {
                     .truncate()
                     .hover(|this| this.bg(to_gpui_color(tokens.hover_row)))
                     .on_click(cx.listener(move |this, _, _, cx| {
-                        if let Some(state) = this.folder_chooser.as_mut() {
-                            state.dialog.path = path.clone();
-                        }
                         this.input_target = InputTarget::FolderChooserPath;
-                        cx.notify();
+                        this.start_folder_listing(path.clone(), FolderRequestKind::Browse, cx);
                     }))
                     .child(SharedString::from(suggestion.to_owned())),
             );

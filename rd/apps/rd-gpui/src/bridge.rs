@@ -6,7 +6,7 @@ use std::sync::{Arc, Mutex};
 use rd_core::{CaptchaAnswer, CaptchaId, IfFileExistsAction, LinkId, Priority, ServiceError};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use tokio::sync::watch;
+use tokio::sync::{oneshot, watch};
 
 use crate::state::AppState;
 use crate::table::{Coalescer, DeltaBatch, NodeId, RowPatch, StructuralOp, TableProjection};
@@ -288,6 +288,12 @@ pub trait AppBackend: Send + Sync {
     fn send(&self, command: UiCommand) -> Result<(), ServiceError>;
     /// Subscribe to new snapshots published by the host.
     fn subscribe(&self) -> watch::Receiver<Arc<AppState>>;
+    /// Lists the immediate subdirectories of `path`. The backend reads the
+    /// filesystem off the UI thread and sends the result through the receiver.
+    fn list_subdirectories(
+        &self,
+        path: String,
+    ) -> oneshot::Receiver<Result<Vec<String>, ServiceError>>;
 }
 
 /// Runtime-side pending batch merging row deltas at <= 4 Hz while keeping
@@ -387,6 +393,14 @@ impl UiBridge {
 
     pub fn subscribe(&self) -> watch::Receiver<Arc<AppState>> {
         self.backend.subscribe()
+    }
+
+    /// Lists the immediate subdirectories of `path` through the backend.
+    pub fn list_subdirectories(
+        &self,
+        path: String,
+    ) -> oneshot::Receiver<Result<Vec<String>, ServiceError>> {
+        self.backend.list_subdirectories(path)
     }
 
     /// Queues a structural op for immediate delivery.
@@ -502,6 +516,17 @@ impl AppBackend for InMemoryBackend {
 
     fn subscribe(&self) -> watch::Receiver<Arc<AppState>> {
         self.tx.subscribe()
+    }
+
+    fn list_subdirectories(
+        &self,
+        _path: String,
+    ) -> oneshot::Receiver<Result<Vec<String>, ServiceError>> {
+        let (tx, rx) = oneshot::channel();
+        let _ = tx.send(Err(ServiceError::Internal(
+            "in-memory backend has no directory listing".to_string(),
+        )));
+        rx
     }
 }
 

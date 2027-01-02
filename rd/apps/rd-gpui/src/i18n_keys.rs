@@ -581,6 +581,13 @@ pub const EXTRA_EN: &[(&str, &str)] = &[
     ("dialog.folder_chooser.path", "Folder"),
     ("dialog.folder_chooser.create", "Create folder"),
     ("dialog.folder_chooser.name", "Folder name"),
+    ("dialog.folder_chooser.up", "Up"),
+    ("dialog.folder_chooser.loading", "Loading..."),
+    ("dialog.folder_chooser.empty", "No subfolders."),
+    (
+        "dialog.folder_chooser.list_error",
+        "Unable to read this folder.",
+    ),
     ("dialog.new_package.title", "New Package"),
     ("dialog.new_package.name", "Package Name"),
     ("dialog.merge_package.title", "Merge to Package"),

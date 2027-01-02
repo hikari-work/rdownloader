@@ -13,7 +13,7 @@ use rd_core::{AccountInfo, LinkId, LinkOrigin, PackageId, ServiceError};
 use rd_host::{GrabberCleanup, HostHandle, HostSnapshot};
 use serde_json::Value;
 use tokio::runtime::Handle as RuntimeHandle;
-use tokio::sync::watch;
+use tokio::sync::{oneshot, watch};
 use tokio::task::JoinHandle;
 
 use crate::bridge::{AppBackend, CleanupMode, UiCommand};
@@ -657,6 +657,21 @@ impl AppBackend for HostBackend {
     fn subscribe(&self) -> watch::Receiver<Arc<AppState>> {
         self.state.subscribe()
     }
+
+    fn list_subdirectories(
+        &self,
+        path: String,
+    ) -> oneshot::Receiver<Result<Vec<String>, ServiceError>> {
+        let (tx, rx) = oneshot::channel();
+        let host = self.host.clone();
+        self.runtime.spawn_blocking(move || {
+            let result = host
+                .list_subdirectories(&path)
+                .map_err(|err| ServiceError::Internal(err.to_string()));
+            let _ = tx.send(result);
+        });
+        rx
+    }
 }
 
 #[cfg(test)]
@@ -1069,6 +1084,38 @@ mod tests {
         assert!(matches!(unsupported, Err(ServiceError::Internal(_))));
 
         assert!(backend.send(UiCommand::ClearLinkgrabber).is_ok());
+
+        drop(backend);
+        let report = host.shutdown().await;
+        assert!(report.clean, "{report:?}");
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn host_backend_lists_subdirectories_from_host() {
+        let home = tempfile::tempdir().expect("temp home");
+        let folders = home.path().join("folders");
+        std::fs::create_dir_all(folders.join("Alpha")).expect("Alpha");
+        std::fs::create_dir_all(folders.join("beta")).expect("beta");
+        std::fs::write(folders.join("file.txt"), b"x").expect("file");
+        let host = RuntimeBuilder::new()
+            .home(home.path())
+            .build()
+            .await
+            .expect("host starts");
+        let backend = HostBackend::new(host.handle(), tokio::runtime::Handle::current());
+
+        let listing = backend
+            .list_subdirectories(folders.to_string_lossy().into_owned())
+            .await
+            .expect("receiver")
+            .expect("listing");
+        assert_eq!(listing, vec!["Alpha".to_string(), "beta".to_string()]);
+
+        let missing = backend
+            .list_subdirectories(folders.join("missing").to_string_lossy().into_owned())
+            .await
+            .expect("receiver");
+        assert!(missing.is_err());
 
         drop(backend);
         let report = host.shutdown().await;
