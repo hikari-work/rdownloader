@@ -39,10 +39,6 @@ sys.setrecursionlimit(10000)
 
 # Classes whose legacy flow is not honestly expressible with the family config + hooks.
 SKIP_PORN_EMBED = {
-    "UboachanNet": (
-        "extends AbstractChan (not one of the Slice C family engines); no AbstractChan engine "
-        "in rd-plugins yet"
-    ),
     "EroVideoNet": (
         "custom decryptIt downloads evplayer.swf and derives an MD5 delimiter plus an HLS "
         "quality selection; no SWF decompressor in rd-plugins"

@@ -4,6 +4,7 @@
 //! `XFileSharingProBasic` hoster core, and the native, family-overlay, first-wave and embedded
 //! declarative decrypters. All manifests validate; [`registry`] builds the immutable snapshot.
 
+pub mod abstract_chan;
 pub mod adlinkfly;
 pub mod bilibili;
 mod declarative_builtins;
@@ -73,6 +74,7 @@ fn host_plugins() -> Vec<(PluginManifest, Arc<dyn HostPlugin>)> {
 
 fn decrypter_plugins() -> Vec<(PluginManifest, Arc<dyn DecrypterPlugin>)> {
     let mut plugins = decrypter::builtin_decrypters();
+    plugins.extend(abstract_chan::builtin_decrypters());
     plugins.extend(xfs_folder::builtin_decrypters());
     plugins.extend(yeti_folder::builtin_decrypters());
     plugins.extend(safe_linking::builtin_decrypters());
@@ -176,6 +178,7 @@ mod tests {
             "OneFichierComFolder",
             "Keep2ShareCcDecrypter",
             "MediafireComFolder",
+            "UboachanNet",
             "BadJoJoComDecrypter",
             "MightyScriptAdLinkFlyDefault",
             "PastebinComCrawler",
@@ -269,6 +272,8 @@ mod tests {
                 ),
                 ("https://bit.ly/abc123", "decrypter:GenericRedirectors"),
                 ("https://kprotector.com/d/abc", "decrypter:KeepLinksMe"),
+                ("https://uboachan.net/a/res/1.html", "decrypter:UboachanNet"),
+                ("https://uboachan.net/a/123.html", "decrypter:UboachanNet"),
                 ("https://vidara.so/v/EAiboRJfc8FJY", "hoster:vidara.to"),
                 ("https://www.vidara.to/e/EAiboRJfc8FJY", "hoster:vidara.to"),
                 (

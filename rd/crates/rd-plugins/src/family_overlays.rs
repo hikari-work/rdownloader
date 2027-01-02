@@ -20,7 +20,6 @@ use crate::porn_embed::{porn_embed_manifest, PornEmbedConfig, PornEmbedPlugin};
 pub const UNIMPLEMENTED: &[(&str, &str)] = &[
     ("EroVideoNet", "custom decryptIt downloads evplayer.swf and derives an MD5 delimiter plus an HLS quality selection; no SWF decompressor in rd-plugins"),
     ("SexComCrawler", "custom decryptIt implements user-profile pagination, shorts.sex.com JSON API, pin/gif extraction and direct-http headers beyond PornEmbedOverrides"),
-    ("UboachanNet", "extends AbstractChan (not one of the Slice C family engines); no AbstractChan engine in rd-plugins yet"),
 ];
 
 /// Configured `PornEmbedParser` overlays.

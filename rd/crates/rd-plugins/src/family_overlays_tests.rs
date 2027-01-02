@@ -138,10 +138,7 @@ fn golden_url_fixtures_match_generated_manifests() {
 #[test]
 fn unimplemented_family_overrides_are_declared_with_reasons() {
     let names: BTreeSet<&str> = UNIMPLEMENTED.iter().map(|(name, _)| *name).collect();
-    assert_eq!(
-        names,
-        BTreeSet::from(["EroVideoNet", "SexComCrawler", "UboachanNet"])
-    );
+    assert_eq!(names, BTreeSet::from(["EroVideoNet", "SexComCrawler"]));
     for (_, reason) in UNIMPLEMENTED {
         assert!(!reason.is_empty());
     }
