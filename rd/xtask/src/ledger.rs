@@ -238,6 +238,10 @@ const NATIVE_DECRYPTERS: &[(&str, &str)] = &[
     ("jd.plugins.decrypter.UnknownPornScript8Crawler", "native family overlay decrypter:UnknownPornScript8Crawler; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests"),
     ("jd.plugins.decrypter.WildPornstarsComCrawler", "native family overlay decrypter:WildPornstarsComCrawler; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests"),
     ("jd.plugins.decrypter.XxxBunkerCom", "native family overlay decrypter:XxxBunkerCom; generated config/hook over shared Tier 1 engine with matcher and fixture handler tests"),
+    (
+        "jd.plugins.decrypter.ImdbComCrawler",
+        "native built-in decrypter:ImdbComCrawler; IMDb videogallery/media index crawling with video/photo extraction, pagination and offline fixture tests",
+    ),
 ];
 
 /// Decrypters explicitly unsupported after source evidence review (not pending).
