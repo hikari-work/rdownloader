@@ -17,6 +17,7 @@ mod fallback;
 mod family_hooks;
 pub mod family_overlays;
 pub mod first_wave_cloud;
+pub mod fshare_vn;
 pub mod gdrive;
 pub mod gta5mods;
 pub mod hosters;
@@ -93,6 +94,10 @@ fn host_plugins() -> Vec<(PluginManifest, Arc<dyn HostPlugin>)> {
             Arc::new(keep2share_host::Keep2ShareCc::new()),
         ),
         (moddb::hoster_manifest(), Arc::new(moddb::ModDbCom::new())),
+        (
+            fshare_vn::manifest(),
+            Arc::new(fshare_vn::FShareVnPlugin::new()),
+        ),
     ];
     for config in xfs::xfs_hosts() {
         plugins.push((xfs::manifest(config), Arc::new(XfsPlugin::new(config))));
@@ -174,7 +179,7 @@ mod tests {
         let manifests = builtin_manifests();
         assert_eq!(
             manifests.len(),
-            17 + xfs_hosts().len()
+            18 + xfs_hosts().len()
                 + hosters::builtin_hosters().len()
                 + kvs::kvs_hosts().len()
                 + yeti_hosts().len()
@@ -202,6 +207,7 @@ mod tests {
             "bandcamp.com",
             "m3u8",
             "mediafire.com",
+            "fshare.vn",
             "mixcloud.com",
             "k2s.cc",
             "vidara.to",
@@ -319,6 +325,9 @@ mod tests {
                 ("https://mediafire.com/", "hoster:mediafire.com"),
                 ("https://mega.nz/file/AbCdEf123", "hoster:mega.nz"),
                 ("https://1fichier.com/?abc12345", "hoster:1fichier.com"),
+                ("https://www.fshare.vn/file/ABC123", "hoster:fshare.vn"),
+                ("http://fshare.vn/file/ABC123", "hoster:fshare.vn"),
+                ("https://mega.1280.com/file/ABC123", "hoster:fshare.vn"),
                 (
                     "https://www.kvs-demo.com/video/2188/easy/",
                     "hoster:kvs-demo.com",
