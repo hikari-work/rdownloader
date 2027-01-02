@@ -930,7 +930,7 @@ impl Host {
             clock.clone(),
             ids.clone(),
         )
-        .with_config_service(&config)
+        .with_config_service(Arc::clone(&config))
         .with_store(store.clone() as Arc<dyn rd_crawler::CrawledStore>)
         .with_packagizer(packagizer_hook)
         .with_link_filter(filter_hook)

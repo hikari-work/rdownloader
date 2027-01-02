@@ -113,6 +113,8 @@ pub struct LinkGrabberDeps {
     pub plugin_config: Option<Arc<dyn PluginConfigStore>>,
     /// Optional pacing policy for batch distribution and retry backoff.
     pub delay_policy: Option<Arc<dyn CrawlDelayPolicy>>,
+    /// Live config service used to refresh behavior flags before each job.
+    pub config_service: Option<Arc<rd_config::ConfigService>>,
 }
 
 impl LinkGrabberDeps {
@@ -140,6 +142,7 @@ impl LinkGrabberDeps {
             dlc_key_provider: None,
             plugin_config: None,
             delay_policy: None,
+            config_service: None,
         }
     }
 
@@ -148,8 +151,9 @@ impl LinkGrabberDeps {
         self
     }
 
-    pub fn with_config_service(mut self, config: &rd_config::ConfigService) -> Self {
-        self.config = LinkGrabberConfig::from_config(config);
+    pub fn with_config_service(mut self, config: Arc<rd_config::ConfigService>) -> Self {
+        self.config = LinkGrabberConfig::from_config(&config);
+        self.config_service = Some(config);
         self
     }
 
@@ -385,6 +389,7 @@ impl LinkGrabberService {
             dlc_key_provider,
             plugin_config,
             delay_policy,
+            config_service,
         } = deps;
 
         let evaluator: Arc<dyn RuleEvaluator> = match rule_evaluator {
@@ -442,6 +447,7 @@ impl LinkGrabberService {
             events,
             store,
             auto_action,
+            config_service,
             rx,
             report_rx,
             report_tx,
@@ -836,6 +842,7 @@ struct ServiceRuntime {
     events: Arc<EventBus>,
     store: Option<Arc<dyn CrawledStore>>,
     auto_action: Option<Arc<dyn AutoAction>>,
+    config_service: Option<Arc<rd_config::ConfigService>>,
     rx: mpsc::Receiver<LinkGrabberCommand>,
     report_rx: mpsc::Receiver<CrawlReport>,
     report_tx: mpsc::Sender<CrawlReport>,
@@ -1123,6 +1130,9 @@ impl ServiceRuntime {
     }
 
     fn handle_add_job(&mut self, job: &mut LinkCollectingJob) {
+        if let Some(service) = &self.config_service {
+            self.state.config = LinkGrabberConfig::from_config(service);
+        }
         let text = job.take_text().unwrap_or_default();
         let job_id = if job.id.0 == 0 {
             self.state.ids.next_job()
