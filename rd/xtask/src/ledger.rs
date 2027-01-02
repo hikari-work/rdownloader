@@ -245,6 +245,7 @@ const NATIVE_DECRYPTERS: &[(&str, &str)] = &[
         "native built-in decrypter:ImdbComCrawler; IMDb videogallery/media index crawling with video/photo extraction, pagination and offline fixture tests",
     ),
     ("jd.plugins.decrypter.ComicWalkerCom", "native built-in decrypter:ComicWalkerCom; contents/detail viewer links and viewer frames API image enumeration with offline fixture tests"),
+    ("jd.plugins.decrypter.Gta5ModsCom", "native built-in decrypter:Gta5ModsCom; 31-host legacy URL matcher, file-size/direct-link extraction, wait retry and offline fixture tests"),
 ];
 
 /// Decrypters explicitly unsupported after source evidence review (not pending).

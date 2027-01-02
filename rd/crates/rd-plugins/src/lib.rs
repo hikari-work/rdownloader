@@ -15,6 +15,7 @@ mod fallback;
 mod family_hooks;
 pub mod family_overlays;
 pub mod first_wave_cloud;
+pub mod gta5mods;
 pub mod hosters;
 mod html;
 mod http_util;
@@ -89,6 +90,7 @@ fn decrypter_plugins() -> Vec<(PluginManifest, Arc<dyn DecrypterPlugin>)> {
     plugins.extend(media::builtin_decrypters());
     plugins.extend(family_overlays::builtin_decrypters());
     plugins.extend(first_wave_cloud::builtin_decrypters());
+    plugins.push((gta5mods::manifest(), Arc::new(gta5mods::Gta5ModsCom::new())));
     plugins.extend(declarative_builtins::builtin_decrypters());
     plugins.push((
         imdb_com_crawler::manifest(),
@@ -187,6 +189,7 @@ mod tests {
             "MegaNzFolder",
             "MegaEncDecrypter",
             "GoogleDriveCrawler",
+            "Gta5ModsCom",
             "GoogleDriveDirectoryIndexCrawler",
             "OneFichierComFolder",
             "Keep2ShareCcDecrypter",
@@ -285,6 +288,10 @@ mod tests {
                     "decrypter:GenericYetiShareFolder",
                 ),
                 ("https://bit.ly/abc123", "decrypter:GenericRedirectors"),
+                (
+                    "https://www.gta5-mods.com/tools/simple-mod-control",
+                    "decrypter:Gta5ModsCom",
+                ),
                 ("https://kprotector.com/d/abc", "decrypter:KeepLinksMe"),
                 ("https://uboachan.net/a/res/1.html", "decrypter:UboachanNet"),
                 ("https://uboachan.net/a/123.html", "decrypter:UboachanNet"),
